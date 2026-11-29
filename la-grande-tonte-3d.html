@@ -141,7 +141,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v21 — île XXL 72×56 et herbe haute — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v22 — maison du modele meshy (crepi beige, tuiles brunes, volets bleus) et grand-pere Maurice — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -408,7 +408,7 @@ window.Game3D = (function(){
   function matF(color){ var m=mat(color); m.flatShading=true; return m; }
   function buildPlayer(){
     var g=new THREE.Group();
-    var body=new THREE.Mesh(new THREE.BoxGeometry(.5,.55,.34), mat(0xfafafa)); body.position.y=.72; g.add(body);
+    var body=new THREE.Mesh(new THREE.BoxGeometry(.5,.55,.34), mat(0xa9c9e9)); body.position.y=.72; g.add(body);
     var strap=new THREE.Mesh(new THREE.BoxGeometry(.52,.09,.36), mat(0x555555)); strap.position.y=.86; g.add(strap);
     var head=new THREE.Mesh(new THREE.SphereGeometry(.21,12,10), mat(0xffd8b1)); head.position.y=1.18; g.add(head);
     var eye1=new THREE.Mesh(new THREE.SphereGeometry(.028,6,6), mat(0x222222)); eye1.position.set(.07,1.2,.18); g.add(eye1);
@@ -417,9 +417,10 @@ window.Game3D = (function(){
     var top=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.09,12), mat(0xe8c979)); top.position.y=1.36;
     var brim=new THREE.Mesh(new THREE.CylinderGeometry(.30,.34,.025,14), mat(0xd9a441)); brim.position.y=1.31;
     hat.add(top); hat.add(brim); hat.rotation.z=.04; g.add(hat);
-    var armL=new THREE.Mesh(new THREE.BoxGeometry(.10,.42,.12), mat(0xfafafa)); armL.position.set(-.31,.86,0); g.add(armL);
-    var armR=new THREE.Mesh(new THREE.BoxGeometry(.10,.42,.12), mat(0xfafafa)); armR.position.set(.31,.86,0); g.add(armR);
-    var legL=new THREE.Mesh(new THREE.BoxGeometry(.13,.42,.15), mat(0x8d6e63)); legL.position.set(-.12,.2,0); g.add(legL);
+    var armL=new THREE.Mesh(new THREE.BoxGeometry(.10,.42,.12), mat(0xa9c9e9)); armL.position.set(-.31,.86,0); g.add(armL);
+    var armR=new THREE.Mesh(new THREE.BoxGeometry(.10,.42,.12), mat(0xa9c9e9)); armR.position.set(.31,.86,0); g.add(armR);
+    var legL=new THREE.Mesh(new THREE.BoxGeometry(.13,.42,.15), mat(0x6b4f3a)); legL.position.set(-.12,.2,0); g.add(legL);
+    var hair=new THREE.Mesh(new THREE.SphereGeometry(.215,10,8), mat(0xf2f0ea)); hair.scale.set(1,.75,1); hair.position.set(0,1.14,-.04); g.add(hair);
     var legR=legL.clone(); legR.position.x=.12; g.add(legR);
     var sc=new THREE.Group();
     var hm=mat(0x9fb2c9);
@@ -762,31 +763,43 @@ window.Game3D = (function(){
     var g=new THREE.Group();
     var stoneM=new THREE.MeshStandardMaterial({map:stoneTex('tx:stone2',3), roughness:.95});
     var stoneM2=new THREE.MeshStandardMaterial({map:stoneTex('tx:stone3',2), roughness:.95});
+    var plasterM=new THREE.MeshStandardMaterial({color:0xe8dfc6, roughness:.95});
+    var plasterM2=new THREE.MeshStandardMaterial({color:0xefe7d0, roughness:.95});
+    var roofRefM=new THREE.MeshStandardMaterial({map:shingleTex('tx:roofref','#96684a','#6d4430',2), roughness:.9});
+    var shutterM=mat(0x9fc5e8);
     var woodM2=new THREE.MeshStandardMaterial({map:woodTex('tx:beam','#8a5a2b','#5d4037',true,2), roughness:.9});
     var woodM3=new THREE.MeshStandardMaterial({map:woodTex('tx:counterwood','#b08d57','#8a6b3c',true,2), roughness:.9});
-    var walls=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.7,2.1), stoneM); walls.position.y=.85; g.add(walls);
+    var walls=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.7,2.1), plasterM); walls.position.y=.85; g.add(walls);
+    var wbase=new THREE.Mesh(new THREE.BoxGeometry(2.9,.4,2.2), stoneM); wbase.position.y=.2; g.add(wbase);
     var inner=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.25,.06), mat(0x3e3222)); inner.position.set(0,.78,1.02); g.add(inner);
     var frame=new THREE.Mesh(new THREE.BoxGeometry(2.5,.12,.12), woodM2); frame.position.set(0,1.5,1.06); g.add(frame);
     var frame2=frame.clone(); frame2.position.y=.1; g.add(frame2);
     var fpostL=new THREE.Mesh(new THREE.BoxGeometry(.12,1.5,.12), woodM2); fpostL.position.set(-1.22,.8,1.06); g.add(fpostL);
     var fpostR=fpostL.clone(); fpostR.position.x=1.22; g.add(fpostR);
     var tri=new THREE.Shape(); tri.moveTo(-1.4,0); tri.lineTo(1.4,0); tri.lineTo(0,.62); tri.closePath();
-    var tg1=new THREE.Mesh(new THREE.ShapeGeometry(tri), stoneM2); tg1.position.set(0,1.7,1.051); g.add(tg1);
-    var tg2=new THREE.Mesh(new THREE.ShapeGeometry(tri), stoneM2); tg2.position.set(0,1.7,-1.051); tg2.rotation.y=Math.PI; g.add(tg2);
-    var bandCols=[0x4a7fb5,0xd1582e,0x4e9b4a,0x4a7fb5];
+    var tg1=new THREE.Mesh(new THREE.ShapeGeometry(tri), plasterM); tg1.position.set(0,1.7,1.051); g.add(tg1);
+    var tg2=new THREE.Mesh(new THREE.ShapeGeometry(tri), plasterM); tg2.position.set(0,1.7,-1.051); tg2.rotation.y=Math.PI; g.add(tg2);
     for(var sl=0;sl<2;sl++){
       var sgn=sl? -1:1;
       for(var bd=0;bd<4;bd++){
-        var band=new THREE.Mesh(new THREE.BoxGeometry(3.3,.2,.5), new THREE.MeshStandardMaterial({color:bandCols[bd], roughness:.85}));
+        var band=new THREE.Mesh(new THREE.BoxGeometry(3.3,.2,.5), roofRefM);
         band.position.set(0, 2.32-(bd/3)*.62, sgn*((bd/3)*1.32));
         band.rotation.x=sgn*.444; g.add(band);
       }
     }
     var ridge=new THREE.Mesh(new THREE.BoxGeometry(3.4,.1,.16), woodM2); ridge.position.y=2.37; g.add(ridge);
+    var chim=new THREE.Mesh(new THREE.BoxGeometry(.34,.8,.34), stoneM); chim.position.set(-.85,2.5,-.4); g.add(chim);
+    var chimT=new THREE.Mesh(new THREE.BoxGeometry(.44,.1,.44), stoneM2); chimT.position.set(-.85,2.94,-.4); g.add(chimT);
+    [[.6,.9,-.9],[1.5,1.55,-.55],[-1.35,1.7,-.75],[.9,2.1,-1.1]].forEach(function(mp,i){
+      var moss=new THREE.Mesh(new THREE.SphereGeometry(.16+Math.random()*.1,7,5), matF(0x5a7a3a));
+      moss.scale.y=.4; moss.position.set(mp[0],mp[1],mp[2]); moss.userData.noShadow=true; g.add(moss);
+    });
     var dor=new THREE.Group(); dor.position.set(.55,2.02,.72); g.add(dor);
     var dorBox=new THREE.Mesh(new THREE.BoxGeometry(.55,.42,.42), stoneM2); dor.add(dorBox);
-    var dorRoof=new THREE.Mesh(new THREE.BoxGeometry(.7,.06,.52), new THREE.MeshStandardMaterial({color:0xd1582e, roughness:.85})); dorRoof.position.y=.24; dorRoof.rotation.x=.38; dor.add(dorRoof);
+    var dorRoof=new THREE.Mesh(new THREE.BoxGeometry(.7,.06,.52), roofRefM); dorRoof.position.y=.24; dorRoof.rotation.x=.38; dor.add(dorRoof);
     var dorWin=new THREE.Mesh(new THREE.BoxGeometry(.3,.24,.02), mat(0x3e3222)); dorWin.position.set(0,.02,.22); dor.add(dorWin);
+    var shL=new THREE.Mesh(new THREE.BoxGeometry(.09,.3,.03), shutterM); shL.position.set(-.22,.02,.22); dor.add(shL);
+    var shR=shL.clone(); shR.position.x=.22; dor.add(shR);
     var sill=new THREE.Mesh(new THREE.BoxGeometry(.5,.04,.12), woodM3); sill.position.set(0,-.2,.26); dor.add(sill);
     [0xe75480,0xffd54f,0x9ccc65].forEach(function(pc,i){
       var pot=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.06,6), mat(0xb85c38)); pot.position.set(-.14+i*.14,-.14,.28); dor.add(pot);
@@ -806,6 +819,15 @@ window.Game3D = (function(){
       tl.position.set(tx,1.02,1.09); return tl;
     };
     g.add(mkTool('rake',-.62)); g.add(mkTool('shovel',0)); g.add(mkTool('fork',.62));
+    [[-1.41,1.1,.5],[1.41,1.2,-.5]].forEach(function(wp,i){
+      var wf=new THREE.Mesh(new THREE.BoxGeometry(.05,.5,.7), shutterM); wf.position.set(wp[0],wp[1],wp[2]); g.add(wf);
+      var wgl=new THREE.Mesh(new THREE.BoxGeometry(.34,.4,.04), mat(0x3e3222)); wgl.position.set(wp[0]*1.02,wp[1],0); wgl.rotation.y=wp[0]>0? -Math.PI/2:Math.PI/2; g.add(wgl);
+      var wcr=new THREE.Mesh(new THREE.BoxGeometry(.42,.05,.1), woodM3); wcr.position.set(wp[0]*1.03,wp[1]-.24,0); wcr.rotation.y=wgl.rotation.y; g.add(wcr);
+    });
+    [[-1.1,1.62,1.0],[-.6,1.66,1.03]].forEach(function(ip,i){
+      var iv=new THREE.Mesh(new THREE.SphereGeometry(.13+Math.random()*.08,7,5), matF(0x4e7a34));
+      iv.scale.set(1,.5,1); iv.position.set(ip[0],ip[1],ip[2]); iv.userData.noShadow=true; g.add(iv);
+    });
     var shelf=new THREE.Mesh(new THREE.BoxGeometry(1.9,.46,.06), new THREE.MeshBasicMaterial({map:textBoard('LA BOUTIQUE\nDU JARDINIER',256,128,'#faf7ec','#1d1d1d',24)}));
     shelf.position.set(0,1.82,.72); g.add(shelf);
     var prices=new THREE.Mesh(new THREE.BoxGeometry(.66,.9,.05), new THREE.MeshBasicMaterial({map:textBoard('ciseaux 120\ngants 80\npanier 60\nbottes 100\nmouton 200\nrobot 250',128,256,'#2f3d2f','#f3f0e4',15)}));
