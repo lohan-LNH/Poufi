@@ -141,7 +141,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v20 — vraies textures photo (herbe, terre, rocher, bois) — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v21 — île XXL 72×56 et herbe haute — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -242,7 +242,7 @@ var LGT = (function(){
   function mulberry(seed){ var s=(seed===undefined? Date.now()>>>0: seed)>>>0; return function(){ s+=0x6D2B79F5; var t=s; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
   function makeIsland(num, rngIn){
     var rng = rngIn || mulberry(20250613);
-    var cols = 56, rows = 44;
+    var cols = 72, rows = 56;
     var tiles = [], bonus = [];
     var r, c, cy = rows/2, growth = 0.76;
     for (r=0;r<rows;r++){ tiles[r]=[];
@@ -1434,10 +1434,10 @@ window.Game3D = (function(){
   }
   function buildTiles(){
     var maxB=0;
-    isle.tiles.forEach(function(row){ row.forEach(function(t){ if(t==='g') maxB+=14; }); });
-    var bladeGeo=new THREE.PlaneGeometry(.25,.75,1,3); bladeGeo.translate(0,.375,0);
+    isle.tiles.forEach(function(row){ row.forEach(function(t){ if(t==='g') maxB+=16; }); });
+    var bladeGeo=new THREE.PlaneGeometry(.32,1.05,1,3); bladeGeo.translate(0,.525,0);
     var bp2=bladeGeo.attributes.position;
-    for(var vi=0; vi<bp2.count; vi++){ var vy=bp2.getY(vi); if(vy>0){ bp2.setX(vi, bp2.getX(vi)+Math.pow(vy/.75,2)*.12); bp2.setZ(vi, bp2.getZ(vi)+Math.pow(vy/.75,2)*.05); } }
+    for(var vi=0; vi<bp2.count; vi++){ var vy=bp2.getY(vi); if(vy>0){ bp2.setX(vi, bp2.getX(vi)+Math.pow(vy/1.05,2)*.16); bp2.setZ(vi, bp2.getZ(vi)+Math.pow(vy/1.05,2)*.07); } }
     bladeGeo.computeVertexNormals();
     grassMat=buildGrassMaterial();
     bladeMesh=new THREE.InstancedMesh(bladeGeo, grassMat, Math.max(maxB,1));
@@ -1458,9 +1458,9 @@ window.Game3D = (function(){
         slabReg[c+','+r]={mesh:tg, idx:idx};
       } else {
         var yardT= shopPos && ((p.x-shopPos.x)*(p.x-shopPos.x)+(p.z-shopPos.z)*(p.z-shopPos.z))<4.0;
-        for(var b=0;b<14;b++){
+        for(var b=0;b<16;b++){
           if(yardT){ m.compose(zero,q,s0); bladeMesh.setColorAt(bi,icT); bladeMesh.setMatrixAt(bi,m); bi++; continue; }
-          var bx=p.x+(Math.random()-.5)*.72, bz=p.z+(Math.random()-.5)*.72, h=.75+Math.random()*.6;
+          var bx=p.x+(Math.random()-.5)*.72, bz=p.z+(Math.random()-.5)*.72, h=.9+Math.random()*.7;
           var qr=new THREE.Quaternion(); qr.setFromAxisAngle(new THREE.Vector3(0,1,0), Math.random()*6.283);
           m.compose(new THREE.Vector3(bx,.01,bz), qr, new THREE.Vector3(1,h,1));
           icT.setHSL(.24+Math.random()*.06, .3+Math.random()*.2, .8+Math.random()*.2);
@@ -1514,7 +1514,7 @@ window.Game3D = (function(){
       isle=s.isle; coins=s.coins||0; upgrades=s.upgrades||{}; skinOwned=s.skinOwned||{}; skin=s.skin||null;
       xp=s.xp||0; lvl=s.lvl||1; ach=s.ach||{};
       stats=s.stats||{snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
-      if(!s.isle || s.isle.cols<56){ isle=LGT.makeIsland(1); bossDone=false; gameEnded=false; }
+      if(!s.isle || s.isle.cols<72){ isle=LGT.makeIsland(1); bossDone=false; gameEnded=false; }
     }
     else { isle=LGT.makeIsland(1); coins=0; upgrades={}; skinOwned={}; skin=null; xp=0; lvl=1; ach={}; stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0}; bossDone=false; gameEnded=false; }
     quests=makeQuests();
