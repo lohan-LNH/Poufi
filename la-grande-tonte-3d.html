@@ -141,7 +141,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v22 — maison du modele meshy (crepi beige, tuiles brunes, volets bleus) et grand-pere Maurice — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v23 — prairie fleurie du modele meshy (fleurs sauvages partout, buissons, lumiere chaude) — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -520,7 +520,7 @@ window.Game3D = (function(){
   }
   var SKYS=[
     {bg:0xffd9b0, hemi:[0xffe3c2,0x8a7a55,.65], dir:[0xffe0b0,.55], fog:44},
-    {bg:0xd6ecf7, hemi:[0xbfe3ff,0x9c8f7a,.85], dir:[0xfff4de,1.05], fog:42},
+    {bg:0xd6ecf7, hemi:[0xc8e6ff,0x9c8f7a,.9], dir:[0xffe9c4,1.1], fog:42},
     {bg:0xf0a97c, hemi:[0xffc4a3,0x6a4a55,.7],  dir:[0xffb87a,.7],  fog:38},
     {bg:0x24365e, hemi:[0x44507a,0x12182b,.55], dir:[0x8fa3ff,.42], fog:36, night:true}
   ];
@@ -693,6 +693,33 @@ window.Game3D = (function(){
       fl.position.set(sp3.x,0,sp3.z);
       fl.rotation.z=(Math.random()-.5)*.15;
       scene.add(fl);
+    }
+    var open=[];
+    for(var r2=0;r2<isle.rows;r2++) for(var c2=0;c2<isle.cols;c2++) if(isle.tiles[r2][c2]==='g') open.push([c2,r2]);
+    for(i=0;i<62;i++){
+      var cell=open[Math.floor(Math.random()*open.length)];
+      if(!cell) break;
+      var pc2=colOf(cell[0],cell[1]);
+      if(shopPos && (pc2.x-sx0)*(pc2.x-sx0)+(pc2.z-sz0)*(pc2.z-sz0)<16) continue;
+      if(nearPath(pc2)) continue;
+      var fl2=new THREE.Group();
+      var st2=new THREE.Mesh(new THREE.CylinderGeometry(.014,.02,.36,4), mat(0x4e9b4a)); st2.position.y=.18;
+      var pt2=new THREE.Mesh(new THREE.IcosahedronGeometry(.06+Math.random()*.05,0), matF([0xffffff,0xff8fb1,0xffd54f,0xba68c8,0xf06292][i%5])); pt2.position.y=.4;
+      fl2.add(st2); fl2.add(pt2);
+      fl2.position.set(pc2.x+(Math.random()-.5)*.8,0,pc2.z+(Math.random()-.5)*.8);
+      fl2.rotation.z=(Math.random()-.5)*.2;
+      scene.add(fl2);
+    }
+    for(i=0;i<6;i++){
+      var bp=rimSpot(.72,.9), k3=0;
+      while(k3++<6 && ((shopPos && (bp.x-sx0)*(bp.x-sx0)+(bp.z-sz0)*(bp.z-sz0)<30) || nearPath(bp))) bp=rimSpot(.72,.9);
+      var bg=new THREE.Group();
+      for(var k2=0;k2<3;k2++){
+        var bs=new THREE.Mesh(new THREE.SphereGeometry(.3+Math.random()*.2,7,6), matF([0x3f7a2e,0x4e9b4a,0x356b28][k2%3]));
+        bs.position.set((Math.random()-.5)*.5,.2+k2*.13,(Math.random()-.5)*.5);
+        bg.add(bs);
+      }
+      bg.position.set(bp.x,0,bp.z); scene.add(bg);
     }
   }
   function cloudTex(){
