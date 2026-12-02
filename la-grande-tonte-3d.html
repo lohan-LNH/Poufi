@@ -34,6 +34,8 @@
   #progressWrap { width:min(40vw,240px); height:18px; border:2.5px solid #1d1d1d; border-radius:10px; background:#fff; overflow:hidden; position:relative; }
   #progressBar { height:100%; width:0%; background:repeating-linear-gradient(45deg,#9ccc65 0 10px,#aed581 10px 20px); }
   #progressTxt { position:absolute; inset:0; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  #bossWrap { width:min(40vw,240px); height:14px; border:2.5px solid #1d1d1d; border-radius:10px; background:#fff; overflow:hidden; display:none; }
+  #bossBar { height:100%; width:100%; background:repeating-linear-gradient(45deg,#e05252 0 10px,#ef8a8a 10px 20px); }
   #hud .right { display:flex; flex-direction:column; gap:8px; align-items:flex-end; }
   .hudbtn { pointer-events:auto; font-size:min(3.6vw,17px); padding:6px 14px; border:2.5px solid #1d1d1d; border-radius:10px; background:#fff; cursor:pointer; box-shadow:3px 3px 0 rgba(0,0,0,.35); }
   .hudbtn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(0,0,0,.35); }
@@ -145,7 +147,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v24 — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v25 — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -163,6 +165,7 @@
       <div class="box" id="comboBox">🔥 —</div>
       <div id="progressWrap"><div id="progressBar"></div><div id="progressTxt">0 %</div></div>
       <div class="box" id="questBox">🎯 quêtes 0/3</div>
+      <div id="bossWrap"><div id="bossBar"></div></div>
     </div>
     <div class="right">
       <button class="hudbtn" id="viewBtn" onclick="Game3D.toggleView()">👁 3e personne</button>
@@ -383,6 +386,9 @@ window.Game3D = (function(){
   var combo=0, comboT=0, quests=[], boss=null, weeds=[], parts=[], texCache={}, hemi=null, stars=null, moon=null, farmSpin=null, vane=null, chickens=[], bossDone=false, gameEnded=false, standG=null, standItems=[], standMats=[], skyDomes=[], foamA=null, foamB=null, butterflies=[], sun=null, birds=[], shoots=[];
   var coins3d=[], letterSprs=[], goldenG=null, miniBoss=null, stormT=0, eventT=55, letters={};
   var weather='sun', weatherT=100, rainPts=null, dogG=null, wildSheep=[];
+  var TOOLUP={ souffleur:{price:120, desc:'attire de plus loin et plus vite'},
+    tondeuse:{price:200, desc:'bande de 5 cases'},
+    laser:{price:300, desc:'porte de 7 cases'} };
   var musicT=0, musicStep=0;
   var CH_DAY=[[262,330,392,523],[196,247,294,392],[220,277,330,440],[175,220,262,349]];
   var CH_NIGHT=[[220,262,330,392],[175,211,262,349],[196,247,294,370],[147,175,220,294]];
@@ -444,7 +450,9 @@ window.Game3D = (function(){
     var cb=el('comboBox'); if(cb) cb.textContent= combo>2? '🔥 série ×'+combo : '🔥 —';
     var qb=el('questBox');
     if(miniBoss){ if(qb) qb.textContent='👑 buissons '+(miniBoss.total-weeds.length)+'/'+miniBoss.total; }
-    else if(qb){ var d=0; quests.forEach(function(q){ if(q.done) d++; }); qb.textContent='🎯 quêtes '+d+'/'+quests.length; } }
+    else if(qb){ var d=0; quests.forEach(function(q){ if(q.done) d++; }); qb.textContent='🎯 quêtes '+d+'/'+quests.length; }
+    var bw=el('bossWrap'), bb=el('bossBar');
+    if(bw){ if(miniBoss){ bw.style.display='block'; bb.style.width=Math.round((miniBoss.total-weeds.length)/miniBoss.total*100)+'%'; } else bw.style.display='none'; } }
   function money(n){ coins+=n; if(n>0){ Audio8.coin(); stats.earned=(stats.earned||0)+n; } updateHUD(); save(); }
   function modal(title,html){ phase='modal'; el('genTitle').textContent=title; el('genText').innerHTML=html; el('generic').style.display='flex'; }
   function afterModal(){ el('generic').style.display='none'; phase='play'; }
@@ -1507,6 +1515,7 @@ window.Game3D = (function(){
         } else {
           var ls=new THREE.Mesh(new THREE.BoxGeometry(.3,.03,.03), new THREE.MeshBasicMaterial({color:0xff5252})); ls.position.set(0,.74,.36); gg.add(ls);
         }
+        if(upgrades[k+'2']) gg.scale.setScalar(1.2);
         player.g.add(gg); player.g.userData[key]=gg;
       }
     });
@@ -1726,13 +1735,14 @@ window.Game3D = (function(){
       }
       if(combo>=5) shakeT=Math.min(.3, .1+combo*.015);
       if(upgrades.tondeuse){
-        var sd=facing[0]? [0,1]:[1,0];
-        for(var k2=0;k2<2;k2++){ var c1=px+sd[0]*(k2? -1:1), r1=py+sd[1]*(k2? -1:1);
+        var sd=facing[0]? [0,1]:[1,0], rng=upgrades.tondeuse2? 2:1;
+        for(var k2=-rng;k2<=rng;k2++){ if(!k2) continue; var c1=px+sd[0]*k2, r1=py+sd[1]*k2;
           if(isle.tiles[r1]&&isle.tiles[r1][c1]==='g'){ var m3=LGT.mow(isle,c1,r1);
             if(m3){ var g3=m3.gain+(upgrades.panier?1:0); money(g3); mowAnim(c1,r1); Audio8.snip(); } } }
       }
       if(upgrades.laser){
-        for(var i5=1;i5<=5;i5++){ var c2=px+facing[0]*i5, r2=py+facing[1]*i5;
+        var lrg=upgrades.laser2? 7:5;
+        for(var i5=1;i5<=lrg;i5++){ var c2=px+facing[0]*i5, r2=py+facing[1]*i5;
           if(isle.tiles[r2]&&isle.tiles[r2][c2]==='g'){ var m4=LGT.mow(isle,c2,r2);
             if(m4){ var g4=m4.gain+(upgrades.panier?1:0); money(g4); mowAnim(c2,r2); var p2=colOf(c2,r2); spawnParts(p2.x,1,p2.z,'#ff5252',2,1.2); } }
           else break; }
@@ -2014,7 +2024,7 @@ window.Game3D = (function(){
   }
   function tickCoins3d(dt){
     var P=player? player.g.position:null;
-    var R=upgrades.souffleur? 5:1.3;
+    var R=upgrades.souffleur2? 8 : upgrades.souffleur? 5 : 1.3;
     for(var i=coins3d.length-1;i>=0;i--){
       var o=coins3d[i];
       if(o.t>0){
@@ -2029,7 +2039,7 @@ window.Game3D = (function(){
       if(P){
         var dx=P.x-o.s.position.x, dz=P.z-o.s.position.z, d=Math.hypot(dx,dz)||.001;
         if(d<R){
-          var sp2=upgrades.souffleur? 6:2;
+          var sp2=upgrades.souffleur2? 9 : upgrades.souffleur? 6 : 2;
           if(d>.6){
             o.s.position.x+=dx/d*sp2*dt; o.s.position.z+=dz/d*sp2*dt;
           } else {
@@ -2186,10 +2196,13 @@ window.Game3D = (function(){
   function shopList(){
     var rows=['<div class="sec">🛠️ Outils du jardinier</div>'];
     rows=rows.concat(LGT.SHOP.map(function(it){
-      var owned=!!upgrades[it.id];
+      var owned=!!upgrades[it.id], up=TOOLUP[it.id], up2=upgrades[it.id+'2'];
+      var btn;
+      if(owned && up && !up2) btn='<button class="buy" data-up="'+it.id+'" '+(coins<up.price?'disabled':'')+'>⭐ '+up.price+' 🪙 — '+up.desc+'</button>';
+      else btn='<button class="buy'+(owned?' owned':'')+'" data-id="'+it.id+'" '+((owned||coins<it.price)?'disabled':'')+'>'+(owned?'✓ possédé':it.price+' pièces')+'</button>';
       return '<div class="item"><div class="ico">'+itemIcon(it.id,'')+'</div>'+
-        '<div class="info"><div class="name">'+it.name+'</div><div class="desc">'+it.desc+'</div></div>'+
-        '<button class="buy'+(owned?' owned':'')+'" data-id="'+it.id+'" '+((owned||coins<it.price)?'disabled':'')+'>'+(owned?'✓ possédé':it.price+' pièces')+'</button></div>';
+        '<div class="info"><div class="name">'+it.name+(up2? ' ⭐':'')+'</div><div class="desc">'+it.desc+(up2? ' — amélioré : '+up.desc:'')+'</div></div>'+
+        btn+'</div>';
     }));
     rows.push('<div class="sec">🎨 Couleurs de lames — juste le look</div>');
     LGT.SKINS.forEach(function(s){
@@ -2288,6 +2301,7 @@ window.Game3D = (function(){
   }
   function bindShop(){
     Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-id]'),function(b){ b.onclick=function(){ buyItem(b.dataset.id); }; });
+    Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-up]'),function(b){ b.onclick=function(){ buyUpgrade(b.dataset.up); }; });
     Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-skin]'),function(b){ b.onclick=function(){ buySkin(b.dataset.skin); }; });
   }
   function closeShop(){ el('shop').style.display='none'; phase='play'; hidePrompt(); }
@@ -2298,6 +2312,13 @@ window.Game3D = (function(){
     if(id==='mouton'){ if(!sheepG) buildSheep(); sheepG.userData.c=undefined; }
     if(id==='robot'){ if(!robotG) buildRobot(); }
     Audio8.cash(); updateHUD(); save(); refreshShop(); refreshStand(); refreshPlayerGear();
+  }
+  function buyUpgrade(id){
+    var u=TOOLUP[id];
+    if(!u||!upgrades[id]||upgrades[id+'2']||coins<u.price){ Audio8.err(); return refreshShop(); }
+    coins-=u.price; upgrades[id+'2']=true;
+    Audio8.cash(); toast('⭐ Outil amélioré : '+u.desc, pw(px,py,2.2));
+    updateHUD(); save(); refreshShop(); refreshPlayerGear();
   }
   function buySkin(id){
     var s=LGT.SKINS.filter(function(x){return x.id===id;})[0];
