@@ -71,6 +71,10 @@
   #lookpad button { font-size:20px; border:2.5px solid #1d1d1d; border-radius:12px; background:rgba(255,255,255,.9); box-shadow:2px 3px 0 rgba(0,0,0,.4); touch-action:none; }
   #prompt { position:absolute; left:50%; bottom:96px; transform:translateX(-50%); display:none; background:rgba(255,255,255,.94); border:2.5px solid #1d1d1d; border-radius:12px; padding:8px 16px; font-size:min(3.8vw,18px); color:#1d1d1d; box-shadow:3px 3px 0 rgba(0,0,0,.35); z-index:6; cursor:pointer; pointer-events:auto; font-family:inherit; white-space:nowrap; }
   #dpad button, #lookpad button { cursor:pointer; }
+  #joy { position:absolute; left:16px; bottom:190px; width:124px; height:124px; border-radius:50%; background:rgba(255,255,255,.32); border:2.5px solid rgba(29,29,29,.55); z-index:6; display:none; touch-action:none; }
+  #joyKnob { position:absolute; left:38px; top:38px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.92); border:2.5px solid #1d1d1d; box-shadow:2px 3px 0 rgba(0,0,0,.4); pointer-events:none; }
+  #mowBtn { position:absolute; right:16px; bottom:190px; width:106px; height:106px; border-radius:50%; font-size:22px; font-weight:bold; font-family:inherit; color:#1d1d1d; border:3px solid #1d1d1d; background:rgba(200,230,160,.95); box-shadow:3px 4px 0 rgba(0,0,0,.4); z-index:6; display:none; touch-action:none; cursor:pointer; }
+  #mowBtn:active { transform:translate(1px,2px); box-shadow:1px 2px 0 rgba(0,0,0,.4); }
   #dpad button:active, #lookpad button:active { transform:translate(1px,1px); box-shadow:1px 2px 0 rgba(0,0,0,.4); }
   @media (hover:none) and (pointer:coarse) { #dpad { display:grid; } }
 </style>
@@ -141,7 +145,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v23 — prairie fleurie du modele meshy (fleurs sauvages partout, buissons, lumiere chaude) — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v24 — mode Qualité dans le pause (Haute/Moyenne/Basse), caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + gros bouton Tondre sur téléphone, qualité auto au premier lancement — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -179,6 +183,9 @@
     <span></span><button data-l="down">▼</button><span></span>
   </div>
 
+  <div id="joy"><div id="joyKnob"></div></div>
+  <button id="mowBtn">✂️ Tondre</button>
+
   <div id="prompt" onclick="Game3D.openShop()"></div>
 
   <div id="shop" class="overlay">
@@ -195,6 +202,12 @@
       <h2>⏸ Pause</h2>
       <div class="items" style="margin-top:10px">
         <button class="bigbtn" onclick="Game3D.resume()">▶ Reprendre</button>
+        <div style="display:flex; gap:6px; margin-top:6px">
+          <button class="bigbtn" id="qh" style="width:auto; flex:1; margin:0" onclick="Game3D.setQuality('h')">🌱 Haute</button>
+          <button class="bigbtn" id="qm" style="width:auto; flex:1; margin:0" onclick="Game3D.setQuality('m')">🌿 Moyenne</button>
+          <button class="bigbtn" id="qb" style="width:auto; flex:1; margin:0" onclick="Game3D.setQuality('b')">🍂 Basse</button>
+        </div>
+        <button class="bigbtn" id="pSnd" onclick="toggleSound()">🔊 Son : ON</button>
         <button class="bigbtn" onclick="Game3D.openStats()">📊 Succès &amp; stats</button>
         <button class="bigbtn" onclick="Game3D.toHome()">🏠 Menu principal</button>
       </div>
@@ -292,7 +305,7 @@ if (typeof module!=='undefined') module.exports = LGT;
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>if(typeof THREE==='undefined'){ document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>'); }</script>
 <script>
-window.toggleSound = function(){ soundOn=!soundOn; document.getElementById('sndBtn').textContent = soundOn? '🔊 Son':'🔇 Muet'; };
+window.toggleSound = function(){ soundOn=!soundOn; document.getElementById('sndBtn').textContent = soundOn? '🔊 Son':'🔇 Muet'; var ps=document.getElementById('pSnd'); if(ps) ps.textContent = soundOn? '🔊 Son : ON':'🔇 Son : OFF'; };
 var SAVE_KEY='lgt3d-save-v1', soundOn=true;
 var Audio8 = (function(){
   var ctx=null;
@@ -347,6 +360,15 @@ window.Game3D = (function(){
   var player, sheepG=null, robotG=null, bladeMesh=null, mowA=null, mowB=null, marks=[], sea, base, swayT=0;
   var held=null, slabReg={}, cntA=0, cntB=0, grassMat=null, shopBulbs=[];
   var fps=true, yaw=0, pitch=-.04, camYaw=0, camH=11.5, vm=null, shop=null, shopPos=null, promptUntil=0;
+  var quality=(function(){
+    try{ var q=localStorage.getItem('lgt3d-quality'); if(q==='h'||q==='m'||q==='b') return q; }catch(e){}
+    var phone=false;
+    try{ phone=(navigator.maxTouchPoints>1 && Math.min(screen.width||9999,screen.height||9999)<500) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); }catch(e){}
+    var low=false; try{ low=(navigator.deviceMemory||8)<2; }catch(e){}
+    return phone? 'm' : (low? 'b' : 'h');
+  })();
+  var joy={x:0,y:0,on:false}, shakeT=0, regrowT=0;
+  function BPT(){ return quality==='h'? 16 : quality==='m'? 9 : 4; }
   var dl=null, clouds=[];
   function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:isle, upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats})); }catch(e){} }
   function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
@@ -486,7 +508,8 @@ window.Game3D = (function(){
     hemi=new THREE.HemisphereLight(0xbfe3ff, 0x9c8f7a, .85); scene.add(hemi);
     var dir=new THREE.DirectionalLight(0xfff4de, 1.05);
     dir.position.set(8,14,6); dir.castShadow=true;
-    dir.shadow.mapSize.set(2048,2048);
+    var sms=quality==='h'? 2048 : quality==='m'? 1024 : 512;
+    dir.shadow.mapSize.set(sms,sms);
     dir.shadow.camera.left=-12; dir.shadow.camera.right=12;
     dir.shadow.camera.top=12; dir.shadow.camera.bottom=-12;
     dir.shadow.camera.near=1; dir.shadow.camera.far=60;
@@ -1483,7 +1506,7 @@ window.Game3D = (function(){
   }
   function buildTiles(){
     var maxB=0;
-    isle.tiles.forEach(function(row){ row.forEach(function(t){ if(t==='g') maxB+=16; }); });
+    isle.tiles.forEach(function(row){ row.forEach(function(t){ if(t==='g') maxB+=BPT(); }); });
     var bladeGeo=new THREE.PlaneGeometry(.32,1.05,1,3); bladeGeo.translate(0,.525,0);
     var bp2=bladeGeo.attributes.position;
     for(var vi=0; vi<bp2.count; vi++){ var vy=bp2.getY(vi); if(vy>0){ bp2.setX(vi, bp2.getX(vi)+Math.pow(vy/1.05,2)*.16); bp2.setZ(vi, bp2.getZ(vi)+Math.pow(vy/1.05,2)*.07); } }
@@ -1507,7 +1530,7 @@ window.Game3D = (function(){
         slabReg[c+','+r]={mesh:tg, idx:idx};
       } else {
         var yardT= shopPos && ((p.x-shopPos.x)*(p.x-shopPos.x)+(p.z-shopPos.z)*(p.z-shopPos.z))<4.0;
-        for(var b=0;b<16;b++){
+        for(var b=0;b<BPT();b++){
           if(yardT){ m.compose(zero,q,s0); bladeMesh.setColorAt(bi,icT); bladeMesh.setMatrixAt(bi,m); bi++; continue; }
           var bx=p.x+(Math.random()-.5)*.72, bz=p.z+(Math.random()-.5)*.72, h=.9+Math.random()*.7;
           var qr=new THREE.Quaternion(); qr.setFromAxisAngle(new THREE.Vector3(0,1,0), Math.random()*6.283);
@@ -1775,7 +1798,23 @@ window.Game3D = (function(){
   }
   function hidePrompt(){ el('prompt').style.display='none'; }
   var statFrom='home';
-  function openPause(){ if(phase!=='play') return; phase='pause'; el('pause').style.display='flex'; }
+  function refreshQualityBtns(){ ['h','m','b'].forEach(function(k){ var b=document.getElementById('q'+k); if(b) b.style.background = quality===k? '#c8e6a0':'#ffffff'; }); }
+  function applyQualityPrefs(){
+    var v=document.getElementById('vig'); if(v) v.style.display = quality==='h'? 'block':'none';
+    if(renderer) renderer.setPixelRatio(quality==='h'? Math.min(2,window.devicePixelRatio||1) : quality==='m'? Math.min(1.5,window.devicePixelRatio||1) : 1);
+    if(renderer) fit();
+    refreshQualityBtns();
+  }
+  function setQuality(q){
+    quality=q;
+    try{ localStorage.setItem('lgt3d-quality', q); }catch(e){}
+    if(dl){ var ms=q==='h'? 2048 : q==='m'? 1024 : 512;
+      if(dl.shadow.mapSize.x!==ms){ dl.shadow.mapSize.set(ms,ms); if(dl.shadow.map){ dl.shadow.map.dispose(); dl.shadow.map=null; } } }
+    var inGame = scene && isle && phase!=='home';
+    applyQualityPrefs();
+    if(inGame){ buildWorld(); refreshPlayerPos(); }
+  }
+  function openPause(){ if(phase!=='play') return; phase='pause'; el('pause').style.display='flex'; refreshQualityBtns(); }
   function resume(){ el('pause').style.display='none'; phase='play'; }
   function toHome(){
     save();
@@ -1851,8 +1890,8 @@ window.Game3D = (function(){
       b.addEventListener('pointerup',function(){ held=null; });
       b.addEventListener('pointerleave',function(){ held=null; });
     });
-    var st=el('stage'), drag=null;
-    function isUI(t){ return t && t.closest && t.closest('#dpad,#prompt,#hud,.overlay'); }
+    var st=el('stage'), ptrs={}, pinch0=0, pinchH=0;
+    function isUI(t){ return t && t.closest && t.closest('#dpad,#lookpad,#joy,#mowBtn,#prompt,#hud,.overlay'); }
     function applyLook(dx,dy){
       if(fps){
         yaw-=dx*.0045;
@@ -1862,46 +1901,53 @@ window.Game3D = (function(){
         camH=Math.max(4.5, Math.min(17, camH+dy*.03));
       }
     }
-    function startDrag(x,y,touch){ drag={x:x, y:y, touch:!!touch}; if(st.style.cursor!=='grabbing') st.style.cursor='grabbing'; }
-    function endDrag(){ drag=null; st.style.cursor='grab'; }
-    function moveDrag(x,y){ if(!drag) return; applyLook(x-drag.x, y-drag.y); drag.x=x; drag.y=y; }
+    function ptrCount(){ var n=0,k; for(k in ptrs) n++; return n; }
     st.addEventListener('pointerdown',function(e){
       if(isUI(e.target)) return;
-      startDrag(e.clientX, e.clientY, e.pointerType==='touch');
+      ptrs[e.pointerId]={x:e.clientX, y:e.clientY};
+      if(st.style.cursor!=='grabbing') st.style.cursor='grabbing';
       e.preventDefault();
     });
     window.addEventListener('pointermove',function(e){
-      if(!drag) return;
-      if(drag.touch && e.pointerType==='touch') return;
-      if(isUI(e.target) && e.pointerType==='touch') return;
-      moveDrag(e.clientX, e.clientY);
+      if(!ptrs[e.pointerId]) return;
+      var ids=Object.keys(ptrs);
+      if(ids.length===1){
+        var p=ptrs[ids[0]];
+        applyLook(e.clientX-p.x, e.clientY-p.y);
+        p.x=e.clientX; p.y=e.clientY;
+      } else if(ids.length===2){
+        ptrs[e.pointerId].x=e.clientX; ptrs[e.pointerId].y=e.clientY;
+        var a=ptrs[ids[0]], b2=ptrs[ids[1]];
+        var d=Math.abs(a.x-b2.x)+Math.abs(a.y-b2.y);
+        if(!pinch0){ pinch0=d; pinchH=camH; }
+        else if(!fps){ camH=Math.max(4.5, Math.min(17, pinchH+(pinch0-d)*.03)); }
+      }
     });
-    window.addEventListener('pointerup',endDrag);
-    window.addEventListener('pointercancel',endDrag);
-    st.addEventListener('touchstart',function(e){
-      if(drag) return;
-      if(isUI(e.target)) return;
-      var t=e.changedTouches[0];
-      startDrag(t.clientX, t.clientY, true);
-      e.preventDefault();
-    }, {passive:false});
-    st.addEventListener('touchmove',function(e){
-      if(!drag || !drag.touch) return;
-      var t=e.changedTouches[0];
-      moveDrag(t.clientX, t.clientY);
-      e.preventDefault();
-    }, {passive:false});
-    st.addEventListener('touchend',function(){ endDrag(); });
-    st.addEventListener('touchcancel',function(){ endDrag(); });
-    st.addEventListener('mousedown',function(e){
-      if(drag || isUI(e.target)) return;
-      startDrag(e.clientX, e.clientY, false);
-    });
-    window.addEventListener('mousemove',function(e){
-      if(!drag || drag.touch) return;
-      moveDrag(e.clientX, e.clientY);
-    });
-    window.addEventListener('mouseup',function(){ if(drag && !drag.touch) endDrag(); });
+    function endPtr(e){ delete ptrs[e.pointerId]; if(!ptrCount()){ pinch0=0; st.style.cursor='grab'; } }
+    window.addEventListener('pointerup',endPtr);
+    window.addEventListener('pointercancel',endPtr);
+    var joyEl=document.getElementById('joy'), knob=document.getElementById('joyKnob'), mowBtn=document.getElementById('mowBtn');
+    var isPhone=(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if(joyEl && mowBtn && isPhone){
+      joyEl.style.display='block'; mowBtn.style.display='block';
+      var jid=null;
+      function jMove(e){
+        var r=joyEl.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+        var dx=e.clientX-cx, dy=e.clientY-cy;
+        joy.x=Math.max(-1,Math.min(1,dx/(r.width/2))); joy.y=Math.max(-1,Math.min(1,dy/(r.height/2))); joy.on=true;
+        var kx=Math.max(-40,Math.min(40,dx)), ky=Math.max(-40,Math.min(40,dy));
+        knob.style.transform='translate('+kx+'px,'+ky+'px)';
+      }
+      function jEnd(e){ if(e.pointerId!==jid) return; jid=null; joy.x=0; joy.y=0; joy.on=false; knob.style.transform='translate(0,0)'; }
+      joyEl.addEventListener('pointerdown',function(e){ jid=e.pointerId; if(joyEl.setPointerCapture) try{ joyEl.setPointerCapture(jid); }catch(err){} jMove(e); e.preventDefault(); });
+      joyEl.addEventListener('pointermove',function(e){ if(e.pointerId===jid) jMove(e); });
+      joyEl.addEventListener('pointerup',jEnd);
+      joyEl.addEventListener('pointercancel',jEnd);
+      mowBtn.addEventListener('pointerdown',function(e){ e.preventDefault(); held='up'; tryStep('up'); });
+      mowBtn.addEventListener('pointerup',function(){ held=null; });
+      mowBtn.addEventListener('pointercancel',function(){ held=null; });
+      mowBtn.addEventListener('pointerleave',function(){ held=null; });
+    }
     Array.prototype.forEach.call(document.querySelectorAll('#lookpad [data-l]'),function(b){
       var a=b.dataset.l, iv=null;
       function act(){
@@ -1949,6 +1995,17 @@ window.Game3D = (function(){
       }
     } else {
       player.g.rotation.y=Math.atan2(facing[0],facing[1]);
+    }
+    if(joy.on && !moving && phase==='play' && (Math.abs(joy.x)>.3 || Math.abs(joy.y)>.3)){
+      var intent=null;
+      if(fps){
+        var a=yaw, fx=Math.sin(a), fz=Math.cos(a);
+        var wx=fx*(-joy.y)-fz*joy.x, wz=fz*(-joy.y)+fx*joy.x;
+        intent=Math.abs(wx)>=Math.abs(wz)? (wx>0?'right':'left') : (wz>0?'up':'down');
+      } else {
+        intent=Math.abs(joy.x)>=Math.abs(joy.y)? (joy.x>0?'right':'left') : (joy.y>0?'down':'up');
+      }
+      if(intent) tryStep(intent);
     }
     var bob=moving? Math.sin(performance.now()/60)*.3:0;
     player.legs[0].rotation.x=bob; player.legs[1].rotation.x=-bob;
@@ -2009,6 +2066,7 @@ window.Game3D = (function(){
       renderer.setSize(st.clientWidth, st.clientHeight);
       st.insertBefore(renderer.domElement, st.firstChild);
       bind();
+      applyQualityPrefs();
       el('loreSk').onclick=closeLore;
       var s=load();
       if(s&&s.isle) el('btnCont').classList.remove('hidden');
@@ -2023,7 +2081,7 @@ window.Game3D = (function(){
     if(typeof THREE==='undefined'){ lgtError(new Error('three.js introuvable (CDN bloqué)')); return; }
     try{ boot(); }catch(e){ lgtError(e); }
   });
-  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats };
+  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality };
 })();
 </script>
 </body>
