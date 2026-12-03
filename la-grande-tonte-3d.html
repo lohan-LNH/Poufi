@@ -2269,7 +2269,7 @@ window.Game3D = (function(){
       if(owned && up && !up2) btn='<button class="buy" data-up="'+it.id+'" '+(coins<up.price?'disabled':'')+'>⭐ '+up.price+' 🪙 — '+up.desc+'</button>';
       else btn='<button class="buy'+(owned?' owned':'')+'" data-id="'+it.id+'" '+((owned||coins<it.price)?'disabled':'')+'>'+(owned?'✓ possédé':it.price+' pièces')+'</button>';
       return '<div class="item"><div class="ico">'+itemIcon(it.id,'')+'</div>'+
-        '<div class="info"><div class="name">'+it.name+(up2? ' ⭐':'')+'</div><div class="desc">'+it.desc+(up2? ' — amélioré : '+up.desc:'')+'</div></div>'+
+        '<div class="info"><div class="name">'+it.name+((up2&&up)? ' ⭐':'')+'</div><div class="desc">'+it.desc+((up2&&up)? ' — amélioré : '+up.desc:'')+'</div></div>'+
         btn+'</div>';
     }));
     rows.push('<div class="sec">🎨 Couleurs de lames — juste le look</div>');
