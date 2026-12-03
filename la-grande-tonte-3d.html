@@ -151,7 +151,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v26 — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v27 — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -259,6 +259,9 @@ var LGT = (function(){
     { id:'panier',     name:'Panier à herbe',     price:60,  desc:'+1 pièce par case tondue' },
     { id:'bottes',     name:'Bottes de jardin',   price:100, desc:'tu marches plus vite' },
     { id:'mouton',     name:'Mouton tondeur',     price:200, desc:'tond tout seul, case par case' },
+    { id:'mouton2',    name:'2e mouton tondeur',  price:150, desc:'un deuxieme mouton rejoint le troupeau' },
+    { id:'mouton3',    name:'3e mouton tondeur',  price:250, desc:'un troisieme mouton rejoint le troupeau' },
+    { id:'mouton4',    name:'4e mouton tondeur',  price:400, desc:'un quatrieme mouton rejoint le troupeau' },
     { id:'robot',      name:'Robot orbiteur',     price:250, desc:'tourne autour de toi et tond' },
     { id:'souffleur',  name:'Souffleur à feuilles', price:180, desc:'attire vers toi les pièces qui traînent' },
     { id:'tondeuse',   name:'Tondeuse à pousser', price:320, desc:'tonde une large bande de 3 cases' },
@@ -417,7 +420,7 @@ window.Game3D = (function(){
   var renderer, scene, camera, clock;
   var isle, coins, upgrades, skinOwned, skin, fx, phase='home';
   var px, py, facing=[1,0], moving=false, mvFrom=null, mvTo=null, mvT=0, mvDur=.25;
-  var player, sheepG=null, robotG=null, bladeMesh=null, mowA=null, mowB=null, marks=[], sea, base, swayT=0;
+  var player, sheepG=null, robotG=null, flock=[], bladeMesh=null, mowA=null, mowB=null, marks=[], sea, base, swayT=0;
   var held=null, slabReg={}, cntA=0, cntB=0, grassMat=null, shopBulbs=[];
   var fps=true, yaw=0, pitch=-.04, camYaw=0, camH=11.5, vm=null, shop=null, shopPos=null, promptUntil=0;
   var quality=(function(){
@@ -614,7 +617,7 @@ window.Game3D = (function(){
     buildClouds();
     buildStars();
     buildSkyDome(); buildSun(); buildFoam(); buildButterflies(); buildBirds(); buildShoots();
-    if(upgrades.mouton) buildSheep(); else sheepG=null;
+    flock=[]; syncFlock();
     if(upgrades.robot) buildRobot(); else robotG=null;
     buildDog(); buildWildSheep(); buildRain();
     boss=null; weeds=[]; parts=[]; coins3d=[]; letterSprs=[]; goldenG=null; dogG=null; wildSheep=[];
@@ -1681,12 +1684,24 @@ window.Game3D = (function(){
     var t=new THREE.CanvasTexture(c); return t;
   }
   function buildSheep(){
+    var shades=[0xfafafa,0xf1ece0,0xe9e2d2,0xf5f0e6];
     var g=new THREE.Group();
-    var body=new THREE.Mesh(new THREE.SphereGeometry(.33,10,8), mat(0xfafafa)); body.scale.set(1.25,.85,1); body.position.y=.42; g.add(body);
+    var body=new THREE.Mesh(new THREE.SphereGeometry(.33,10,8), mat(shades[flock.length%shades.length])); body.scale.set(1.25,.85,1); body.position.y=.42; g.add(body);
     var head=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8), mat(0x4e342e)); head.position.set(.42,.5,0); g.add(head);
     [0,1].forEach(function(i){ var e=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.22,4), mat(0x333333)); e.position.set(.46+ i*.0, .72, i? .05:-.05); e.rotation.z=-.4; g.add(e); });
-    sheepG=g; scene.add(g);
+    var p0=randGrass();
+    g.userData.c=p0[0]; g.userData.r=p0[1]; g.userData.t=Math.random();
+    flock.push(g); sheepG=flock[0]; scene.add(g);
   }
+  function syncFlock(){
+    var want=['mouton','mouton2','mouton3','mouton4'].filter(function(id){ return !!upgrades[id]; }).length;
+    if(!scene){ sheepG=null; return; }
+    while(flock.length>want){ var s=flock.pop(); scene.remove(s); }
+    while(flock.length<want) buildSheep();
+    sheepG=flock[0]||null;
+    flock.forEach(function(sh){ sh.visible=true; });
+  }
+  function randGrass(){ for(var t2=0;t2<200;t2++){ var c=Math.floor(Math.random()*isle.cols), r=Math.floor(Math.random()*isle.rows); if(isle.tiles[r]&&isle.tiles[r][c]==='g') return [c,r]; } return firstGrass(); }
   function buildRobot(){
     var g=new THREE.Group();
     var body=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8), mat(0xb0bec5)); g.add(body);
@@ -1714,9 +1729,8 @@ window.Game3D = (function(){
     moving=false; held=null;
     placePlayerOnGrass();
     spawnLetterMarks();
-    if(upgrades.mouton&&!sheepG) buildSheep();
+    syncFlock();
     if(upgrades.robot&&!robotG) buildRobot();
-    if(sheepG) sheepG.visible=!!upgrades.mouton;
     if(robotG) robotG.visible=!!upgrades.robot;
     phase='play'; updateHUD(); save();
     el('lookpad').style.display='grid';
@@ -1974,21 +1988,22 @@ window.Game3D = (function(){
     });
   }
   function tickSheep(dt){
-    if(!upgrades.mouton||!sheepG) return;
-    sheepG.userData.t=(sheepG.userData.t||0)-dt;
-    var ic=isle.cols/2+.5, ir=isle.rows/2+.5;
-    if(sheepG.userData.c===undefined){ var p0=firstGrass(); sheepG.userData.c=p0[0]; sheepG.userData.r=p0[1]; }
-    if(sheepG.userData.t<=0){
-      sheepG.userData.t=.9+Math.random()*.8;
-      var opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(function(d){ var c=sheepG.userData.c+d[0], r=sheepG.userData.r+d[1]; return c>=0&&r>=0&&c<isle.cols&&r<isle.rows&&isle.tiles[r][c]!=='x'; });
-      if(opts.length){ var d=opts[Math.floor(Math.random()*opts.length)];
-        sheepG.userData.c+=d[0]; sheepG.userData.r+=d[1];
-        if(isle.tiles[sheepG.userData.r][sheepG.userData.c]==='g'){
-          var m=LGT.mow(isle,sheepG.userData.c,sheepG.userData.r);
-          if(m){ toast('mêê +1', pw(sheepG.userData.c,sheepG.userData.r,1.4)); money(1); mowAnim(sheepG.userData.c,sheepG.userData.r); if(m.done) islandDone(); }
-        } }
-    }
-    var sp=colOf(sheepG.userData.c,sheepG.userData.r); sheepG.position.set(sp.x,0,sp.z);
+    if(!flock.length) return;
+    flock.forEach(function(sh){
+      sh.userData.t=(sh.userData.t||0)-dt;
+      if(sh.userData.c===undefined){ var p0=firstGrass(); sh.userData.c=p0[0]; sh.userData.r=p0[1]; }
+      if(sh.userData.t<=0){
+        sh.userData.t=.9+Math.random()*.8;
+        var opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(function(d){ var c=sh.userData.c+d[0], r=sh.userData.r+d[1]; return c>=0&&r>=0&&c<isle.cols&&r<isle.rows&&isle.tiles[r][c]!=='x'; });
+        if(opts.length){ var d=opts[Math.floor(Math.random()*opts.length)];
+          sh.userData.c+=d[0]; sh.userData.r+=d[1];
+          if(isle.tiles[sh.userData.r][sh.userData.c]==='g'){
+            var m=LGT.mow(isle,sh.userData.c,sh.userData.r);
+            if(m){ toast('m\u00eae\u00ea +1', pw(sh.userData.c,sh.userData.r,1.4)); money(1); mowAnim(sh.userData.c,sh.userData.r); if(m.done) islandDone(); }
+          } }
+      }
+      var sp=colOf(sh.userData.c,sh.userData.r); sh.position.set(sp.x,0,sp.z);
+    });
   }
   function firstGrass(){ for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++) if(isle.tiles[r][c]==='g') return [c,r]; return [0,0]; }
   function tickRobot(dt,t){
@@ -2274,6 +2289,7 @@ window.Game3D = (function(){
       case 'panier': return '<svg viewBox="0 0 44 44"><path d="M10 20 L34 20 L30 36 L14 36 Z" fill="#d7cc8f" stroke="#6d5b2e" stroke-width="2.5"/><path d="M10 20 Q22 8 34 20 M14 24 h16" stroke="#6d5b2e" stroke-width="2" fill="none"/></svg>';
       case 'bottes': return '<svg viewBox="0 0 44 44"><path d="M14 8 L26 8 L26 26 L36 30 L36 36 L14 36 Z" fill="#8d6e63" stroke="#3e2723" stroke-width="2.5"/></svg>';
       case 'mouton': return '<svg viewBox="0 0 44 44"><ellipse cx="22" cy="26" rx="13" ry="10" fill="#fafafa" stroke="#777" stroke-width="2"/><circle cx="33" cy="22" r="5.5" fill="#4e342e"/></svg>';
+      case 'mouton2': case 'mouton3': case 'mouton4': return '<svg viewBox="0 0 44 44"><ellipse cx="20" cy="26" rx="12" ry="10" fill="#fafafa" stroke="#777" stroke-width="2"/><circle cx="30" cy="22" r="5.5" fill="#4e342e"/><text x="27" y="41" font-size="11" fill="#555">\u00d7'+(id==='mouton2'?2:id==='mouton3'?3:4)+'</text></svg>';
       case 'robot': return '<svg viewBox="0 0 44 44"><circle cx="22" cy="26" r="9" fill="#b0bec5" stroke="#455a64" stroke-width="2.5"/><circle cx="19" cy="24" r="2" fill="#263238"/><circle cx="25" cy="24" r="2" fill="#263238"/><ellipse cx="22" cy="14" rx="9" ry="2.4" fill="#cfd8dc" stroke="#455a64" stroke-width="1.6"/></svg>';
       case 'souffleur': return '<svg viewBox="0 0 44 44"><rect x="8" y="24" width="20" height="7" rx="3.5" fill="#f0a04b" stroke="#7a4a1d" stroke-width="2"/><path d="M28 27 L38 27" stroke="#7a4a1d" stroke-width="2.5"/><circle cx="14" cy="14" r="4" fill="#8fd44e" stroke="#4a7a1d" stroke-width="1.6"/><circle cx="24" cy="10" r="3.2" fill="#8fd44e" stroke="#4a7a1d" stroke-width="1.6"/></svg>';
       case 'tondeuse': return '<svg viewBox="0 0 44 44"><rect x="8" y="24" width="22" height="10" rx="3" fill="#e05252" stroke="#7a1d1d" stroke-width="2"/><circle cx="13" cy="35" r="4" fill="#333"/><circle cx="26" cy="35" r="4" fill="#333"/><path d="M28 24 L38 10" stroke="#555" stroke-width="2.5" stroke-linecap="round"/></svg>';
@@ -2362,7 +2378,7 @@ window.Game3D = (function(){
     var it=LGT.SHOP.filter(function(x){return x.id===id;})[0];
     if(!it||upgrades[id]||coins<it.price){ Audio8.err(); return refreshShop(); }
     coins-=it.price; upgrades[id]=true; unlock('r');
-    if(id==='mouton'){ if(!sheepG) buildSheep(); sheepG.userData.c=undefined; }
+    if(id.indexOf('mouton')===0){ syncFlock(); }
     if(id==='robot'){ if(!robotG) buildRobot(); }
     Audio8.cash(); updateHUD(); save(); refreshShop(); refreshStand(); refreshPlayerGear();
   }
