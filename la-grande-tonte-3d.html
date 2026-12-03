@@ -82,7 +82,19 @@
   #mowBtn { position:absolute; right:16px; bottom:190px; width:106px; height:106px; border-radius:50%; font-size:22px; font-weight:bold; font-family:inherit; color:#1d1d1d; border:3px solid #1d1d1d; background:rgba(200,230,160,.95); box-shadow:3px 4px 0 rgba(0,0,0,.4); z-index:6; display:none; touch-action:none; cursor:pointer; }
   #mowBtn:active { transform:translate(1px,2px); box-shadow:1px 2px 0 rgba(0,0,0,.4); }
   #dpad button:active, #lookpad button:active { transform:translate(1px,1px); box-shadow:1px 2px 0 rgba(0,0,0,.4); }
-  @media (hover:none) and (pointer:coarse) { #dpad { display:grid; } }
+  @media (hover:none) and (pointer:coarse) { #dpad { display:grid; } }  html,body{ font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; }
+  .overlay{ animation:ovIn .22s ease-out; }
+  @keyframes ovIn{ from{opacity:0; transform:scale(.96);} to{opacity:1; transform:scale(1);} }
+  #shopPanel,#genPanel{ background:linear-gradient(#fdf6e3,#f3e6c8); border:4px solid #6d4c41; box-shadow:0 6px 0 rgba(93,64,55,.55), 0 14px 30px rgba(0,0,0,.35); }
+  #shopPanel h2,#genPanel h2{ color:#5d4037; text-shadow:0 1px 0 #fff; }
+  .bigbtn{ background:linear-gradient(#fffaf0,#f0e2c0); border:3.5px solid #6d4c41; box-shadow:0 4px 0 #5d4037, 0 8px 14px rgba(0,0,0,.28); color:#4e342e; }
+  .bigbtn:active{ box-shadow:0 1px 0 #5d4037; }
+  .buy{ background:linear-gradient(#fffaf0,#efe0bd); border:3px solid #6d4c41; box-shadow:0 3px 0 #5d4037; color:#4e342e; }
+  .buy:disabled{ box-shadow:none; }
+  .hudbtn{ background:linear-gradient(#fffaf0,#efe0bd); border:3px solid #6d4c41; box-shadow:0 3px 0 #5d4037; }
+  .item{ background:linear-gradient(#fffdf6,#f7ecd0); border:2.5px solid #6d4c41; }
+  .sec{ color:#6d4c41; }
+  #skipVid{ border:3px solid #6d4c41; }
 </style>
 </head>
 <body>
@@ -151,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v27 — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v29 — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -262,6 +274,12 @@ var LGT = (function(){
     { id:'mouton2',    name:'2e mouton tondeur',  price:150, desc:'un deuxieme mouton rejoint le troupeau' },
     { id:'mouton3',    name:'3e mouton tondeur',  price:250, desc:'un troisieme mouton rejoint le troupeau' },
     { id:'mouton4',    name:'4e mouton tondeur',  price:400, desc:'un quatrieme mouton rejoint le troupeau' },
+    { id:'mouton5',    name:'5e mouton tondeur',  price:550, desc:'un cinquieme mouton rejoint le troupeau' },
+    { id:'mouton6',    name:'6e mouton tondeur',  price:750, desc:'un sixieme mouton rejoint le troupeau' },
+    { id:'mouton7',    name:'7e mouton tondeur',  price:1000, desc:'un septieme mouton rejoint le troupeau' },
+    { id:'mouton8',    name:'8e mouton tondeur',  price:1300, desc:'un huitieme mouton rejoint le troupeau' },
+    { id:'mouton9',    name:'9e mouton tondeur',  price:1700, desc:'un neuvieme mouton rejoint le troupeau' },
+    { id:'mouton10',   name:'10e mouton tondeur', price:2200, desc:'le dixieme mouton, chef du troupeau' },
     { id:'robot',      name:'Robot orbiteur',     price:250, desc:'tourne autour de toi et tond' },
     { id:'souffleur',  name:'Souffleur à feuilles', price:180, desc:'attire vers toi les pièces qui traînent' },
     { id:'tondeuse',   name:'Tondeuse à pousser', price:320, desc:'tonde une large bande de 3 cases' },
@@ -465,12 +483,13 @@ window.Game3D = (function(){
     {id:'r',    n:'Bon client',          d:'acheter un outil à la boutique'},
     {id:'b1',   n:'Tyranno-Tondeur',     d:'faire fuir le Roi Broussailles'}
   ];
+  var celebT=0;
   function titleOf(n){ return TITLES[Math.min(TITLES.length-1, Math.max(1,n)-1)]; }
   function lvlNeed(n){ return Math.round(18*Math.pow(n,1.6)); }
   function addXP(n){
     xp+=n;
     while(xp>=lvlNeed(lvl)){
-      xp-=lvlNeed(lvl); lvl++; coins+=10; Audio8.cash();
+      xp-=lvlNeed(lvl); lvl++; coins+=10; Audio8.cash(); celebT=2.4;
       if(lvl%5===0) startMiniBoss();
       toast('⬆️ Niveau '+lvl+' : '+titleOf(lvl)+' ! +10 🪙', pw(px,py,2.6));
       save();
@@ -514,20 +533,26 @@ window.Game3D = (function(){
   function matF(color){ var m=mat(color); m.flatShading=true; return m; }
   function buildPlayer(){
     var g=new THREE.Group();
-    var body=new THREE.Mesh(new THREE.BoxGeometry(.5,.55,.34), mat(0xa9c9e9)); body.position.y=.72; g.add(body);
-    var strap=new THREE.Mesh(new THREE.BoxGeometry(.52,.09,.36), mat(0x555555)); strap.position.y=.86; g.add(strap);
+    var shirtMat=new THREE.MeshStandardMaterial({map:plaidTex(), roughness:.9});
+    var chest=new THREE.Mesh(new THREE.BoxGeometry(.52,.5,.36), shirtMat); chest.position.y=.76; g.add(chest);
+    var belly=new THREE.Mesh(new THREE.BoxGeometry(.46,.16,.34), mat(0x4e342e)); belly.position.y=.47; g.add(belly);
+    var belt=new THREE.Mesh(new THREE.BoxGeometry(.52,.06,.38), mat(0x3e2723)); belt.position.y=.54; g.add(belt);
+    [0,1].forEach(function(si){ var st=new THREE.Mesh(new THREE.BoxGeometry(.07,.46,.02), mat(0x455a64)); st.position.set(si? .14:-.14,.78,.19); g.add(st); });
     var head=new THREE.Mesh(new THREE.SphereGeometry(.21,12,10), mat(0xffd8b1)); head.position.y=1.18; g.add(head);
     var eye1=new THREE.Mesh(new THREE.SphereGeometry(.028,6,6), mat(0x222222)); eye1.position.set(.07,1.2,.18); g.add(eye1);
     var eye2=eye1.clone(); eye2.position.x=-.07; g.add(eye2);
+    var mous=new THREE.Mesh(new THREE.BoxGeometry(.17,.045,.04), mat(0xbdbdbd)); mous.position.set(0,1.1,.19); g.add(mous);
     var hat=new THREE.Group();
-    var top=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.09,12), mat(0xe8c979)); top.position.y=1.36;
-    var brim=new THREE.Mesh(new THREE.CylinderGeometry(.30,.34,.025,14), mat(0xd9a441)); brim.position.y=1.31;
-    hat.add(top); hat.add(brim); hat.rotation.z=.04; g.add(hat);
-    var armL=new THREE.Mesh(new THREE.BoxGeometry(.10,.42,.12), mat(0xa9c9e9)); armL.position.set(-.31,.86,0); g.add(armL);
-    var armR=new THREE.Mesh(new THREE.BoxGeometry(.10,.42,.12), mat(0xa9c9e9)); armR.position.set(.31,.86,0); g.add(armR);
-    var legL=new THREE.Mesh(new THREE.BoxGeometry(.13,.42,.15), mat(0x6b4f3a)); legL.position.set(-.12,.2,0); g.add(legL);
-    var hair=new THREE.Mesh(new THREE.SphereGeometry(.215,10,8), mat(0xf2f0ea)); hair.scale.set(1,.75,1); hair.position.set(0,1.14,-.04); g.add(hair);
+    var dome=new THREE.Mesh(new THREE.SphereGeometry(.205,12,8,0,Math.PI*2,0,Math.PI/2), mat(0xe8d8b0)); dome.position.y=1.31; hat.add(dome);
+    var visor=new THREE.Mesh(new THREE.BoxGeometry(.24,.025,.15), mat(0xd6c493)); visor.position.set(0,1.315,.2); hat.add(visor);
+    hat.rotation.z=.04; g.add(hat);
+    var hair=new THREE.Mesh(new THREE.SphereGeometry(.215,10,8), mat(0xdedede)); hair.scale.set(1,.7,1); hair.position.set(0,1.13,-.05); g.add(hair);
+    var armL=new THREE.Mesh(new THREE.BoxGeometry(.11,.42,.13), shirtMat); armL.position.set(-.33,.86,0); g.add(armL);
+    var armR=new THREE.Mesh(new THREE.BoxGeometry(.11,.42,.13), shirtMat); armR.position.set(.33,.86,0); g.add(armR);
+    var legL=new THREE.Mesh(new THREE.BoxGeometry(.14,.4,.16), mat(0x8d6e63)); legL.position.set(-.12,.24,0); g.add(legL);
+    var bootL=new THREE.Mesh(new THREE.BoxGeometry(.16,.14,.2), mat(0x2e7d32)); bootL.position.set(-.12,.07,.02); g.add(bootL);
     var legR=legL.clone(); legR.position.x=.12; g.add(legR);
+    var bootR=new THREE.Mesh(new THREE.BoxGeometry(.16,.14,.2), mat(0x2e7d32)); bootR.position.set(.12,.07,.02); g.add(bootR);
     var sc=new THREE.Group();
     var hm=mat(0x9fb2c9);
     var blade1=new THREE.Mesh(new THREE.BoxGeometry(.07,.05,.55), hm); blade1.position.z=.27;
@@ -535,14 +560,25 @@ window.Game3D = (function(){
     var hand1=new THREE.Mesh(new THREE.TorusGeometry(.09,.028,6,10), mat(0x8a6d3b)); hand1.position.z=-.1; hand1.rotation.x=Math.PI/2;
     var hand2=hand1.clone(); hand2.position.z=-.19; hand2.position.x=-.06;
     sc.add(blade1); sc.add(blade2); sc.add(hand1); sc.add(hand2);
-    sc.position.set(.4,.85,.22); sc.rotation.x=-.5; g.add(sc);
+    sc.position.set(.42,.85,.24); sc.rotation.x=-.5; g.add(sc);
     hand1.userData.isHand=true; hand2.userData.isHand=true;
-    var basket=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.2,8), mat(0xd7cc8f)); basket.position.set(0,.85,-.24); basket.visible=false; g.add(basket);
+    var basket=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.2,8), mat(0xd7cc8f)); basket.position.set(0,.85,-.26); basket.visible=false; g.add(basket);
     player={g:g, sc:sc, legs:[legL,legR], arms:[armL,armR]};
     player.g.userData.basket=basket;
     player.g.userData.mats={scissor:hm};
+    player.g.userData.chest=chest;
+    player.g.userData.boots=[bootL,bootR];
     scene.add(g);
     buildViewmodel(hm);
+  }
+  function plaidTex(){
+    return makeTex('tx:plaid',64,64,function(x,w,h){
+      x.fillStyle='#b3402f'; x.fillRect(0,0,w,h);
+      x.strokeStyle='rgba(110,25,18,.8)'; x.lineWidth=5;
+      for(var pi=0;pi<=w;pi+=16){ x.beginPath(); x.moveTo(pi,0); x.lineTo(pi,h); x.stroke(); x.beginPath(); x.moveTo(0,pi); x.lineTo(w,pi); x.stroke(); }
+      x.strokeStyle='rgba(255,235,225,.22)'; x.lineWidth=2;
+      for(var pj=8;pj<w;pj+=16){ x.beginPath(); x.moveTo(pj,0); x.lineTo(pj,h); x.stroke(); x.beginPath(); x.moveTo(0,pj); x.lineTo(w,pj); x.stroke(); }
+    });
   }
   function buildViewmodel(hm){
     var br=mat(0x8a6d3b);
@@ -600,7 +636,16 @@ window.Game3D = (function(){
     dir.shadow.bias=-.0005;
     scene.add(dir); scene.add(dir.target);
     dl=dir;
-    sea=new THREE.Mesh(new THREE.PlaneGeometry(300,300), new THREE.MeshStandardMaterial({map:seaTex(), roughness:.35, metalness:.05, color:0xffffff}));
+    var seaMat=new THREE.MeshStandardMaterial({map:seaTex(), roughness:.28, metalness:.18, color:0xffffff});
+    seaMat.onBeforeCompile=function(sh){
+      sh.uniforms.uTime={value:0};
+      sh.vertexShader='uniform float uTime;\nvarying vec3 vWp;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nvec4 swp=(modelMatrix*vec4(position,1.0));\ntransformed.z+=sin(uTime*1.2+swp.x*.15)*.07;\ntransformed.z+=sin(uTime*.8+swp.y*.11)*.05;\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
+      sh.fragmentShader='varying vec3 vWp;\n'+sh.fragmentShader.replace('#include <color_fragment>',
+        '#include <color_fragment>\nfloat dd=length(vWp.xz);\ndiffuseColor.rgb*=mix(vec3(.34,.82,.74),vec3(.10,.30,.62),clamp((dd-28.0)/45.0,0.0,1.0));');
+      seaMat.userData.shader=sh;
+    };
+    sea=new THREE.Mesh(new THREE.PlaneGeometry(300,300), seaMat);
     sea.rotation.x=-Math.PI/2; sea.position.y=-.55; sea.receiveShadow=true; scene.add(sea);
     var gw=isle.cols*TILE, gh=isle.rows*TILE;
     var rx=(isle.cols/2)*.76+1.6, rz=(isle.rows/2)*.76+1.6;
@@ -608,6 +653,21 @@ window.Game3D = (function(){
     base.scale.z=rz/rx; base.position.y=-.62; scene.add(base);
     under=new THREE.Mesh(new THREE.CircleGeometry(rx-.05, 40), new THREE.MeshStandardMaterial({map:imgTex('tx:realunder','grass',14,11), color:0xe4ecda, roughness:.95}));
     under.rotation.x=-Math.PI/2; under.scale.y=rz/rx; under.position.y=-.006; scene.add(under);
+    var rimM=new THREE.MeshStandardMaterial({color:0x5f9e43, roughness:.9, side:THREE.DoubleSide});
+    for(var ti=0;ti<26;ti++){
+      var ta=ti/26*Math.PI*2+Math.random()*.2;
+      var tf=new THREE.Mesh(new THREE.PlaneGeometry(.55,.4), rimM);
+      tf.position.set(Math.cos(ta)*(rx-.9), .16, Math.sin(ta)*(rz-.9));
+      tf.rotation.y=Math.random()*Math.PI; tf.rotation.x=-.25;
+      tf.userData.noShadow=true; scene.add(tf);
+    }
+    var rockM=new THREE.MeshStandardMaterial({map:speckleTex('tx:wrock','#8d8577',['#6b6459','#a29a8a','#57514a'],140,2), roughness:.95});
+    for(var wi=0;wi<9;wi++){
+      var wa=wi/9*Math.PI*2+Math.random()*.5;
+      var rk=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.5,0), rockM);
+      rk.position.set(Math.cos(wa)*(rx+2.5+Math.random()*6), -.32, Math.sin(wa)*(rz+2.5+Math.random()*6));
+      rk.rotation.set(Math.random(),Math.random(),Math.random()); scene.add(rk);
+    }
     buildPlayer();
     refreshPlayerGear();
     buildShop();
@@ -1552,6 +1612,7 @@ window.Game3D = (function(){
     player.sc.scale.setScalar(upgrades.renforcees? 1.3:1);
     player.sc.children.forEach(function(m2){ if(m2.userData.isHand) m2.material.color.setHex(upgrades.gants? 0xf0c419:0x8a6d3b); });
     if(player.g.userData.basket) player.g.userData.basket.visible=!!upgrades.panier;
+    if(player.g.userData.boots) player.g.userData.boots.forEach(function(b2){ b2.visible=!!upgrades.bottes; });
     player.legs.forEach(function(l2){ l2.material.color.setHex(upgrades.bottes? 0x5d4037:0x8d6e63); });
     if(vm) vm.children.forEach(function(m4){ if(m4.userData.isHand) m4.material.color.setHex(upgrades.gants? 0xf0c419:0x8a6d3b); });
     ['tondeuse','souffleur','laser'].forEach(function(k){
@@ -1616,8 +1677,10 @@ window.Game3D = (function(){
     var m=new THREE.MeshStandardMaterial({map:bladeTexture(), alphaTest:.5, side:THREE.DoubleSide, roughness:.9, metalness:0});
     m.onBeforeCompile=function(sh){
       sh.uniforms.uTime={value:0};
-      sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\nvec4 ip=instanceMatrix[3];\ntransformed.x += sin(uTime*1.7 + ip.x*.7 + ip.z*.55) * max(position.y,0.0) * .28;');
+      sh.vertexShader='uniform float uTime;\nvarying float vGy;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nvec4 ip=instanceMatrix[3];\nfloat wv=sin(uTime*2.0-(ip.x+ip.z)*.45)+.55*sin(uTime*3.3+ip.x*.8-ip.z*.6);\ntransformed.x+=wv*max(position.y,0.0)*.14;\ntransformed.z+=cos(uTime*1.6+ip.x*.5+ip.z*.3)*max(position.y,0.0)*.08;\nvGy=position.y;');
+      sh.fragmentShader='varying float vGy;\n'+sh.fragmentShader.replace('#include <color_fragment>',
+        '#include <color_fragment>\nfloat gg=clamp(vGy/1.05,0.0,1.0);\ndiffuseColor.rgb*=mix(vec3(.40,.60,.26),vec3(1.02,1.06,.58),gg);');
       m.userData.shader=sh;
     };
     return m;
@@ -1694,7 +1757,7 @@ window.Game3D = (function(){
     flock.push(g); sheepG=flock[0]; scene.add(g);
   }
   function syncFlock(){
-    var want=['mouton','mouton2','mouton3','mouton4'].filter(function(id){ return !!upgrades[id]; }).length;
+    var want=['mouton','mouton2','mouton3','mouton4','mouton5','mouton6','mouton7','mouton8','mouton9','mouton10'].filter(function(id){ return !!upgrades[id]; }).length;
     if(!scene){ sheepG=null; return; }
     while(flock.length>want){ var s=flock.pop(); scene.remove(s); }
     while(flock.length<want) buildSheep();
@@ -2289,7 +2352,7 @@ window.Game3D = (function(){
       case 'panier': return '<svg viewBox="0 0 44 44"><path d="M10 20 L34 20 L30 36 L14 36 Z" fill="#d7cc8f" stroke="#6d5b2e" stroke-width="2.5"/><path d="M10 20 Q22 8 34 20 M14 24 h16" stroke="#6d5b2e" stroke-width="2" fill="none"/></svg>';
       case 'bottes': return '<svg viewBox="0 0 44 44"><path d="M14 8 L26 8 L26 26 L36 30 L36 36 L14 36 Z" fill="#8d6e63" stroke="#3e2723" stroke-width="2.5"/></svg>';
       case 'mouton': return '<svg viewBox="0 0 44 44"><ellipse cx="22" cy="26" rx="13" ry="10" fill="#fafafa" stroke="#777" stroke-width="2"/><circle cx="33" cy="22" r="5.5" fill="#4e342e"/></svg>';
-      case 'mouton2': case 'mouton3': case 'mouton4': return '<svg viewBox="0 0 44 44"><ellipse cx="20" cy="26" rx="12" ry="10" fill="#fafafa" stroke="#777" stroke-width="2"/><circle cx="30" cy="22" r="5.5" fill="#4e342e"/><text x="27" y="41" font-size="11" fill="#555">\u00d7'+(id==='mouton2'?2:id==='mouton3'?3:4)+'</text></svg>';
+      case 'mouton2': case 'mouton3': case 'mouton4': case 'mouton5': case 'mouton6': case 'mouton7': case 'mouton8': case 'mouton9': case 'mouton10': return '<svg viewBox="0 0 44 44"><ellipse cx="20" cy="26" rx="12" ry="10" fill="#fafafa" stroke="#777" stroke-width="2"/><circle cx="30" cy="22" r="5.5" fill="#4e342e"/><text x="25" y="41" font-size="11" fill="#555">\u00d7'+parseInt(id.slice(6),10)+'</text></svg>';
       case 'robot': return '<svg viewBox="0 0 44 44"><circle cx="22" cy="26" r="9" fill="#b0bec5" stroke="#455a64" stroke-width="2.5"/><circle cx="19" cy="24" r="2" fill="#263238"/><circle cx="25" cy="24" r="2" fill="#263238"/><ellipse cx="22" cy="14" rx="9" ry="2.4" fill="#cfd8dc" stroke="#455a64" stroke-width="1.6"/></svg>';
       case 'souffleur': return '<svg viewBox="0 0 44 44"><rect x="8" y="24" width="20" height="7" rx="3.5" fill="#f0a04b" stroke="#7a4a1d" stroke-width="2"/><path d="M28 27 L38 27" stroke="#7a4a1d" stroke-width="2.5"/><circle cx="14" cy="14" r="4" fill="#8fd44e" stroke="#4a7a1d" stroke-width="1.6"/><circle cx="24" cy="10" r="3.2" fill="#8fd44e" stroke="#4a7a1d" stroke-width="1.6"/></svg>';
       case 'tondeuse': return '<svg viewBox="0 0 44 44"><rect x="8" y="24" width="22" height="10" rx="3" fill="#e05252" stroke="#7a1d1d" stroke-width="2"/><circle cx="13" cy="35" r="4" fill="#333"/><circle cx="26" cy="35" r="4" fill="#333"/><path d="M28 24 L38 10" stroke="#555" stroke-width="2.5" stroke-linecap="round"/></svg>';
@@ -2538,6 +2601,9 @@ window.Game3D = (function(){
     var bob=moving? Math.sin(performance.now()/60)*.3:0;
     player.legs[0].rotation.x=bob; player.legs[1].rotation.x=-bob;
     player.arms[0].rotation.x=-bob*.6; player.arms[1].rotation.x=bob*.6;
+    if(celebT>0){ celebT-=dt; player.arms[0].rotation.x=-2.7; player.arms[1].rotation.x=-2.7; player.arms[0].rotation.z=.5; player.arms[1].rotation.z=-.5; }
+    else { player.arms[0].rotation.z=0; player.arms[1].rotation.z=0; }
+    if(player.g.userData.chest && !moving){ var brs=1+Math.sin(swayT*2.2)*.02; player.g.userData.chest.scale.set(brs,1,brs); }
     applySkin(swayT);
     var cut=isle.tiles[py]&&isle.tiles[py][px]==='g';
     var swing=cut? Math.sin(performance.now()/70)*.35:0;
@@ -2582,6 +2648,7 @@ window.Game3D = (function(){
     sea.position.y=-.55+Math.sin(swayT*.7)*.045;
     sea.position.x=target.x; sea.position.z=target.z;
     if(sea && sea.material.map){ sea.material.map.offset.x=Math.sin(swayT*.05)*.06; sea.material.map.offset.y=swayT*.01; }
+    if(sea && sea.material.userData.shader) sea.material.userData.shader.uniforms.uTime.value=swayT;
     if(foamA){ var fs1=1+Math.sin(swayT*1.3)*.015; foamA.scale.set(fs1*foamA.userData.ax, foamA.userData.az, fs1); var fs2=1+Math.sin(swayT*1.3+2.1)*.022; foamB.scale.set(fs2*foamB.userData.ax, foamB.userData.az, fs2); }
     renderer.render(scene,camera);
   }
