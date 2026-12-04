@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v33 — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v34 — bateau et 5 mini-îtles à explorer (trésor, moulin, phare), mouettes et poissons, moutons jusqu'au 20e — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -211,6 +211,7 @@
   <button id="mowBtn">✂️ Tondre</button>
 
   <div id="prompt" onclick="Game3D.openShop()"></div>
+  <button id="boatBtn" class="hudbtn" style="display:none; position:absolute; left:50%; bottom:150px; transform:translateX(-50%); z-index:7" onclick="Game3D.toggleBoat()">⛵ Monter</button>
 
   <div id="shop" class="overlay">
     <div id="shopPanel">
@@ -286,15 +287,36 @@ var LGT = (function(){
     { id:'mouton8',    name:'8e mouton tondeur',  price:1300, desc:'un huitieme mouton rejoint le troupeau' },
     { id:'mouton9',    name:'9e mouton tondeur',  price:1700, desc:'un neuvieme mouton rejoint le troupeau' },
     { id:'mouton10',   name:'10e mouton tondeur', price:2200, desc:'le dixieme mouton, chef du troupeau' },
+    { id:'mouton11',   name:'11e mouton tondeur', price:2600, desc:'un onzieme mouton rejoint le troupeau' },
+    { id:'mouton12',   name:'12e mouton tondeur', price:3000, desc:'un douzieme mouton rejoint le troupeau' },
+    { id:'mouton13',   name:'13e mouton tondeur', price:3500, desc:'un treizieme mouton rejoint le troupeau' },
+    { id:'mouton14',   name:'14e mouton tondeur', price:4000, desc:'un quatorzieme mouton rejoint le troupeau' },
+    { id:'mouton15',   name:'15e mouton tondeur', price:4600, desc:'un quinzieme mouton rejoint le troupeau' },
+    { id:'mouton16',   name:'16e mouton tondeur', price:5200, desc:'un seizieme mouton rejoint le troupeau' },
+    { id:'mouton17',   name:'17e mouton tondeur', price:6000, desc:'un dix-septieme mouton rejoint le troupeau' },
+    { id:'mouton18',   name:'18e mouton tondeur', price:7000, desc:'un dix-huitieme mouton rejoint le troupeau' },
+    { id:'mouton19',   name:'19e mouton tondeur', price:8000, desc:'un dix-neuvieme mouton rejoint le troupeau' },
+    { id:'mouton20',   name:'20e mouton tondeur', price:9000, desc:'le vingtieme mouton, berger du troupeau' },
     { id:'robot',      name:'Robot orbiteur',     price:250, desc:'tourne autour de toi et tond' },
     { id:'souffleur',  name:'Souffleur à feuilles', price:180, desc:'attire vers toi les pièces qui traînent' },
     { id:'tondeuse',   name:'Tondeuse à pousser', price:320, desc:'tonde une large bande de 3 cases' },
-    { id:'laser',      name:'Ciseaux laser',      price:450, desc:'tonde en ligne droite à distance (5 cases)' }
+    { id:'laser',      name:'Ciseaux laser',      price:450, desc:'tondent en ligne droite \u00e0 distance (5 cases)' },
+    { id:'bateau',     name:'Bateau de Marcel',   price:800, desc:'navigue jusqu’aux 5 mini-îtles et débarque sur leur plage' }
   ];
   var SKINS = [ { id:'dores', name:'Ciseaux dorés', price:50, color:'#c9a227' },
                 { id:'arcenciel', name:'Ciseaux arc-en-ciel', price:75, color:'special' },
                 { id:'neon', name:'Ciseaux néon', price:100, color:'#f06292' } ];
   var ISLE_COLS=230, ISLE_ROWS=177;
+  function miniDefs(){
+    var cx=ISLE_COLS/2, cy=ISLE_ROWS/2;
+    return [
+      {name:'\u00eele au Tr\u00e9sor', kind:'tresor', c:Math.round(cx+103), r:Math.round(cy), rad:6, reward:500},
+      {name:'\u00eele du Moulin', kind:'moulin', c:Math.round(cx), r:Math.round(cy+80), rad:6, reward:300},
+      {name:'\u00eele du Phare', kind:'phare', c:Math.round(cx-103), r:Math.round(cy), rad:6, reward:300},
+      {name:'\u00eele Fleurie', kind:'jardin', c:Math.round(cx), r:Math.round(cy-78), rad:5, reward:250},
+      {name:'camp du P\u00eacheur', kind:'peche', c:Math.round(cx+80), r:Math.round(cy+61), rad:5, reward:250}
+    ];
+  }
   function shard(rng,n){ return n<2?1:Math.floor(rng()*(n-1))+1; }
   function mulberry(seed){ var s=(seed===undefined? Date.now()>>>0: seed)>>>0; return function(){ s+=0x6D2B79F5; var t=s; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
   function makeIsland(num, rngIn){
@@ -308,6 +330,17 @@ var LGT = (function(){
         var d=Math.sqrt(dx*dx+dy*dy);
         tiles[r][c]= d<growth ? 'g' : 'x';
       } }
+    var minis=[];
+    miniDefs().forEach(function(md){
+      var left=0;
+      for (var mr=-md.rad;mr<=md.rad;mr++) for (var mc=-md.rad;mc<=md.rad;mc++){
+        if(mr*mr+mc*mc>md.rad*md.rad) continue;
+        var rr2=md.r+mr, cc2=md.c+mc;
+        if(rr2<0||cc2<0||rr2>=rows||cc2>=cols) continue;
+        if(tiles[rr2][cc2]==='x'){ tiles[rr2][cc2]='g'; left++; }
+      }
+      minis.push({name:md.name, kind:md.kind, c:md.c, r:md.r, rad:md.rad, reward:md.reward, left:left, claimed:false});
+    });
     var open=[];
     for (r=0;r<rows;r++) for (c=0;c<cols;c++) if(tiles[r][c]==='g') open.push([c,r]);
     var names=['star','heart','rabbit','flower'], nShapes=6;
@@ -322,15 +355,42 @@ var LGT = (function(){
     }
     var g0=0, t0=0;
     for (r=0;r<rows;r++) for (c=0;c<cols;c++){ if(tiles[r][c]==='g') g0++; if(tiles[r][c]!=='x') t0++; }
-    return { num:num, cols:cols, rows:rows, tiles:tiles, bonus:bonus, bonusReady:bonus.map(function(){return false;}), grass:g0, total:t0 };
+    return { num:num, cols:cols, rows:rows, tiles:tiles, bonus:bonus, bonusReady:bonus.map(function(){return false;}), grass:g0, total:t0, minis:minis };
+  }
+  function fixSaveIsle(isle){
+    if(!isle) return isle;
+    if(!isle.minis || !isle.minis.length){
+      var minis=[], rows=isle.rows, cols=isle.cols;
+      miniDefs().forEach(function(md){
+        var left=0, mr, mc, rr2, cc2;
+        for (mr=-md.rad;mr<=md.rad;mr++) for (mc=-md.rad;mc<=md.rad;mc++){
+          if(mr*mr+mc*mc>md.rad*md.rad) continue;
+          rr2=md.r+mr; cc2=md.c+mc;
+          if(rr2<0||cc2<0||rr2>=rows||cc2>=cols) continue;
+          if(isle.tiles[rr2][cc2]==='x'){ isle.tiles[rr2][cc2]='g'; left++; }
+        }
+        minis.push({name:md.name, kind:md.kind, c:md.c, r:md.r, rad:md.rad, reward:md.reward, left:left, claimed:false});
+      });
+      isle.minis=minis;
+    }
+    var g=0, t=0, r, c;
+    for (r=0;r<isle.rows;r++) for (c=0;c<isle.cols;c++){ if(isle.tiles[r][c]==='g') g++; if(isle.tiles[r][c]!=='x') t++; }
+    isle.grass=g; isle.total=t;
+    return isle;
   }
   function countLeft(isle){ if(isle.grass!=null) return isle.grass; var n=0; for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++) if(isle.tiles[r][c]==='g') n++; return n; }
   function totalGrass(isle){ if(isle.total!=null) return isle.total; var n=0; for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++) if(isle.tiles[r][c]!=='x') n++; return n; }
   function progress(isle){ var t=totalGrass(isle); return t? Math.round(100*(t-countLeft(isle))/t):100; }
+  function miniHit(isle,c,r){
+    for(var i=0;i<isle.minis.length;i++){ var mn=isle.minis[i], dx=c-mn.c, dy=r-mn.r;
+      if(dx*dx+dy*dy<=mn.rad*mn.rad) return i; }
+    return -1;
+  }
   function mow(isle,c,r){
     if(r<0||c<0||r>=isle.rows||c>=isle.cols) return null;
     if(isle.tiles[r][c]!=='g') return null;
     isle.tiles[r][c]='m'; if(isle.u8) isle.u8[r*isle.cols+c]=2; if(isle.grass!=null) isle.grass--;
+    if(isle.minis){ var mni=miniHit(isle,c,r); if(mni>=0 && isle.minis[mni].left>0) isle.minis[mni].left--; }
     var b=mowBonusCheck(isle,c,r);
     return { gain:1, done:countLeft(isle)===0, shapeBonus:b };
   }
@@ -344,7 +404,7 @@ var LGT = (function(){
     }
     return got;
   }
-  return { WG:WG, SHOP:SHOP, SKINS:SKINS, ISLE_COLS:ISLE_COLS, ISLE_ROWS:ISLE_ROWS, makeIsland:makeIsland, countLeft:countLeft, totalGrass:totalGrass, progress:progress, mow:mow, mowBonusCheck:mowBonusCheck, shard:shard, mulberry:mulberry };
+  return { WG:WG, SHOP:SHOP, SKINS:SKINS, ISLE_COLS:ISLE_COLS, ISLE_ROWS:ISLE_ROWS, makeIsland:makeIsland, countLeft:countLeft, totalGrass:totalGrass, progress:progress, mow:mow, mowBonusCheck:mowBonusCheck, shard:shard, mulberry:mulberry, fixSaveIsle:fixSaveIsle };
 })();
 if (typeof module!=='undefined') module.exports = LGT;
 </script>
@@ -462,7 +522,7 @@ window.Game3D = (function(){
     if(isle && isle.cols*isle.rows>8000) b=Math.max(1, Math.round(b*Math.sqrt(4032/(isle.cols*isle.rows))));
     return b; }
   var dl=null, clouds=[];
-  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, intro:introDone})); }catch(e){} }
+  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady, minis:isle.minis, grass:isle.grass, total:isle.total} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, intro:introDone})); }catch(e){} }
   function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
   var xp=0, lvl=1, ach={}, stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
   var combo=0, comboT=0, quests=[], boss=null, weeds=[], parts=[], texCache={}, hemi=null, stars=null, moon=null, farmSpin=null, vane=null, chickens=[], bossDone=false, gameEnded=false, standG=null, standItems=[], standMats=[], skyDomes=[], foamA=null, foamB=null, butterflies=[], sun=null, birds=[], shoots=[];
@@ -499,6 +559,7 @@ window.Game3D = (function(){
   var pathMask=null, pathPts=null;
   var viewDist='m'; try{ var _vd=localStorage.getItem('lgt3d-viewdist'); if(_vd==='c'||_vd==='m'||_vd==='l') viewDist=_vd; }catch(e){}
   var tmpM4=null, zeroM4=null;
+  var boatG=null, boating=false, miniProps=[], gulls=[], fishes=[], fishT=3;
   function syncU8(){ if(!isle) return; isle.u8=new Uint8Array(isle.rows*isle.cols);
     for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++){ var t=isle.tiles[r][c]; isle.u8[r*isle.cols+c]= t==='x'? 0 : t==='m'? 2 : 1; } }
   function titleOf(n){ return TITLES[Math.min(TITLES.length-1, Math.max(1,n)-1)]; }
@@ -694,14 +755,16 @@ window.Game3D = (function(){
     buildFarm();
     buildPaths();
     buildDecor();
+    buildMinis();
     buildClouds();
     buildStars();
     buildSkyDome(); buildSun(); buildFoam(); buildButterflies(); buildBirds(); buildShoots();
     flock=[]; syncFlock();
     if(upgrades.robot) buildRobot(); else robotG=null;
     buildDog(); buildWildSheep(); buildRain();
+    if(upgrades.bateau) buildBoat(); else boatG=null;
     boss=null; weeds=[]; parts=[]; coins3d=[]; letterSprs=[]; goldenG=null; dogG=null; wildSheep=[];
-    weather='sun'; weatherT=100+Math.random()*40; Audio8.rainOff();
+    boating=false; weather='sun'; weatherT=100+Math.random()*40; Audio8.rainOff();
     scene.traverse(function(o){
       if(o.isMesh && !o.userData.sky && !o.userData.noShadow){ o.castShadow=true; o.receiveShadow=true; }
     });
@@ -1711,6 +1774,213 @@ window.Game3D = (function(){
     };
     return m;
   }
+  function gullTex(){
+    return makeTex('tx:gull',64,32,function(x,w,h){
+      x.clearRect(0,0,w,h);
+      x.strokeStyle='#fafafa'; x.lineWidth=4; x.lineCap='round';
+      x.beginPath(); x.moveTo(8,22); x.quadraticCurveTo(20,10,32,20); x.quadraticCurveTo(44,10,56,22); x.stroke();
+    });
+  }
+  function fishTex(){
+    return makeTex('tx:fish',64,32,function(x,w,h){
+      x.clearRect(0,0,w,h);
+      x.fillStyle='#ff8f50';
+      x.beginPath(); x.ellipse(28,16,16,8,0,0,6.283); x.fill();
+      x.beginPath(); x.moveTo(44,16); x.lineTo(56,8); x.lineTo(56,24); x.closePath(); x.fill();
+      x.fillStyle='#263238'; x.beginPath(); x.arc(18,14,2,0,6.283); x.fill();
+    });
+  }
+  function boatSpot(){
+    if(!shopPos) return {x:0, z:-(isle.rows/2*TILE*.76+6)};
+    var dm=Math.hypot(shopPos.x,shopPos.z)||1, dx=shopPos.x/dm, dz=shopPos.z/dm;
+    return { x:shopPos.x+dx*2.6-dz*4.5, z:shopPos.z+dz*2.6+dx*4.5 };
+  }
+  function buildBoat(){
+    if(boatG||!scene) return;
+    var g=new THREE.Group();
+    var wood=new THREE.MeshStandardMaterial({map:imgTex('tx:realtrunk','wood',1,2), roughness:.9});
+    var hull=new THREE.Mesh(new THREE.BoxGeometry(1.7,.55,3.6), wood); hull.position.y=.25; g.add(hull);
+    var bow=new THREE.Mesh(new THREE.ConeGeometry(.85,1.2,4), wood); bow.rotation.x=Math.PI/2; bow.rotation.y=Math.PI/4; bow.position.set(0,.25,2.3); g.add(bow);
+    var bench=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.5), new THREE.MeshStandardMaterial({color:0xa1887f, roughness:.9})); bench.position.set(0,.62,-.4); g.add(bench);
+    var mast=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,2.2,6), new THREE.MeshStandardMaterial({color:0x6d4c41})); mast.position.set(0,1.5,.6); g.add(mast);
+    var sail=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.5), new THREE.MeshStandardMaterial({color:0xf5f0e6, side:THREE.DoubleSide, roughness:.9})); sail.position.set(0,1.75,.62); g.add(sail);
+    g.userData.sail=sail;
+    var p0=boatSpot();
+    g.position.set(p0.x,-.28,p0.z);
+    g.rotation.y=Math.atan2(-p0.x,-p0.z);
+    scene.add(g); boatG=g;
+    if(shopPos){
+      var jdx=p0.x-shopPos.x, jdz=p0.z-shopPos.z, jl=Math.hypot(jdx,jdz)||1; jdx/=jl; jdz/=jl;
+      for(var pj=0;pj<3;pj++){
+        var pl=new THREE.Mesh(new THREE.BoxGeometry(1.3,.08,.5), wood);
+        pl.position.set(shopPos.x+jdx*(1.2+pj*1.0), .04, shopPos.z+jdz*(1.2+pj*1.0));
+        pl.rotation.y=Math.atan2(jdx,jdz);
+        scene.add(pl);
+      }
+    }
+  }
+  function nearestGrassCell(wx,wz,maxD){
+    var c0=Math.round(wx/TILE+isle.cols/2-.5), r0=Math.round(wz/TILE+isle.rows/2-.5);
+    var best=null, bd=maxD*maxD;
+    for(var r=Math.max(0,r0-maxD);r<=Math.min(isle.rows-1,r0+maxD);r++) for(var c=Math.max(0,c0-maxD);c<=Math.min(isle.cols-1,c0+maxD);c++){
+      if(isle.tiles[r][c]!=='g') continue;
+      var p=colOf(c,r), d2=(p.x-wx)*(p.x-wx)+(p.z-wz)*(p.z-wz);
+      if(d2<bd){ bd=d2; best=[c,r]; }
+    }
+    return best;
+  }
+  function isWaterPoint(x,z){
+    var ex=x/(isle.cols/2*TILE*.76), ez=z/(isle.rows/2*TILE*.76);
+    if(ex*ex+ez*ez<1.15) return false;
+    for(var i=0;i<isle.minis.length;i++){ var mn=isle.minis[i], p=colOf(mn.c,mn.r);
+      var dx=x-p.x, dz=z-p.z; if(dx*dx+dz*dz<(mn.rad+2)*(mn.rad+2)) return false; }
+    return true;
+  }
+  function toggleBoat(){
+    if(phase!=='play'||!upgrades.bateau||!boatG) return;
+    if(!boating){
+      if(!player || Math.hypot(boatG.position.x-player.g.position.x, boatG.position.z-player.g.position.z)>5){ Audio8.err(); return; }
+      boating=true; if(player.g) player.g.visible=false;
+      setPrompt('\u26f5 Fl\u00e8ches ou joystick pour naviguer \u2014 approche une c\u00f4te puis appuie sur le bouton pour d\u00e9barquer', 4);
+    } else {
+      var near=nearestGrassCell(boatG.position.x, boatG.position.z, 16);
+      if(!near){ toast('\u26f5 Trop loin de la c\u00f4te pour d\u00e9barquer !', player? player.g.position.clone().setY(2.4):null); Audio8.err(); return; }
+      boating=false; px=near[0]; py=near[1]; refreshPlayerPos();
+      if(player.g) player.g.visible=true;
+    }
+  }
+  function tickBoat(dt){
+    if(!boatG||!boating) return;
+    var vx=0, vz=0;
+    if(held==='up'||held==='down'||held==='left'||held==='right'){ var d2=fps? camDir(held):ABDIR[held]; if(d2){ vx=d2[0]; vz=d2[1]; } }
+    var sp=8.5;
+    if(vx||vz){
+      var nx=boatG.position.x+vx*sp*dt, nz=boatG.position.z+vz*sp*dt;
+      if(isWaterPoint(nx,nz)){ boatG.position.x=nx; boatG.position.z=nz; }
+      var ty2=Math.atan2(vx,vz);
+      var dy2=ty2-boatG.rotation.y; while(dy2>Math.PI) dy2-=6.283; while(dy2<-Math.PI) dy2+=6.283;
+      boatG.rotation.y+=dy2*Math.min(1,dt*6);
+      if(boatG.userData.sail) boatG.userData.sail.rotation.y=Math.sin(swayT*3)*.1;
+      if(Math.random()<dt*3) spawnParts(boatG.position.x+(Math.random()-.5)*2.2, 0, boatG.position.z+(Math.random()-.5)*2.2, '#e8f6ff', 1, .8);
+    }
+    boatG.position.y=-.28+Math.sin(swayT*2.1)*.07;
+    boatG.rotation.z=Math.sin(swayT*1.6)*.045;
+    if(player) player.g.position.set(boatG.position.x, .35, boatG.position.z);
+  }
+  function updateBoatBtn(){
+    var b=el('boatBtn'); if(!b) return;
+    var show=false, label='\u26f5 Monter';
+    if(upgrades.bateau && boatG && phase==='play'){
+      if(boating){ show=true; label='\u26f5 Descendre'; }
+      else if(player && Math.hypot(boatG.position.x-player.g.position.x, boatG.position.z-player.g.position.z)<5){ show=true; }
+    }
+    if(show){ if(b.style.display!=='block') b.style.display='block'; if(b.textContent!==label) b.textContent=label; }
+    else if(b.style.display!=='none') b.style.display='none';
+  }
+  function buildMinis(){
+    miniProps=[]; gulls=[]; fishes=[]; millSpin=null;
+    if(!isle||!isle.minis) return;
+    var gT=gullTex();
+    isle.minis.forEach(function(mn){
+      var p=colOf(mn.c,mn.r);
+      var rc=mn.rad*TILE+1.4;
+      var b=new THREE.Mesh(new THREE.CylinderGeometry(rc, rc+1.0, 1.2, 18), new THREE.MeshStandardMaterial({map:imgTex('tx:realcliff','dirt',3,1), roughness:.95}));
+      b.scale.z=.92; b.position.set(p.x,-.62,p.z); scene.add(b);
+      var u=new THREE.Mesh(new THREE.CircleGeometry(rc-.05,18), new THREE.MeshStandardMaterial({map:imgTex('tx:realunder','grass',4,4), color:0xe4ecda, roughness:.95}));
+      u.rotation.x=-Math.PI/2; u.scale.y=.92; u.position.set(p.x,-.006,p.z); scene.add(u);
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(rc+1.6,.2,8,30), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.22, depthWrite:false}));
+      ring.rotation.x=Math.PI/2; ring.position.set(p.x,-.46,p.z); ring.userData.sky=true; scene.add(ring);
+      var pr={mn:mn, x:p.x, z:p.z, ring:ring};
+      if(mn.kind==='tresor'){
+        var x1=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.3), new THREE.MeshStandardMaterial({color:0x6d4c41, roughness:.9}));
+        x1.position.set(p.x,.07,p.z); x1.rotation.y=.5; scene.add(x1);
+        var x2=x1.clone(); x2.rotation.y=-.5; scene.add(x2);
+        pr.marks=[x1,x2];
+        var ch=new THREE.Group();
+        var cb=new THREE.Mesh(new THREE.BoxGeometry(.9,.5,.6), new THREE.MeshStandardMaterial({color:0x8d6e63, roughness:.8})); cb.position.y=.25; ch.add(cb);
+        var cl2=new THREE.Mesh(new THREE.BoxGeometry(.94,.22,.64), new THREE.MeshStandardMaterial({color:0xa1887f, roughness:.8})); cl2.position.y=.56; ch.add(cl2);
+        var cg=new THREE.Mesh(new THREE.BoxGeometry(.94,.08,.66), new THREE.MeshStandardMaterial({color:0xffd54f, roughness:.35})); cg.position.y=.42; ch.add(cg);
+        ch.position.set(p.x,0,p.z); ch.visible=false; scene.add(ch); pr.chest=ch;
+      } else if(mn.kind==='moulin'){
+        var tw=new THREE.Mesh(new THREE.CylinderGeometry(.7,.95,2.6,10), new THREE.MeshStandardMaterial({color:0xece5d8, roughness:.9})); tw.position.set(p.x,1.3,p.z); scene.add(tw);
+        var cap=new THREE.Mesh(new THREE.ConeGeometry(.85,.6,10), new THREE.MeshStandardMaterial({color:0xb0563c, roughness:.9})); cap.position.set(p.x,2.9,p.z); scene.add(cap);
+        var mb=new THREE.Group(); mb.position.set(p.x,2.3,p.z+.9);
+        for(var bi2=0;bi2<4;bi2++){ var bl=new THREE.Mesh(new THREE.BoxGeometry(.18,1.7,.06), new THREE.MeshStandardMaterial({color:0xd9c9a8, roughness:.9})); bl.position.y=.85; var hh=new THREE.Group(); hh.add(bl); hh.rotation.z=bi2*Math.PI/2; mb.add(hh); }
+        mb.rotation.x=.4; mb.visible=false; scene.add(mb); pr.mill=mb;
+      } else if(mn.kind==='phare'){
+        var tw2=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,3.4,10), new THREE.MeshStandardMaterial({color:0xf5f5f5, roughness:.9})); tw2.position.set(p.x,1.7,p.z); scene.add(tw2);
+        var band=new THREE.Mesh(new THREE.CylinderGeometry(.66,.72,1.1,10), new THREE.MeshStandardMaterial({color:0xd05a3c, roughness:.9})); band.position.set(p.x,1.7,p.z); scene.add(band);
+        var lamp=new THREE.Mesh(new THREE.SphereGeometry(.4,8,6), new THREE.MeshStandardMaterial({color:0x555555, roughness:.5}));
+        lamp.position.set(p.x,3.6,p.z); scene.add(lamp); pr.lamp=lamp;
+        var glow=new THREE.Sprite(new THREE.SpriteMaterial({color:0xfff3b0, transparent:true, opacity:.85}));
+        glow.scale.set(4,4,1); glow.position.set(p.x,3.6,p.z); glow.visible=false; scene.add(glow); pr.glow=glow;
+      } else if(mn.kind==='jardin'){
+        for(var fi=0;fi<10;fi++){
+          var fa=Math.random()*6.283, fr=Math.random()*mn.rad*.7;
+          var fst=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.35,4), new THREE.MeshStandardMaterial({color:0x4e9b4a}));
+          fst.position.set(p.x+Math.cos(fa)*fr,.17,p.z+Math.sin(fa)*fr); scene.add(fst);
+          var fpt=new THREE.Mesh(new THREE.IcosahedronGeometry(.11,0), matF([0xff8fb1,0xffd54f,0xba68c8,0xffffff,0xffab6b][fi%5]));
+          fpt.position.set(fst.position.x,.38,fst.position.z); scene.add(fpt);
+        }
+      } else {
+        for(var li=0;li<3;li++){
+          var lg=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.9,5), new THREE.MeshStandardMaterial({color:0x6d4c41, roughness:.9}));
+          lg.rotation.z=Math.PI/2; lg.rotation.y=li*1.05; lg.position.set(p.x,.08,p.z); scene.add(lg);
+        }
+        var fl2=new THREE.Mesh(new THREE.ConeGeometry(.22,.55,6), new THREE.MeshStandardMaterial({color:0xff9e3d, emissive:0xff6f00, transparent:true, opacity:.9}));
+        fl2.position.set(p.x,.4,p.z); fl2.visible=false; scene.add(fl2); pr.flame=fl2;
+      }
+      miniProps.push(pr);
+    });
+    for(var gi=0;gi<3;gi++){
+      var gs=new THREE.Sprite(new THREE.SpriteMaterial({map:gT, transparent:true}));
+      gs.scale.set(.9,.6,1);
+      var mp2=miniProps[gi%Math.max(1,miniProps.length)]||null;
+      gs.userData={cx:mp2? mp2.x:0, cz:mp2? mp2.z:0, r:7+Math.random()*5, ph:Math.random()*6.283, sp:.5+Math.random()*.5, h:4.5+Math.random()*2};
+      gs.userData.sky=true; scene.add(gs); gulls.push(gs);
+    }
+  }
+  function applyMiniClaim(pr){
+    var mn=pr.mn;
+    if(mn.kind==='tresor'){ if(pr.chest) pr.chest.visible=true; if(pr.marks) pr.marks.forEach(function(m2){ scene.remove(m2); }); }
+    else if(mn.kind==='moulin'){ if(pr.mill) pr.mill.visible=true; }
+    else if(mn.kind==='phare'){ if(pr.lamp){ pr.lamp.material.color.setHex(0xffe08a); pr.lamp.material.emissive.setHex(0xffc94d); } if(pr.glow) pr.glow.visible=true; }
+    else if(mn.kind==='peche'){ if(pr.flame) pr.flame.visible=true; }
+  }
+  function tickMinis(dt){
+    gulls.forEach(function(g){ var u=g.userData; u.ph+=dt*u.sp; g.position.set(u.cx+Math.cos(u.ph)*u.r, u.h+Math.sin(u.ph*2.3)*.4, u.cz+Math.sin(u.ph)*u.r*.8); });
+    fishT-=dt;
+    if(fishT<=0){ fishT=1.6+Math.random()*2.6;
+      var bx=player? player.g.position.x:0, bz=player? player.g.position.z:0;
+      var fx2=bx+(Math.random()-.5)*30, fz2=bz+(Math.random()-.5)*30;
+      if(isle && isle.minis && isWaterPoint(fx2,fz2)){
+        var fs=new THREE.Sprite(new THREE.SpriteMaterial({map:fishTex(), transparent:true}));
+        fs.scale.set(.8,.45,1); fs.userData={x:fx2,z:fz2,t:0,dur:1.1};
+        scene.add(fs); fishes.push(fs);
+      }
+    }
+    for(var fi2=fishes.length-1;fi2>=0;fi2--){ var f=fishes[fi2]; f.userData.t+=dt;
+      var k=f.userData.t/f.userData.dur;
+      if(k>=1){ scene.remove(f); fishes.splice(fi2,1); continue; }
+      f.position.set(f.userData.x, .1+Math.sin(k*Math.PI)*1.3, f.userData.z);
+      f.material.rotation=(k-.5)*2.4;
+    }
+    miniProps.forEach(function(pr){
+      if(pr.ring){ var ro=1+Math.sin(swayT*1.4+pr.x)*.05; pr.ring.scale.set(ro,ro,1); }
+      if(pr.mill && pr.mill.visible) pr.mill.rotation.z+=dt*1.6;
+      if(pr.flame && pr.flame.visible){ var fs3=.85+Math.sin(swayT*9+pr.z)*.2; pr.flame.scale.set(fs3,fs3,fs3); }
+    });
+    if(isle && isle.minis && phase==='play') isle.minis.forEach(function(mn){
+      if(!mn.claimed && mn.left===0){ mn.claimed=true;
+        miniProps.forEach(function(p2){ if(p2.mn===mn) applyMiniClaim(p2); });
+        money(mn.reward); addXP(6);
+        Audio8.fanfare();
+        toast('\u2728 '+mn.name+' termin\u00e9e : +'+mn.reward+' pi\u00e8ces !', player? player.g.position.clone().setY(2.6):null);
+        var pp=colOf(mn.c,mn.r); spawnParts(pp.x,1.5,pp.z,'#ffd54f',16,3.2);
+        save();
+      }
+    });
+  }
   function rebuildChunk(ck){
     var mesh=ck.mesh;
     for(var i=0;i<mesh.count;i++){
@@ -1826,7 +2096,7 @@ window.Game3D = (function(){
     flock.push(g); sheepG=flock[0]; scene.add(g);
   }
   function syncFlock(){
-    var want=['mouton','mouton2','mouton3','mouton4','mouton5','mouton6','mouton7','mouton8','mouton9','mouton10'].filter(function(id){ return !!upgrades[id]; }).length;
+    var want=['mouton','mouton2','mouton3','mouton4','mouton5','mouton6','mouton7','mouton8','mouton9','mouton10','mouton11','mouton12','mouton13','mouton14','mouton15','mouton16','mouton17','mouton18','mouton19','mouton20'].filter(function(id){ return !!upgrades[id]; }).length;
     if(!scene){ sheepG=null; return; }
     while(flock.length>want){ var s=flock.pop(); scene.remove(s); }
     while(flock.length<want) buildSheep();
@@ -1851,6 +2121,7 @@ window.Game3D = (function(){
       if(s.intro) introDone=true;
       stats=s.stats||{snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
       if(!s.isle || s.isle.cols<LGT.ISLE_COLS){ isle=LGT.makeIsland(1); bossDone=false; gameEnded=false; }
+      else { LGT.fixSaveIsle(isle); }
     }
     else { isle=LGT.makeIsland(1); coins=0; upgrades={}; skinOwned={}; skin=null; xp=0; lvl=1; ach={}; letters={}; stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0}; bossDone=false; gameEnded=false; }
     quests=makeQuests();
@@ -1894,7 +2165,7 @@ window.Game3D = (function(){
     return Math.abs(vx)>=Math.abs(vz)? [vx>0?1:-1,0] : [0,vz>0?1:-1];
   }
   function tryStep(intent){
-    if(moving||phase!=='play') return;
+    if(moving||phase!=='play'||boating) return;
     var d=fps? camDir(intent) : ABDIR[intent]; if(!d) return;
     facing=d;
     var tx=px+d[0], ty=py+d[1];
@@ -2425,7 +2696,7 @@ window.Game3D = (function(){
       case 'panier': return '<svg viewBox="0 0 44 44"><path d="M10 20 L34 20 L30 36 L14 36 Z" fill="#d7cc8f" stroke="#6d5b2e" stroke-width="2.5"/><path d="M10 20 Q22 8 34 20 M14 24 h16" stroke="#6d5b2e" stroke-width="2" fill="none"/></svg>';
       case 'bottes': return '<svg viewBox="0 0 44 44"><path d="M14 8 L26 8 L26 26 L36 30 L36 36 L14 36 Z" fill="#8d6e63" stroke="#3e2723" stroke-width="2.5"/></svg>';
       case 'mouton': return '<svg viewBox="0 0 44 44"><ellipse cx="22" cy="26" rx="13" ry="10" fill="#fafafa" stroke="#777" stroke-width="2"/><circle cx="33" cy="22" r="5.5" fill="#4e342e"/></svg>';
-      case 'mouton2': case 'mouton3': case 'mouton4': case 'mouton5': case 'mouton6': case 'mouton7': case 'mouton8': case 'mouton9': case 'mouton10': return '<svg viewBox="0 0 44 44"><ellipse cx="20" cy="26" rx="12" ry="10" fill="#fafafa" stroke="#777" stroke-width="2"/><circle cx="30" cy="22" r="5.5" fill="#4e342e"/><text x="25" y="41" font-size="11" fill="#555">\u00d7'+parseInt(id.slice(6),10)+'</text></svg>';
+      case 'mouton2': case 'mouton3': case 'mouton4': case 'mouton5': case 'mouton6': case 'mouton7': case 'mouton8': case 'mouton9': case 'mouton10': case 'mouton11': case 'mouton12': case 'mouton13': case 'mouton14': case 'mouton15': case 'mouton16': case 'mouton17': case 'mouton18': case 'mouton19': case 'mouton20': return '<svg viewBox="0 0 44 44"><ellipse cx="20" cy="26" rx="12" ry="10" fill="#fafafa" stroke="#777" stroke-width="2"/><circle cx="30" cy="22" r="5.5" fill="#4e342e"/><text x="25" y="41" font-size="11" fill="#555">\u00d7'+parseInt(id.slice(6),10)+'</text></svg>';
       case 'robot': return '<svg viewBox="0 0 44 44"><circle cx="22" cy="26" r="9" fill="#b0bec5" stroke="#455a64" stroke-width="2.5"/><circle cx="19" cy="24" r="2" fill="#263238"/><circle cx="25" cy="24" r="2" fill="#263238"/><ellipse cx="22" cy="14" rx="9" ry="2.4" fill="#cfd8dc" stroke="#455a64" stroke-width="1.6"/></svg>';
       case 'souffleur': return '<svg viewBox="0 0 44 44"><rect x="8" y="24" width="20" height="7" rx="3.5" fill="#f0a04b" stroke="#7a4a1d" stroke-width="2"/><path d="M28 27 L38 27" stroke="#7a4a1d" stroke-width="2.5"/><circle cx="14" cy="14" r="4" fill="#8fd44e" stroke="#4a7a1d" stroke-width="1.6"/><circle cx="24" cy="10" r="3.2" fill="#8fd44e" stroke="#4a7a1d" stroke-width="1.6"/></svg>';
       case 'tondeuse': return '<svg viewBox="0 0 44 44"><rect x="8" y="24" width="22" height="10" rx="3" fill="#e05252" stroke="#7a1d1d" stroke-width="2"/><circle cx="13" cy="35" r="4" fill="#333"/><circle cx="26" cy="35" r="4" fill="#333"/><path d="M28 24 L38 10" stroke="#555" stroke-width="2.5" stroke-linecap="round"/></svg>';
@@ -2518,6 +2789,7 @@ window.Game3D = (function(){
     coins-=it.price; upgrades[id]=true; unlock('r');
     if(id.indexOf('mouton')===0){ syncFlock(); }
     if(id==='robot'){ if(!robotG) buildRobot(); }
+    if(id==='bateau'){ buildBoat(); }
     Audio8.cash(); updateHUD(); save(); refreshShop(); refreshStand(); refreshPlayerGear();
   }
   function buyUpgrade(id){
@@ -2686,7 +2958,7 @@ window.Game3D = (function(){
     if(vm&&fps) vm.rotation.x=-.15-Math.abs(swing)*.9;
     tickSheep(dt); tickRobot(dt,swayT); tickBoss(dt); tickParts(dt); tickFarm(dt); tickStand(dt,swayT); tickButterflies(dt,swayT); tickBirds(dt,swayT); tickShoots(dt);
     tickRegrow(dt); tickEvents(dt); tickCoins3d(dt); tickGolden(dt); tickLetters(dt);
-    tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt);
+    tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn();
     chunkT-=dt; if(chunkT<=0){ chunkT=.25; var fw=scene.fog? scene.fog.far+6:44;
       var dN=fw*.5, dF=fw*.95;
       chunks.forEach(function(ck){ if(!ck) return;
@@ -2765,7 +3037,7 @@ window.Game3D = (function(){
     if(typeof THREE==='undefined'){ lgtError(new Error('three.js introuvable (CDN bloqué)')); return; }
     try{ boot(); }catch(e){ lgtError(e); }
   });
-  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, replayIntro:replayIntro };
+  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, replayIntro:replayIntro };
 })();
 </script>
 </body>
