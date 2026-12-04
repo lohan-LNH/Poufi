@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v32 — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v33 — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -231,6 +231,12 @@
           <button class="bigbtn" id="qm" style="width:auto; flex:1; margin:0" onclick="Game3D.setQuality('m')">🌿 Moyenne</button>
           <button class="bigbtn" id="qb" style="width:auto; flex:1; margin:0" onclick="Game3D.setQuality('b')">🍂 Basse</button>
         </div>
+        <div style="font-size:.75em; opacity:.8; margin-top:6px">Distance d'affichage :</div>
+        <div style="display:flex; gap:6px; margin-top:2px">
+          <button class="bigbtn" id="vdc" style="width:auto; flex:1; margin:0" onclick="Game3D.setViewDist('c')">🌲 Courte</button>
+          <button class="bigbtn" id="vdm" style="width:auto; flex:1; margin:0" onclick="Game3D.setViewDist('m')">🌄 Moyenne</button>
+          <button class="bigbtn" id="vdl" style="width:auto; flex:1; margin:0" onclick="Game3D.setViewDist('l')">🌍 Longue</button>
+        </div>
         <button class="bigbtn" id="pSnd" onclick="toggleSound()">🔊 Son : ON</button>
         <button class="bigbtn" onclick="Game3D.replayIntro()">🎬 Revoir l’intro</button>
         <button class="bigbtn" onclick="Game3D.openStats()">📊 Succès &amp; stats</button>
@@ -288,7 +294,7 @@ var LGT = (function(){
   var SKINS = [ { id:'dores', name:'Ciseaux dorés', price:50, color:'#c9a227' },
                 { id:'arcenciel', name:'Ciseaux arc-en-ciel', price:75, color:'special' },
                 { id:'neon', name:'Ciseaux néon', price:100, color:'#f06292' } ];
-  var ISLE_COLS=125, ISLE_ROWS=97;
+  var ISLE_COLS=230, ISLE_ROWS=177;
   function shard(rng,n){ return n<2?1:Math.floor(rng()*(n-1))+1; }
   function mulberry(seed){ var s=(seed===undefined? Date.now()>>>0: seed)>>>0; return function(){ s+=0x6D2B79F5; var t=s; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
   function makeIsland(num, rngIn){
@@ -314,15 +320,17 @@ var LGT = (function(){
         if(ok){ bonus.push({name:shape, cells:cells, done:false, claim:false}); placed=true; }
       }
     }
-    return { num:num, cols:cols, rows:rows, tiles:tiles, bonus:bonus, bonusReady:bonus.map(function(){return false;}) };
+    var g0=0, t0=0;
+    for (r=0;r<rows;r++) for (c=0;c<cols;c++){ if(tiles[r][c]==='g') g0++; if(tiles[r][c]!=='x') t0++; }
+    return { num:num, cols:cols, rows:rows, tiles:tiles, bonus:bonus, bonusReady:bonus.map(function(){return false;}), grass:g0, total:t0 };
   }
-  function countLeft(isle){ var n=0; for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++) if(isle.tiles[r][c]==='g') n++; return n; }
-  function totalGrass(isle){ var n=0; for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++) if(isle.tiles[r][c]!=='x') n++; return n; }
+  function countLeft(isle){ if(isle.grass!=null) return isle.grass; var n=0; for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++) if(isle.tiles[r][c]==='g') n++; return n; }
+  function totalGrass(isle){ if(isle.total!=null) return isle.total; var n=0; for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++) if(isle.tiles[r][c]!=='x') n++; return n; }
   function progress(isle){ var t=totalGrass(isle); return t? Math.round(100*(t-countLeft(isle))/t):100; }
   function mow(isle,c,r){
     if(r<0||c<0||r>=isle.rows||c>=isle.cols) return null;
     if(isle.tiles[r][c]!=='g') return null;
-    isle.tiles[r][c]='m'; if(isle.u8) isle.u8[r*isle.cols+c]=2;
+    isle.tiles[r][c]='m'; if(isle.u8) isle.u8[r*isle.cols+c]=2; if(isle.grass!=null) isle.grass--;
     var b=mowBonusCheck(isle,c,r);
     return { gain:1, done:countLeft(isle)===0, shapeBonus:b };
   }
@@ -451,7 +459,7 @@ window.Game3D = (function(){
   })();
   var joy={x:0,y:0,on:false}, shakeT=0, regrowT=0;
   function BPT(){ var b=quality==='h'? 16 : quality==='m'? 9 : 4;
-    if(isle && isle.cols*isle.rows>8000) b=Math.max(2, Math.round(b*Math.sqrt(4032/(isle.cols*isle.rows))));
+    if(isle && isle.cols*isle.rows>8000) b=Math.max(1, Math.round(b*Math.sqrt(4032/(isle.cols*isle.rows))));
     return b; }
   var dl=null, clouds=[];
   function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, intro:introDone})); }catch(e){} }
@@ -489,6 +497,8 @@ window.Game3D = (function(){
   var celebT=0;
   var chunks=[], chunkCols=0, cellChunk=null, cellStart=null, chunkT=0;
   var pathMask=null, pathPts=null;
+  var viewDist='m'; try{ var _vd=localStorage.getItem('lgt3d-viewdist'); if(_vd==='c'||_vd==='m'||_vd==='l') viewDist=_vd; }catch(e){}
+  var tmpM4=null, zeroM4=null;
   function syncU8(){ if(!isle) return; isle.u8=new Uint8Array(isle.rows*isle.cols);
     for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++){ var t=isle.tiles[r][c]; isle.u8[r*isle.cols+c]= t==='x'? 0 : t==='m'? 2 : 1; } }
   function titleOf(n){ return TITLES[Math.min(TITLES.length-1, Math.max(1,n)-1)]; }
@@ -653,7 +663,7 @@ window.Game3D = (function(){
       sh.uniforms.uTint={value:new THREE.Vector3(1,1,1)};
       seaMat.userData.shader=sh;
     };
-    sea=new THREE.Mesh(new THREE.PlaneGeometry(460,460), seaMat);
+    sea=new THREE.Mesh(new THREE.PlaneGeometry(600,600), seaMat);
     sea.rotation.x=-Math.PI/2; sea.position.y=-.55; sea.receiveShadow=true; scene.add(sea);
     var gw=isle.cols*TILE, gh=isle.rows*TILE;
     var rx=(isle.cols/2)*.76+1.6, rz=(isle.rows/2)*.76+1.6;
@@ -662,16 +672,16 @@ window.Game3D = (function(){
     under=new THREE.Mesh(new THREE.CircleGeometry(rx-.05, 40), new THREE.MeshStandardMaterial({map:imgTex('tx:realunder','grass',24,19), color:0xe4ecda, roughness:.95}));
     under.rotation.x=-Math.PI/2; under.scale.y=rz/rx; under.position.y=-.006; scene.add(under);
     var rimM=new THREE.MeshStandardMaterial({color:0x5f9e43, roughness:.9, side:THREE.DoubleSide});
-    for(var ti=0;ti<40;ti++){
-      var ta=ti/40*Math.PI*2+Math.random()*.2;
+    for(var ti=0;ti<60;ti++){
+      var ta=ti/60*Math.PI*2+Math.random()*.2;
       var tf=new THREE.Mesh(new THREE.PlaneGeometry(.55,.4), rimM);
       tf.position.set(Math.cos(ta)*(rx-.9), .16, Math.sin(ta)*(rz-.9));
       tf.rotation.y=Math.random()*Math.PI; tf.rotation.x=-.25;
       tf.userData.noShadow=true; scene.add(tf);
     }
     var rockM=new THREE.MeshStandardMaterial({map:speckleTex('tx:wrock','#8d8577',['#6b6459','#a29a8a','#57514a'],140,2), roughness:.95});
-    for(var wi=0;wi<16;wi++){
-      var wa=wi/16*Math.PI*2+Math.random()*.5;
+    for(var wi=0;wi<24;wi++){
+      var wa=wi/24*Math.PI*2+Math.random()*.5;
       var rk=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.5,0), rockM);
       rk.position.set(Math.cos(wa)*(rx+2.5+Math.random()*6), -.32, Math.sin(wa)*(rz+2.5+Math.random()*6));
       rk.rotation.set(Math.random(),Math.random(),Math.random()); scene.add(rk);
@@ -717,6 +727,7 @@ window.Game3D = (function(){
     var k=SKYS[Math.min(SKYS.length-1, Math.floor(LGT.progress(isle)/25))];
     scene.background=new THREE.Color(k.bg);
     var fm=quality==='h'? 1.5 : quality==='m'? 1.2 : 1.0;
+    if(viewDist==='c') fm*=.7; else if(viewDist==='l') fm*=1.4;
     scene.fog=new THREE.Fog(k.bg, 10*fm, k.fog*fm);
     hemi.color.setHex(k.hemi[0]); hemi.groundColor.setHex(k.hemi[1]); hemi.intensity=k.hemi[2];
     dl.color.setHex(k.dir[0]); dl.intensity=k.dir[1];
@@ -844,7 +855,7 @@ window.Game3D = (function(){
     }
     var trunkM=new THREE.MeshStandardMaterial({map:imgTex('tx:realtrunk','wood',1,2), roughness:.9});
     var greens=[0x4e9b4a,0x63b356,0x3f8f2a,0x5aa84f];
-    for(i=0;i<9;i++){
+    for(i=0;i<22;i++){
       var sp=rimSpot(.93,1.0), tries=0;
       while(tries++<8 && ((shopPos && (sp.x-sx0)*(sp.x-sx0)+(sp.z-sz0)*(sp.z-sz0)<20) || nearPath(sp))) sp=rimSpot(.93,1.0);
       var tk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.15,7), trunkM);
@@ -860,14 +871,14 @@ window.Game3D = (function(){
       scene.add(cg);
     }
     var rockM=new THREE.MeshStandardMaterial({map:imgTex('tx:realrock','rock',1,1), roughness:.95});
-    for(i=0;i<10;i++){
+    for(i=0;i<22;i++){
       var sp2=rimSpot(.88,1.0);
       var rk=new THREE.Mesh(new THREE.IcosahedronGeometry(.16+Math.random()*.22,0), rockM);
       rk.position.set(sp2.x,.08,sp2.z);
       rk.rotation.set(Math.random()*3,Math.random()*3,0); rk.scale.y=.7;
       scene.add(rk);
     }
-    for(i=0;i<18;i++){
+    for(i=0;i<36;i++){
       var sp3=rimSpot(.8,.98);
       var fl=new THREE.Group();
       var st=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.3,4), mat(0x4e9b4a)); st.position.y=.15;
@@ -1225,7 +1236,7 @@ window.Game3D = (function(){
         x.fillStyle='rgba(20,80,130,'+(0.06+Math.random()*.12)+')';
         x.beginPath(); x.arc(Math.random()*w,Math.random()*h,3+Math.random()*10,0,6.283); x.fill();
       }
-    },56,56);
+    },72,72);
   }
   function cliffTex(){
     return makeTex('tx:cliff',256,256,function(x,w,h){
@@ -1700,13 +1711,21 @@ window.Game3D = (function(){
     };
     return m;
   }
+  function rebuildChunk(ck){
+    var mesh=ck.mesh;
+    for(var i=0;i<mesh.count;i++){
+      if(ck.level===0 || i%3===0){ tmpM4.fromArray(ck.base, i*16); mesh.setMatrixAt(i,tmpM4); }
+      else mesh.setMatrixAt(i,zeroM4);
+    }
+    mesh.instanceMatrix.needsUpdate=true;
+  }
   function makePathCells(){
     pathMask={}; pathPts=[];
     if(!shopPos||!isle) return;
     var dx=0-shopPos.x, dz=0-shopPos.z, len=Math.hypot(dx,dz);
     if(len<3) return;
     dx/=len; dz/=len;
-    for(var i=1;i<=22;i++){
+    for(var i=1;i<=60;i++){
       var wx=shopPos.x+dx*i*1.25, wz=shopPos.z+dz*i*1.25;
       pathPts.push([wx,wz]);
       var c=Math.round(wx/TILE+isle.cols/2-.5), r=Math.round(wz/TILE+isle.rows/2-.5);
@@ -1738,13 +1757,14 @@ window.Game3D = (function(){
     mowB=new THREE.InstancedMesh(new THREE.BoxGeometry(TILE*.98,.06,TILE*.98), new THREE.MeshStandardMaterial({map:imgTex('tx:realgrass2','grass',1,1), color:0xdfe8d2, roughness:.95}), LGT.totalGrass(isle)+1);
     slabReg={}; cntA=0; cntB=0;
     var m=new THREE.Matrix4(), zero=new THREE.Vector3(0,-999,0), q=new THREE.Quaternion(), s1=new THREE.Vector3(1,1,1), s0=new THREE.Vector3(0.0001,0.0001,0.0001), icT=new THREE.Color();
+    tmpM4=new THREE.Matrix4(); zeroM4=new THREE.Matrix4().compose(zero,q,s0);
     for(var cr=0;cr<ncr;cr++) for(var cc=0;cc<ncx;cc++){
       var r0=cr*CH, c0=cc*CH, cnt=0;
       for(var r2=r0;r2<Math.min(r0+CH,isle.rows);r2++) for(var c2=c0;c2<Math.min(c0+CH,isle.cols);c2++){ if(isle.tiles[r2][c2]==='g') cnt+=BPT(); }
       if(!cnt) continue;
       var mesh=new THREE.InstancedMesh(bladeGeo, grassMat, cnt);
       mesh.userData.noShadow=true; mesh.frustumCulled=false;
-      var ck={mesh:mesh, x:((c0+CH/2)-isle.cols/2)*TILE, z:((r0+CH/2)-isle.rows/2)*TILE, bi:0};
+      var ck={mesh:mesh, x:((c0+CH/2)-isle.cols/2)*TILE, z:((r0+CH/2)-isle.rows/2)*TILE, bi:0, base:new Float32Array(cnt*16), level:0};
       for(var r=r0;r<Math.min(r0+CH,isle.rows);r++) for(var c=c0;c<Math.min(c0+CH,isle.cols);c++){
         var t=isle.tiles[r][c]; if(t==='x') continue;
         var p=colOf(c,r);
@@ -1758,20 +1778,20 @@ window.Game3D = (function(){
           var yardT= shopPos && ((p.x-shopPos.x)*(p.x-shopPos.x)+(p.z-shopPos.z)*(p.z-shopPos.z))<4.0;
           var bare= yardT || (pathMask && pathMask[c+','+r]);
           for(var b=0;b<BPT();b++){
-            if(bare){ m.compose(zero,q,s0); mesh.setColorAt(ck.bi,icT); mesh.setMatrixAt(ck.bi,m); ck.bi++; continue; }
+            if(bare){ m.compose(zero,q,s0); mesh.setColorAt(ck.bi,icT); mesh.setMatrixAt(ck.bi,m); ck.base.set(m.elements, ck.bi*16); ck.bi++; continue; }
             var bx=p.x+(Math.random()-.5)*.72, bz=p.z+(Math.random()-.5)*.72, h=.9+Math.random()*.7;
             var qr=new THREE.Quaternion(); qr.setFromAxisAngle(new THREE.Vector3(0,1,0), Math.random()*6.283);
             m.compose(new THREE.Vector3(bx,.01,bz), qr, new THREE.Vector3(1,h,1));
             icT.setHSL(.24+Math.random()*.06, .3+Math.random()*.2, .8+Math.random()*.2);
             mesh.setColorAt(ck.bi,icT);
-            mesh.setMatrixAt(ck.bi,m); ck.bi++;
+            mesh.setMatrixAt(ck.bi,m); ck.base.set(m.elements, ck.bi*16); ck.bi++;
           }
         }
       }
-      while(ck.bi<cnt){ m.compose(zero,q,s0); mesh.setMatrixAt(ck.bi,m); ck.bi++; }
+      while(ck.bi<cnt){ m.compose(zero,q,s0); mesh.setMatrixAt(ck.bi,m); ck.base.set(m.elements, ck.bi*16); ck.bi++; }
       if(mesh.instanceColor) mesh.instanceColor.needsUpdate=true;
       mesh.instanceMatrix.needsUpdate=true;
-      scene.add(mesh); chunks.push(ck);
+      scene.add(mesh); chunks[cr*ncx+cc]=ck;
     }
     while(cntA<mowA.count){ m.compose(zero,q,s0); mowA.setMatrixAt(cntA,m); cntA++; }
     while(cntB<mowB.count){ m.compose(zero,q,s0); mowB.setMatrixAt(cntB,m); cntB++; }
@@ -1854,9 +1874,11 @@ window.Game3D = (function(){
   }
   function placePlayerOnGrass(){
     var best=null, bd=1e9;
+    var ax=isle.cols/2, ar=isle.rows/2;
+    if(shopPos){ ax=shopPos.x/TILE+isle.cols/2-.5; ar=shopPos.z/TILE+isle.rows/2-.5; }
     for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++){
       if(isle.tiles[r][c]!=='g') continue;
-      var d2=(c-isle.cols/2)*(c-isle.cols/2)+(r-isle.rows/2)*(r-isle.rows/2);
+      var d2=(c-ax)*(c-ax)+(r-ar)*(r-ar);
       if(d2<bd){ bd=d2; best=[c,r]; }
     }
     if(best){ px=best[0]; py=best[1]; var p=colOf(px,py); player.g.position.set(p.x,0,p.z); }
@@ -1945,9 +1967,9 @@ window.Game3D = (function(){
     var dummy=new THREE.Object3D(); var m=new THREE.Matrix4();
     var chI=cellChunk? cellChunk[r*isle.cols+c]:255;
     if(chI!==255 && chunks[chI]){
-      var cm=chunks[chI].mesh, st=cellStart[r*isle.cols+c], nb=BPT();
+      var ck=chunks[chI], cm=ck.mesh, st=cellStart[r*isle.cols+c], nb=BPT();
       dummy.position.set(p.x,-999,p.z); dummy.scale.set(.001,.001,.001); dummy.updateMatrix();
-      for(var i=0;i<nb;i++){ var ii=st+i; if(ii>=cm.count) break; cm.setMatrixAt(ii,dummy.matrix); }
+      for(var i=0;i<nb;i++){ var ii=st+i; if(ii>=cm.count) break; cm.setMatrixAt(ii,dummy.matrix); ck.base.set(dummy.matrix.elements, ii*16); }
       cm.instanceMatrix.needsUpdate=true;
     }
     var key=c+','+r;
@@ -2242,18 +2264,19 @@ window.Game3D = (function(){
       var o=mowed.splice(Math.floor(Math.random()*mowed.length),1)[0], c=o[0], r=o[1];
       var key=c+','+r, sl=slabReg[key];
       if(sl){ sl.mesh.setMatrixAt(sl.idx, new THREE.Matrix4().compose(new THREE.Vector3(0,-999,0), new THREE.Quaternion(), new THREE.Vector3(.0001,.0001,.0001))); sl.mesh.instanceMatrix.needsUpdate=true; delete slabReg[key]; }
-      isle.tiles[r][c]='g'; isle.u8[r*isle.cols+c]=1;
+      isle.tiles[r][c]='g'; isle.u8[r*isle.cols+c]=1; if(isle.grass!=null) isle.grass++;
       var p=colOf(c,r);
       var chI=cellChunk? cellChunk[r*isle.cols+c]:255;
       if(chI!==255 && chunks[chI]){
-        var mesh=chunks[chI].mesh, st=cellStart[r*isle.cols+c];
+        var ck=chunks[chI], mesh=ck.mesh, st=cellStart[r*isle.cols+c];
         for(var b=0;b<BPT();b++){ var ii=st+b; if(ii>=mesh.count) break;
           var bx=p.x+(Math.random()-.5)*.72, bz=p.z+(Math.random()-.5)*.72, h=.9+Math.random()*.7;
           var qr=new THREE.Quaternion(); qr.setFromAxisAngle(new THREE.Vector3(0,1,0), Math.random()*6.283);
           mm.compose(new THREE.Vector3(bx,.01,bz), qr, new THREE.Vector3(1,h,1));
-          mesh.setMatrixAt(ii,mm);
+          mesh.setMatrixAt(ii,mm); ck.base.set(mm.elements, ii*16);
           mesh.setColorAt(ii, new THREE.Color().setHSL(.24+Math.random()*.06,.3+Math.random()*.2,.8+Math.random()*.2));
         }
+        if(ck.level===1) rebuildChunk(ck);
         if(mesh.instanceColor) mesh.instanceColor.needsUpdate=true;
         mesh.instanceMatrix.needsUpdate=true;
       }
@@ -2337,7 +2360,7 @@ window.Game3D = (function(){
       var ang=a/8*6.283, c=px+Math.round(Math.cos(ang)*2.2), r=py+Math.round(Math.sin(ang)*2.2);
       if(c<0||r<0||c>=isle.cols||r>=isle.rows) continue;
       if(isle.tiles[r][c]==='x') continue;
-      if(isle.tiles[r][c]==='m'){ isle.tiles[r][c]='g'; if(isle.u8) isle.u8[r*isle.cols+c]=1; }
+      if(isle.tiles[r][c]==='m'){ isle.tiles[r][c]='g'; if(isle.u8) isle.u8[r*isle.cols+c]=1; if(isle.grass!=null) isle.grass++; }
       var dup=false;
       for(var w2=0;w2<weeds.length;w2++) if(weeds[w2].c===c&&weeds[w2].r===r){ dup=true; break; }
       if(dup) continue;
@@ -2441,7 +2464,9 @@ window.Game3D = (function(){
     applyQualityPrefs();
     if(inGame){ buildWorld(); refreshPlayerPos(); }
   }
-  function openPause(){ if(phase!=='play') return; phase='pause'; el('pause').style.display='flex'; refreshQualityBtns(); }
+  function openPause(){ if(phase!=='play') return; phase='pause'; el('pause').style.display='flex'; refreshQualityBtns(); refreshViewBtns(); }
+  function setViewDist(v){ viewDist=v; try{ localStorage.setItem('lgt3d-viewdist', v); }catch(e){} refreshViewBtns(); if(scene&&isle&&phase!=='home') applySky(); }
+  function refreshViewBtns(){ ['c','m','l'].forEach(function(k){ var b=document.getElementById('vd'+k); if(b) b.style.background = viewDist===k? '#c8e6a0':'#ffffff'; }); }
   function resume(){ el('pause').style.display='none'; phase='play'; }
   function toHome(){
     save();
@@ -2663,7 +2688,14 @@ window.Game3D = (function(){
     tickRegrow(dt); tickEvents(dt); tickCoins3d(dt); tickGolden(dt); tickLetters(dt);
     tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt);
     chunkT-=dt; if(chunkT<=0){ chunkT=.25; var fw=scene.fog? scene.fog.far+6:44;
-      chunks.forEach(function(ck){ ck.mesh.visible=!!player && Math.hypot(ck.x-player.g.position.x, ck.z-player.g.position.z)<fw; }); }
+      var dN=fw*.5, dF=fw*.95;
+      chunks.forEach(function(ck){ if(!ck) return;
+        var d=player? Math.hypot(ck.x-player.g.position.x, ck.z-player.g.position.z):0;
+        if(d>=fw){ ck.mesh.visible=false; ck.level=2; return; }
+        ck.mesh.visible=true;
+        var lvl=d<dN? 0:1;
+        if(ck.level!==lvl){ ck.level=lvl; rebuildChunk(ck); }
+      }); }
     if(!boss && !bossDone && phase==='play' && LGT.progress(isle)>=60){ bossDone=true; buildBoss(); setPrompt('👑 LE ROI BROUSSAILLES surgit au milieu de la prairie ! Tonds ses graines !', 5); }
     if(comboT>0){ comboT-=dt; if(comboT<=0 && combo>0){ combo=0; updateHUD(); } }
     quests.forEach(function(q){ if(q && q.t!=null && !q.done){ q.el=(q.el||0)+dt; if(q.el>q.t) q.fail=true; } });
@@ -2733,7 +2765,7 @@ window.Game3D = (function(){
     if(typeof THREE==='undefined'){ lgtError(new Error('three.js introuvable (CDN bloqué)')); return; }
     try{ boot(); }catch(e){ lgtError(e); }
   });
-  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, replayIntro:replayIntro };
+  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, replayIntro:replayIntro };
 })();
 </script>
 </body>
