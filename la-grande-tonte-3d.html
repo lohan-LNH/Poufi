@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v29 — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v30 — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -641,8 +641,9 @@ window.Game3D = (function(){
       sh.uniforms.uTime={value:0};
       sh.vertexShader='uniform float uTime;\nvarying vec3 vWp;\n'+sh.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\nvec4 swp=(modelMatrix*vec4(position,1.0));\ntransformed.z+=sin(uTime*1.2+swp.x*.15)*.07;\ntransformed.z+=sin(uTime*.8+swp.y*.11)*.05;\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
-      sh.fragmentShader='varying vec3 vWp;\n'+sh.fragmentShader.replace('#include <color_fragment>',
-        '#include <color_fragment>\nfloat dd=length(vWp.xz);\ndiffuseColor.rgb*=mix(vec3(.34,.82,.74),vec3(.10,.30,.62),clamp((dd-28.0)/45.0,0.0,1.0));');
+      sh.fragmentShader='varying vec3 vWp;\nuniform vec3 uTint;\n'+sh.fragmentShader.replace('#include <color_fragment>',
+        '#include <color_fragment>\nfloat dd=length(vWp.xz);\ndiffuseColor.rgb*=mix(vec3(.34,.82,.74),vec3(.10,.30,.62),clamp((dd-28.0)/45.0,0.0,1.0))*uTint;');
+      sh.uniforms.uTint={value:new THREE.Vector3(1,1,1)};
       seaMat.userData.shader=sh;
     };
     sea=new THREE.Mesh(new THREE.PlaneGeometry(300,300), seaMat);
@@ -718,6 +719,9 @@ window.Game3D = (function(){
     if(sun){ sun.visible=!n; var sp=SUNPOS[ki]; if(sp) sun.position.set(sp[0],sp[1],sp[2]); }
     clouds.forEach(function(cl){ cl.material.color.setHex(k.night?0x2a3a5e:(ki===0||ki===2?0xffd8c0:0xffffff)); cl.material.opacity=k.night?.5:.85; });
     birds.forEach(function(b){ b.visible=!n; });
+    var gt=ki===3? [.42,.52,.85] : ki===2? [1.05,.85,.72] : ki===0? [1.05,.92,.8] : [1,1,1];
+    if(grassMat && grassMat.userData.shader) grassMat.userData.shader.uniforms.uTint.value.set(gt[0],gt[1],gt[2]);
+    if(sea && sea.material.userData.shader) sea.material.userData.shader.uniforms.uTint.value.set(gt[0],gt[1],gt[2]);
   }
   function colTex(c){
     if(!texCache[c]){ var cn=document.createElement('canvas'); cn.width=cn.height=32; var x=cn.getContext('2d');
@@ -1679,8 +1683,9 @@ window.Game3D = (function(){
       sh.uniforms.uTime={value:0};
       sh.vertexShader='uniform float uTime;\nvarying float vGy;\n'+sh.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\nvec4 ip=instanceMatrix[3];\nfloat wv=sin(uTime*2.0-(ip.x+ip.z)*.45)+.55*sin(uTime*3.3+ip.x*.8-ip.z*.6);\ntransformed.x+=wv*max(position.y,0.0)*.14;\ntransformed.z+=cos(uTime*1.6+ip.x*.5+ip.z*.3)*max(position.y,0.0)*.08;\nvGy=position.y;');
-      sh.fragmentShader='varying float vGy;\n'+sh.fragmentShader.replace('#include <color_fragment>',
-        '#include <color_fragment>\nfloat gg=clamp(vGy/1.05,0.0,1.0);\ndiffuseColor.rgb*=mix(vec3(.40,.60,.26),vec3(1.02,1.06,.58),gg);');
+      sh.fragmentShader='varying float vGy;\nuniform vec3 uTint;\n'+sh.fragmentShader.replace('#include <color_fragment>',
+        '#include <color_fragment>\nfloat gg=clamp(vGy/1.05,0.0,1.0);\ndiffuseColor.rgb*=mix(vec3(.40,.60,.26),vec3(1.02,1.06,.58),gg)*uTint;');
+      sh.uniforms.uTint={value:new THREE.Vector3(1,1,1)};
       m.userData.shader=sh;
     };
     return m;
@@ -2598,7 +2603,7 @@ window.Game3D = (function(){
       }
       if(intent) tryStep(intent);
     }
-    var bob=moving? Math.sin(performance.now()/60)*.3:0;
+    var bob=moving? Math.sin(performance.now()/(upgrades.bottes?46:60))*.3:0;
     player.legs[0].rotation.x=bob; player.legs[1].rotation.x=-bob;
     player.arms[0].rotation.x=-bob*.6; player.arms[1].rotation.x=bob*.6;
     if(celebT>0){ celebT-=dt; player.arms[0].rotation.x=-2.7; player.arms[1].rotation.x=-2.7; player.arms[0].rotation.z=.5; player.arms[1].rotation.z=-.5; }
@@ -2649,7 +2654,7 @@ window.Game3D = (function(){
     sea.position.x=target.x; sea.position.z=target.z;
     if(sea && sea.material.map){ sea.material.map.offset.x=Math.sin(swayT*.05)*.06; sea.material.map.offset.y=swayT*.01; }
     if(sea && sea.material.userData.shader) sea.material.userData.shader.uniforms.uTime.value=swayT;
-    if(foamA){ var fs1=1+Math.sin(swayT*1.3)*.015; foamA.scale.set(fs1*foamA.userData.ax, foamA.userData.az, fs1); var fs2=1+Math.sin(swayT*1.3+2.1)*.022; foamB.scale.set(fs2*foamB.userData.ax, foamB.userData.az, fs2); }
+    if(foamA){ var fs1=1+Math.sin(swayT*1.3)*.015; foamA.scale.set(fs1*foamA.userData.ax, foamA.userData.az, fs1); var fs2=1+Math.sin(swayT*1.3+2.1)*.022; foamB.scale.set(fs2*foamB.userData.ax, foamB.userData.az, fs2); foamA.material.opacity=.20+Math.sin(swayT*1.3)*.09; foamB.material.opacity=.11+Math.sin(swayT*1.3+2.1)*.07; }
     renderer.render(scene,camera);
   }
   function boot(){
