@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v30 — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v31 — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -321,7 +321,7 @@ var LGT = (function(){
   function mow(isle,c,r){
     if(r<0||c<0||r>=isle.rows||c>=isle.cols) return null;
     if(isle.tiles[r][c]!=='g') return null;
-    isle.tiles[r][c]='m';
+    isle.tiles[r][c]='m'; if(isle.u8) isle.u8[r*isle.cols+c]=2;
     var b=mowBonusCheck(isle,c,r);
     return { gain:1, done:countLeft(isle)===0, shapeBonus:b };
   }
@@ -438,7 +438,7 @@ window.Game3D = (function(){
   var renderer, scene, camera, clock;
   var isle, coins, upgrades, skinOwned, skin, fx, phase='home';
   var px, py, facing=[1,0], moving=false, mvFrom=null, mvTo=null, mvT=0, mvDur=.25;
-  var player, sheepG=null, robotG=null, flock=[], bladeMesh=null, mowA=null, mowB=null, marks=[], sea, base, swayT=0;
+  var player, sheepG=null, robotG=null, flock=[], mowA=null, mowB=null, marks=[], sea, base, swayT=0;
   var held=null, slabReg={}, cntA=0, cntB=0, grassMat=null, shopBulbs=[];
   var fps=true, yaw=0, pitch=-.04, camYaw=0, camH=11.5, vm=null, shop=null, shopPos=null, promptUntil=0;
   var quality=(function(){
@@ -451,7 +451,7 @@ window.Game3D = (function(){
   var joy={x:0,y:0,on:false}, shakeT=0, regrowT=0;
   function BPT(){ return quality==='h'? 16 : quality==='m'? 9 : 4; }
   var dl=null, clouds=[];
-  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:isle, upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, intro:introDone})); }catch(e){} }
+  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, intro:introDone})); }catch(e){} }
   function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
   var xp=0, lvl=1, ach={}, stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
   var combo=0, comboT=0, quests=[], boss=null, weeds=[], parts=[], texCache={}, hemi=null, stars=null, moon=null, farmSpin=null, vane=null, chickens=[], bossDone=false, gameEnded=false, standG=null, standItems=[], standMats=[], skyDomes=[], foamA=null, foamB=null, butterflies=[], sun=null, birds=[], shoots=[];
@@ -484,6 +484,9 @@ window.Game3D = (function(){
     {id:'b1',   n:'Tyranno-Tondeur',     d:'faire fuir le Roi Broussailles'}
   ];
   var celebT=0;
+  var chunks=[], chunkCols=0, cellChunk=null, cellStart=null, chunkT=0;
+  function syncU8(){ if(!isle) return; isle.u8=new Uint8Array(isle.rows*isle.cols);
+    for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++){ var t=isle.tiles[r][c]; isle.u8[r*isle.cols+c]= t==='x'? 0 : t==='m'? 2 : 1; } }
   function titleOf(n){ return TITLES[Math.min(TITLES.length-1, Math.max(1,n)-1)]; }
   function lvlNeed(n){ return Math.round(18*Math.pow(n,1.6)); }
   function addXP(n){
@@ -1691,47 +1694,57 @@ window.Game3D = (function(){
     return m;
   }
   function buildTiles(){
-    var maxB=0;
-    isle.tiles.forEach(function(row){ row.forEach(function(t){ if(t==='g') maxB+=BPT(); }); });
+    syncU8();
+    var CH=16, ncx=Math.ceil(isle.cols/CH), ncr=Math.ceil(isle.rows/CH);
+    chunks=[]; chunkCols=ncx;
+    cellChunk=new Uint8Array(isle.rows*isle.cols); cellChunk.fill(255);
+    cellStart=new Uint32Array(isle.rows*isle.cols);
     var bladeGeo=new THREE.PlaneGeometry(.32,1.05,1,3); bladeGeo.translate(0,.525,0);
     var bp2=bladeGeo.attributes.position;
     for(var vi=0; vi<bp2.count; vi++){ var vy=bp2.getY(vi); if(vy>0){ bp2.setX(vi, bp2.getX(vi)+Math.pow(vy/1.05,2)*.16); bp2.setZ(vi, bp2.getZ(vi)+Math.pow(vy/1.05,2)*.07); } }
     bladeGeo.computeVertexNormals();
     grassMat=buildGrassMaterial();
-    bladeMesh=new THREE.InstancedMesh(bladeGeo, grassMat, Math.max(maxB,1));
-    bladeMesh.userData.noShadow=true;
     mowA=new THREE.InstancedMesh(new THREE.BoxGeometry(TILE*.98,.06,TILE*.98), new THREE.MeshStandardMaterial({map:imgTex('tx:realgrass','grass',1,1), roughness:.95}), LGT.totalGrass(isle)+1);
     mowB=new THREE.InstancedMesh(new THREE.BoxGeometry(TILE*.98,.06,TILE*.98), new THREE.MeshStandardMaterial({map:imgTex('tx:realgrass2','grass',1,1), color:0xdfe8d2, roughness:.95}), LGT.totalGrass(isle)+1);
-    scene.add(bladeMesh); scene.add(mowA); scene.add(mowB);
     slabReg={}; cntA=0; cntB=0;
     var m=new THREE.Matrix4(), zero=new THREE.Vector3(0,-999,0), q=new THREE.Quaternion(), s1=new THREE.Vector3(1,1,1), s0=new THREE.Vector3(0.0001,0.0001,0.0001), icT=new THREE.Color();
-    var bi=0;
-    for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++){
-      var t=isle.tiles[r][c]; if(t==='x') continue;
-      var p=colOf(c,r);
-      if(t==='m'){ var it=(r+c)%2? 'A':'B';
-        var idx=it==='A'? cntA++:cntB++;
-        var tg=it==='A'? mowA:mowB;
-        m.compose(new THREE.Vector3(p.x,0,p.z), q, s1); tg.setMatrixAt(idx,m);
-        slabReg[c+','+r]={mesh:tg, idx:idx};
-      } else {
-        var yardT= shopPos && ((p.x-shopPos.x)*(p.x-shopPos.x)+(p.z-shopPos.z)*(p.z-shopPos.z))<4.0;
-        for(var b=0;b<BPT();b++){
-          if(yardT){ m.compose(zero,q,s0); bladeMesh.setColorAt(bi,icT); bladeMesh.setMatrixAt(bi,m); bi++; continue; }
-          var bx=p.x+(Math.random()-.5)*.72, bz=p.z+(Math.random()-.5)*.72, h=.9+Math.random()*.7;
-          var qr=new THREE.Quaternion(); qr.setFromAxisAngle(new THREE.Vector3(0,1,0), Math.random()*6.283);
-          m.compose(new THREE.Vector3(bx,.01,bz), qr, new THREE.Vector3(1,h,1));
-          icT.setHSL(.24+Math.random()*.06, .3+Math.random()*.2, .8+Math.random()*.2);
-          bladeMesh.setColorAt(bi,icT);
-          bladeMesh.setMatrixAt(bi,m); bi++;
+    for(var cr=0;cr<ncr;cr++) for(var cc=0;cc<ncx;cc++){
+      var r0=cr*CH, c0=cc*CH, cnt=0;
+      for(var r2=r0;r2<Math.min(r0+CH,isle.rows);r2++) for(var c2=c0;c2<Math.min(c0+CH,isle.cols);c2++){ if(isle.tiles[r2][c2]==='g') cnt+=BPT(); }
+      if(!cnt) continue;
+      var mesh=new THREE.InstancedMesh(bladeGeo, grassMat, cnt);
+      mesh.userData.noShadow=true; mesh.frustumCulled=false;
+      var ck={mesh:mesh, x:((c0+CH/2)-isle.cols/2)*TILE, z:((r0+CH/2)-isle.rows/2)*TILE, bi:0};
+      for(var r=r0;r<Math.min(r0+CH,isle.rows);r++) for(var c=c0;c<Math.min(c0+CH,isle.cols);c++){
+        var t=isle.tiles[r][c]; if(t==='x') continue;
+        var p=colOf(c,r);
+        if(t==='m'){ var it=(r+c)%2? 'A':'B';
+          var idx=it==='A'? cntA++:cntB++;
+          var tg=it==='A'? mowA:mowB;
+          m.compose(new THREE.Vector3(p.x,0,p.z), q, s1); tg.setMatrixAt(idx,m);
+          slabReg[c+','+r]={mesh:tg, idx:idx};
+        } else {
+          cellChunk[r*isle.cols+c]=cr*ncx+cc; cellStart[r*isle.cols+c]=ck.bi;
+          var yardT= shopPos && ((p.x-shopPos.x)*(p.x-shopPos.x)+(p.z-shopPos.z)*(p.z-shopPos.z))<4.0;
+          for(var b=0;b<BPT();b++){
+            if(yardT){ m.compose(zero,q,s0); mesh.setColorAt(ck.bi,icT); mesh.setMatrixAt(ck.bi,m); ck.bi++; continue; }
+            var bx=p.x+(Math.random()-.5)*.72, bz=p.z+(Math.random()-.5)*.72, h=.9+Math.random()*.7;
+            var qr=new THREE.Quaternion(); qr.setFromAxisAngle(new THREE.Vector3(0,1,0), Math.random()*6.283);
+            m.compose(new THREE.Vector3(bx,.01,bz), qr, new THREE.Vector3(1,h,1));
+            icT.setHSL(.24+Math.random()*.06, .3+Math.random()*.2, .8+Math.random()*.2);
+            mesh.setColorAt(ck.bi,icT);
+            mesh.setMatrixAt(ck.bi,m); ck.bi++;
+          }
         }
       }
+      while(ck.bi<cnt){ m.compose(zero,q,s0); mesh.setMatrixAt(ck.bi,m); ck.bi++; }
+      if(mesh.instanceColor) mesh.instanceColor.needsUpdate=true;
+      mesh.instanceMatrix.needsUpdate=true;
+      scene.add(mesh); chunks.push(ck);
     }
-    while(bi<bladeMesh.count){ m.compose(zero,q,s0); bladeMesh.setMatrixAt(bi,m); bi++; }
     while(cntA<mowA.count){ m.compose(zero,q,s0); mowA.setMatrixAt(cntA,m); cntA++; }
     while(cntB<mowB.count){ m.compose(zero,q,s0); mowB.setMatrixAt(cntB,m); cntB++; }
-    if(bladeMesh.instanceColor) bladeMesh.instanceColor.needsUpdate=true;
-    bladeMesh.instanceMatrix.needsUpdate=true; mowA.instanceMatrix.needsUpdate=true; mowB.instanceMatrix.needsUpdate=true;
+    mowA.instanceMatrix.needsUpdate=true; mowB.instanceMatrix.needsUpdate=true;
     marks.forEach(function(s){ scene.remove(s); });
     marks=[];
     var tex=starTexture();
@@ -1899,15 +1912,13 @@ window.Game3D = (function(){
     clearWeed(c,r);
     var p=colOf(c,r);
     var dummy=new THREE.Object3D(); var m=new THREE.Matrix4();
-    var n=bladeMesh.count;
-    for(var i=0;i<n;i++){ bladeMesh.getMatrixAt(i,m); if(!m.elements[0]) continue;
-      var pos=new THREE.Vector3(); pos.setFromMatrixPosition(m);
-      if(Math.abs(pos.x-p.x)<.5 && Math.abs(pos.z-p.z)<.5){
-        dummy.position.set(pos.x,-999,pos.z); dummy.scale.set(.001,.001,.001); dummy.updateMatrix();
-        bladeMesh.setMatrixAt(i,dummy.matrix);
-      }
+    var chI=cellChunk? cellChunk[r*isle.cols+c]:255;
+    if(chI!==255 && chunks[chI]){
+      var cm=chunks[chI].mesh, st=cellStart[r*isle.cols+c], nb=BPT();
+      dummy.position.set(p.x,-999,p.z); dummy.scale.set(.001,.001,.001); dummy.updateMatrix();
+      for(var i=0;i<nb;i++){ var ii=st+i; if(ii>=cm.count) break; cm.setMatrixAt(ii,dummy.matrix); }
+      cm.instanceMatrix.needsUpdate=true;
     }
-    bladeMesh.instanceMatrix.needsUpdate=true;
     var key=c+','+r;
     var slot=slabReg[key];
     if(!slot){
@@ -2187,34 +2198,37 @@ window.Game3D = (function(){
     }
   }
   function tickRegrow(dt){
+    if(!isle||!isle.u8) return;
     regrowT+=dt*(weather==='rain'? 2.4:1);
     if(regrowT<60) return;
     regrowT=0;
     var mowed=[];
-    for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++){ if(isle.tiles[r][c]==='m' && !(c===px&&r===py)) mowed.push([c,r]); }
+    for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++){ if(isle.u8[r*isle.cols+c]===2 && !(c===px&&r===py)) mowed.push([c,r]); }
     if(!mowed.length) return;
     var n=Math.min(10, mowed.length);
-    var hidden=[], mm=new THREE.Matrix4();
-    for(var i2=0;i2<bladeMesh.count;i2++){ bladeMesh.getMatrixAt(i2,mm); if(mm.elements[13]<-100) hidden.push(i2); }
-    var hi=0;
+    var mm=new THREE.Matrix4();
     for(var i=0;i<n;i++){
       var o=mowed.splice(Math.floor(Math.random()*mowed.length),1)[0], c=o[0], r=o[1];
       var key=c+','+r, sl=slabReg[key];
       if(sl){ sl.mesh.setMatrixAt(sl.idx, new THREE.Matrix4().compose(new THREE.Vector3(0,-999,0), new THREE.Quaternion(), new THREE.Vector3(.0001,.0001,.0001))); sl.mesh.instanceMatrix.needsUpdate=true; delete slabReg[key]; }
-      isle.tiles[r][c]='g';
+      isle.tiles[r][c]='g'; isle.u8[r*isle.cols+c]=1;
       var p=colOf(c,r);
-      for(var b=0;b<BPT() && hi<hidden.length;b++,hi++){
-        var bx=p.x+(Math.random()-.5)*.72, bz=p.z+(Math.random()-.5)*.72, h=.9+Math.random()*.7;
-        var qr=new THREE.Quaternion(); qr.setFromAxisAngle(new THREE.Vector3(0,1,0), Math.random()*6.283);
-        mm.compose(new THREE.Vector3(bx,.01,bz), qr, new THREE.Vector3(1,h,1));
-        bladeMesh.setMatrixAt(hidden[hi],mm);
-        bladeMesh.setColorAt(hidden[hi], new THREE.Color().setHSL(.24+Math.random()*.06,.3+Math.random()*.2,.8+Math.random()*.2));
+      var chI=cellChunk? cellChunk[r*isle.cols+c]:255;
+      if(chI!==255 && chunks[chI]){
+        var mesh=chunks[chI].mesh, st=cellStart[r*isle.cols+c];
+        for(var b=0;b<BPT();b++){ var ii=st+b; if(ii>=mesh.count) break;
+          var bx=p.x+(Math.random()-.5)*.72, bz=p.z+(Math.random()-.5)*.72, h=.9+Math.random()*.7;
+          var qr=new THREE.Quaternion(); qr.setFromAxisAngle(new THREE.Vector3(0,1,0), Math.random()*6.283);
+          mm.compose(new THREE.Vector3(bx,.01,bz), qr, new THREE.Vector3(1,h,1));
+          mesh.setMatrixAt(ii,mm);
+          mesh.setColorAt(ii, new THREE.Color().setHSL(.24+Math.random()*.06,.3+Math.random()*.2,.8+Math.random()*.2));
+        }
+        if(mesh.instanceColor) mesh.instanceColor.needsUpdate=true;
+        mesh.instanceMatrix.needsUpdate=true;
       }
-      if(bladeMesh.instanceColor) bladeMesh.instanceColor.needsUpdate=true;
-      bladeMesh.instanceMatrix.needsUpdate=true;
     }
     updateHUD();
-    toast('🌱 Un peu d\u2019herbe repousse...', player.g.position.clone().setY(2.4));
+    toast('\ud83c\udf31 Un peu d\u2019herbe repousse...', player.g.position.clone().setY(2.4));
   }
   function tickEvents(dt){
     if(phase!=='play'||gameEnded||!player) return;
@@ -2292,7 +2306,7 @@ window.Game3D = (function(){
       var ang=a/8*6.283, c=px+Math.round(Math.cos(ang)*2.2), r=py+Math.round(Math.sin(ang)*2.2);
       if(c<0||r<0||c>=isle.cols||r>=isle.rows) continue;
       if(isle.tiles[r][c]==='x') continue;
-      if(isle.tiles[r][c]==='m') isle.tiles[r][c]='g';
+      if(isle.tiles[r][c]==='m'){ isle.tiles[r][c]='g'; if(isle.u8) isle.u8[r*isle.cols+c]=1; }
       var dup=false;
       for(var w2=0;w2<weeds.length;w2++) if(weeds[w2].c===c&&weeds[w2].r===r){ dup=true; break; }
       if(dup) continue;
@@ -2617,6 +2631,8 @@ window.Game3D = (function(){
     tickSheep(dt); tickRobot(dt,swayT); tickBoss(dt); tickParts(dt); tickFarm(dt); tickStand(dt,swayT); tickButterflies(dt,swayT); tickBirds(dt,swayT); tickShoots(dt);
     tickRegrow(dt); tickEvents(dt); tickCoins3d(dt); tickGolden(dt); tickLetters(dt);
     tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt);
+    chunkT-=dt; if(chunkT<=0){ chunkT=.25; var fw=scene.fog? scene.fog.far+6:44;
+      chunks.forEach(function(ck){ ck.mesh.visible=!!player && Math.hypot(ck.x-player.g.position.x, ck.z-player.g.position.z)<fw; }); }
     if(!boss && !bossDone && phase==='play' && LGT.progress(isle)>=60){ bossDone=true; buildBoss(); setPrompt('👑 LE ROI BROUSSAILLES surgit au milieu de la prairie ! Tonds ses graines !', 5); }
     if(comboT>0){ comboT-=dt; if(comboT<=0 && combo>0){ combo=0; updateHUD(); } }
     quests.forEach(function(q){ if(q && q.t!=null && !q.done){ q.el=(q.el||0)+dt; if(q.el>q.t) q.fail=true; } });
