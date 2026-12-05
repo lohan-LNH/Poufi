@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v43 — correction : la mer s'affichait toute blanche a cause d'une erreur dans son shader, l'eau redevient turquoise avec ses vagues et ses reflets — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v44 — minicarte ronde qui suit le joueur (boutique en orange, herbe tondue en clair), bouton 🧭 Retour ferme pour voyager d'un coup, sprint avec barre d'energie (touche Maj ou joystick a fond) — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -185,10 +185,13 @@
       <div class="box" id="lvlBox">⭐ Niv. 1</div>
       <div class="box" id="comboBox">🔥 —</div>
       <div id="progressWrap"><div id="progressBar"></div><div id="progressTxt">0 %</div></div>
+      <div id="stamWrap" style="width:min(40vw,240px); height:10px; border:2.5px solid #1d1d1d; border-radius:8px; background:#fffdf6; overflow:hidden; margin-top:4px; display:none"><div id="stamBar" style="height:100%; width:100%; background:#ffb84d"></div></div>
       <div class="box" id="questBox">🎯 quêtes 0/3</div>
       <div id="bossWrap"><div id="bossBar"></div></div>
     </div>
     <div class="right">
+      <canvas id="minimap" width="150" height="150" style="width:104px; height:104px; border-radius:50%; border:2.5px solid #1d1d1d; background:#3d7fb8; box-shadow:2px 3px 0 rgba(0,0,0,.35)"></canvas>
+      <button class="hudbtn" id="homeBtn" onclick="Game3D.goHome()">🧭 Retour ferme</button>
       <button class="hudbtn" id="viewBtn" onclick="Game3D.toggleView()">👁 3e personne</button>
       <button class="hudbtn" id="pauseBtn" onclick="Game3D.openPause()">⏸ Pause</button>
       <button class="hudbtn" id="sndBtn" onclick="toggleSound()">🔇 Muet</button>
@@ -516,6 +519,7 @@ window.Game3D = (function(){
   var renderer, scene, camera, clock;
   var isle, coins, upgrades, skinOwned, skin, fx, phase='home';
   var px, py, facing=[1,0], moving=false, mvFrom=null, mvTo=null, mvT=0, mvDur=.25;
+  var stam=100, sprinting=false, stamLock=false, shiftDown=false, miniMapT=0;
   var player, sheepG=null, robotG=null, flock=[], mowA=null, mowB=null, marks=[], sea, base, swayT=0;
   var held=null, slabReg={}, cntA=0, cntB=0, grassMat=null, shopBulbs=[], bulbGlow=[];
   var fps=true, yaw=0, pitch=-.04, camYaw=0, camH=11.5, vm=null, shop=null, shopPos=null, promptUntil=0;
@@ -2500,6 +2504,48 @@ window.Game3D = (function(){
     if(best){ px=best[0]; py=best[1]; var p=colOf(px,py); player.g.position.set(p.x,0,p.z); }
   }
   function refreshPlayerPos(){ var p=colOf(px,py); player.g.position.set(p.x,0,p.z); }
+  function goHome(){
+    if(phase!=='play' || boating || !shopPos) return;
+    var dc=shopPos.x-px*TILE, dz=shopPos.z-py*TILE;
+    if(dc*dc+dz*dz<100) { setPrompt('Tu es deja a la ferme !', 1.6); return; }
+    var near=nearestGrassCell(shopPos.x, shopPos.z, 24);
+    if(!near) return;
+    moving=false; px=near[0]; py=near[1]; refreshPlayerPos();
+    setPrompt('🏠 Bienvenue a la ferme !', 2.2);
+    Audio8.coin();
+  }
+  function drawMinimap(){
+    var cv2=el('minimap'); if(!cv2) return;
+    var g2=cv2.getContext('2d'); if(!g2 || !g2.createImageData) return;
+    var W=cv2.width, R=W/2, VR=60, k=W/(VR*2);
+    var img=null;
+    try{ img=g2.createImageData(W,W); }catch(e){ img=null; }
+    if(!img || !img.data) return;
+    var d=img.data;
+    for(var y=0;y<W;y++) for(var x=0;x<W;x++){
+      var dx2=x-R, dy2=y-R;
+      if(dx2*dx2+dy2*dy2>(R-4)*(R-4)) continue;
+      var c=Math.round(px+dx2/k), r=Math.round(py+dy2/k);
+      var i4=(y*W+x)*4;
+      if(c<0||r<0||c>=isle.cols||r>=isle.rows){ d[i4]=61; d[i4+1]=127; d[i4+2]=184; d[i4+3]=255; continue; }
+      var t=isle.u8? isle.u8[r*isle.cols+c] : (isle.tiles[r][c]==='x'? 0 : (isle.tiles[r][c]==='m'? 2:1));
+      if(t===0){ d[i4]=61; d[i4+1]=127; d[i4+2]=184; }
+      else if(t===2){ d[i4]=176; d[i4+1]=214; d[i4+2]=140; }
+      else { d[i4]=78; d[i4+1]=155; d[i4+2]=74; }
+      d[i4+3]=255;
+    }
+    if(shopPos){
+      var sx2=Math.round(R+((shopPos.x/TILE+isle.cols/2-.5)-px)*k), sy2=Math.round(R+((shopPos.z/TILE+isle.rows/2-.5)-py)*k);
+      if(sx2>3&&sx2<W-3&&sy2>3&&sy2<W-3) for(var a2=-2;a2<=2;a2++) for(var b2=-2;b2<=2;b2++){
+        var i52=((sy2+a2)*W+(sx2+b2))*4; d[i52]=255; d[i52+1]=150; d[i52+2]=40; d[i52+3]=255;
+      }
+    }
+    g2.putImageData(img,0,0);
+    g2.save(); g2.translate(R,R); g2.rotate(Math.atan2(facing[0],-facing[1]));
+    g2.fillStyle='#ffffff'; g2.strokeStyle='#1d1d1d'; g2.lineWidth=1.5;
+    g2.beginPath(); g2.moveTo(0,-6); g2.lineTo(4.5,5); g2.lineTo(0,2.5); g2.lineTo(-4.5,5); g2.closePath();
+    g2.fill(); g2.stroke(); g2.restore();
+  }
   var ABDIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   function camDir(intent){
     var a=yaw, fx=Math.sin(a), fz=Math.cos(a), vx=0, vz=0;
@@ -2515,7 +2561,7 @@ window.Game3D = (function(){
     facing=d;
     var tx=px+d[0], ty=py+d[1];
     if(tx<0||ty<0||tx>=isle.cols||ty>=isle.rows||isle.tiles[ty][tx]==='x') return;
-    moving=true; mvFrom=[px,py]; mvTo=[tx,ty]; mvT=0; mvDur=upgrades.bottes? .17:.25;
+    moving=true; mvFrom=[px,py]; mvTo=[tx,ty]; mvT=0; mvDur=(sprinting? .58:1)*(upgrades.bottes? .17:.25);
   }
   function arrive(){
     moving=false; px=mvTo[0]; py=mvTo[1]; refreshPlayerPos();
@@ -3160,6 +3206,7 @@ window.Game3D = (function(){
   function bind(){
     window.addEventListener('keydown',function(e){
       var k=e.key.toLowerCase();
+      if(k==='shift') shiftDown=true;
       var dir=KEYMAP[k];
       if(dir){ e.preventDefault(); held=dir; if(phase==='play') tryStep(dir); }
       if(k==='v'){ setView(!fps); }
@@ -3169,6 +3216,7 @@ window.Game3D = (function(){
     });
     window.addEventListener('keyup',function(e){
       var k=e.key.toLowerCase();
+      if(k==='shift') shiftDown=false;
       if(KEYMAP[k]) held=null;
     });
     Array.prototype.forEach.call(document.querySelectorAll('#dpad [data-d]'),function(b){
@@ -3274,6 +3322,16 @@ window.Game3D = (function(){
     swayT+=dt;
     fpsFrames++; fpsT+=dt;
     if(fpsOn && fpsT>=.5){ var fb=el('fpsBox'); if(fb) fb.textContent=Math.round(fpsFrames/fpsT)+' FPS'; fpsFrames=0; fpsT=0; }
+    var wantSprint=(shiftDown||(joy.on&&Math.hypot(joy.x,joy.y)>.9)) && !boating && phase==='play';
+    sprinting=wantSprint && stam>0 && !stamLock;
+    if(sprinting && moving) stam=Math.max(0,stam-dt*26);
+    else stam=Math.min(100,stam+dt*15);
+    if(stam<=0) stamLock=true;
+    if(stamLock && stam>25) stamLock=false;
+    var swEl=el('stamWrap');
+    if(swEl){ var sb=el('stamBar'); if(sb) sb.style.width=Math.round(stam)+'%'; swEl.style.display=(stam<99.5)? 'block':'none'; }
+    miniMapT-=dt;
+    if(miniMapT<=0){ miniMapT=.25; if(isle) drawMinimap(); }
     if(moving){
       mvT+=dt/mvDur;
       if(mvT>=1){ arrive(); if(held) tryStep(held); }
@@ -3395,7 +3453,7 @@ window.Game3D = (function(){
   function applyFps(){ var fb=el('fpsBox'); if(fb) fb.style.display=fpsOn? 'block':'none'; var b=document.getElementById('fpsBtn'); if(b) b.textContent='\ud83d\udcca Compteur FPS : '+(fpsOn? 'ON':'OFF'); }
   function toggleFps(){ fpsOn=!fpsOn; try{ localStorage.setItem('lgt3d-fps', fpsOn? '1':'0'); }catch(e){} applyFps(); }
   applyFps();
-  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, replayIntro:replayIntro, toggleFps:toggleFps, boatInfo:function(){ return boatG? {x:boatG.position.x, y:boatG.position.y, z:boatG.position.z, boating:boating} : null; } };
+  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, replayIntro:replayIntro, toggleFps:toggleFps, goHome:goHome, boatInfo:function(){ return boatG? {x:boatG.position.x, y:boatG.position.y, z:boatG.position.z, boating:boating} : null; } };
 })();
 </script>
 </body>
