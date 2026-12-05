@@ -218,7 +218,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v47 — boutique premium (thème sombre et or) : 4 onglets, cartes avec rareté (commun, rare, épique, légendaire doré), fiche détaillée avant/après, essai des skins, pièces qui s'envolent, confirmation des achats chers — v46 : panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v48 — bateau amélioré : vitesse constante même quand le jeu ralentit, direction fluide vers où regarde la caméra, glisse le long des côtes, on voit par-dessus la voile, retour à la ferme possible en bateau — v47 — boutique premium (thème sombre et or) : 4 onglets, cartes avec rareté (commun, rare, épique, légendaire doré), fiche détaillée avant/après, essai des skins, pièces qui s'envolent, confirmation des achats chers — v46 : panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -2255,7 +2255,7 @@ window.Game3D = (function(){
     if(phase!=='play'||!upgrades.bateau||!boatG) return;
     if(!boating){
       if(!player || Math.hypot(boatG.position.x-player.g.position.x, boatG.position.z-player.g.position.z)>7){ Audio8.err(); return; }
-      boating=true; if(player.g) player.g.visible=false;
+      boating=true; moving=false; if(player.g) player.g.visible=false;
       setPrompt('\u26f5 Fl\u00e8ches ou joystick pour naviguer \u2014 approche une c\u00f4te puis appuie sur le bouton pour d\u00e9barquer', 4);
     } else {
       var near=nearestGrassCell(boatG.position.x, boatG.position.z, 24);
@@ -2264,28 +2264,42 @@ window.Game3D = (function(){
       if(player.g) player.g.visible=true;
     }
   }
+  var boatRdt=.016;
   function tickBoat(dt){
     if(!boatG||!boating) return;
+    var rdt=boatRdt;
     var vx=0, vz=0;
-    if(held==='up'||held==='down'||held==='left'||held==='right'){ var d2=fps? camDir(held):ABDIR[held]; if(d2){ vx=d2[0]; vz=d2[1]; } }
+    if(held==='up'||held==='down'||held==='left'||held==='right'){
+      if(fps){ var sy=Math.sin(yaw), cy=Math.cos(yaw);
+        if(held==='up'){ vx=sy; vz=cy; } else if(held==='down'){ vx=-sy; vz=-cy; }
+        else if(held==='left'){ vx=cy; vz=-sy; } else { vx=-cy; vz=sy; }
+      } else { var s2=Math.sin(camYaw), c2=Math.cos(camYaw);
+        if(held==='up'){ vx=-s2; vz=-c2; } else if(held==='down'){ vx=s2; vz=c2; }
+        else if(held==='right'){ vx=c2; vz=-s2; } else { vx=-c2; vz=s2; }
+      }
+    }
     else if(joy.on && (Math.abs(joy.x)>.25 || Math.abs(joy.y)>.25)){
       if(fps){ var a3=yaw, fx3=Math.sin(a3), fz3=Math.cos(a3); vx=fx3*(-joy.y)-fz3*joy.x; vz=fz3*(-joy.y)+fx3*joy.x; }
-      else if(Math.abs(joy.x)>=Math.abs(joy.y)){ vx=joy.x>0?1:-1; } else { vz=joy.y>0?1:-1; }
+      else { var s4=Math.sin(camYaw), c4=Math.cos(camYaw); vx=s4*joy.y+c4*joy.x; vz=c4*joy.y-s4*joy.x; }
       var l3=Math.sqrt(vx*vx+vz*vz)||1; vx/=l3; vz/=l3;
     }
-    var sp=8.5;
+    var sp=9.5;
     if(vx||vz){
-      var nx=boatG.position.x+vx*sp*dt, nz=boatG.position.z+vz*sp*dt;
+      var nx=boatG.position.x+vx*sp*rdt, nz=boatG.position.z+vz*sp*rdt;
       if(isWaterPoint(nx,nz)){ boatG.position.x=nx; boatG.position.z=nz; }
+      else if(isWaterPoint(nx,boatG.position.z)){ boatG.position.x=nx; }
+      else if(isWaterPoint(boatG.position.x,nz)){ boatG.position.z=nz; }
       var ty2=Math.atan2(vx,vz);
       var dy2=ty2-boatG.rotation.y; while(dy2>Math.PI) dy2-=6.283; while(dy2<-Math.PI) dy2+=6.283;
-      boatG.rotation.y+=dy2*Math.min(1,dt*6);
+      boatG.rotation.y+=dy2*Math.min(1,rdt*5);
       if(boatG.userData.sail) boatG.userData.sail.rotation.y=Math.sin(swayT*3)*.1;
-      if(Math.random()<dt*3) spawnParts(boatG.position.x+(Math.random()-.5)*2.2, 0, boatG.position.z+(Math.random()-.5)*2.2, '#e8f6ff', 1, .8);
+      if(Math.random()<rdt*4) spawnParts(boatG.position.x+(Math.random()-.5)*2.2, 0, boatG.position.z+(Math.random()-.5)*2.2, '#e8f6ff', 1, .8);
     }
     boatG.position.y=-.28+Math.sin(swayT*2.1)*.07;
     boatG.rotation.z=Math.sin(swayT*1.6)*.045;
     if(player) player.g.position.set(boatG.position.x, .35, boatG.position.z);
+    px=Math.max(0,Math.min(isle.cols-1,Math.round(boatG.position.x/TILE+isle.cols/2-.5)));
+    py=Math.max(0,Math.min(isle.rows-1,Math.round(boatG.position.z/TILE+isle.rows/2-.5)));
   }
   function updateBoatBtn(){
     var b=el('boatBtn'); if(!b) return;
@@ -2576,7 +2590,8 @@ window.Game3D = (function(){
   }
   function refreshPlayerPos(){ var p=colOf(px,py); player.g.position.set(p.x,0,p.z); }
   function goHome(){
-    if(phase!=='play' || boating || !shopPos) return;
+    if(phase!=='play' || !shopPos) return;
+    if(boating){ boating=false; if(boatG){ var bsp=boatSpot(); boatG.position.set(bsp.x,-.28,bsp.z); } if(player) player.g.visible=true; }
     var dc=shopPos.x-px*TILE, dz=shopPos.z-py*TILE;
     if(dc*dc+dz*dz<100) { setPrompt('Tu es deja a la ferme !', 1.6); return; }
     var near=nearestGrassCell(shopPos.x, shopPos.z, 24);
@@ -3538,6 +3553,7 @@ window.Game3D = (function(){
     if(!renderer||phase==='home'||!isle) return;
     var now=(ms||0)/1000;
     var dt=Math.min(.05, now-(last||now) || .016);
+    boatRdt=Math.min(.25, (now-(last||now))||.016);
     last=now;
     swayT+=dt;
     fpsFrames++; fpsT+=dt;
@@ -3591,7 +3607,7 @@ window.Game3D = (function(){
     var cut=isle.tiles[py]&&isle.tiles[py][px]==='g';
     var swing=cut? Math.sin(performance.now()/70)*.35:0;
     player.sc.rotation.x=-.5+swing;
-    if(vm&&fps) vm.rotation.x=-.15-Math.abs(swing)*.9;
+    if(vm){ vm.visible=fps&&!boating; if(fps&&!boating) vm.rotation.x=-.15-Math.abs(swing)*.9; }
     tickSheep(dt); tickRobot(dt,swayT); tickBoss(dt); tickParts(dt); tickFarm(dt); tickStand(dt,swayT); tickButterflies(dt,swayT); tickBirds(dt,swayT); tickShoots(dt);
     tickRegrow(dt); tickEvents(dt); tickCoins3d(dt); tickGolden(dt); tickLetters(dt);
     tickVeg(); tickSkyFx(dt); tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn();
@@ -3614,9 +3630,10 @@ window.Game3D = (function(){
     if(shakeT>0){ shakeT-=dt; var sA=shakeT*.3; shX=(Math.random()-.5)*sA; shY=(Math.random()-.5)*sA; }
     if(fps){
       var hb=moving? Math.sin(performance.now()/130)*.05:0;
-      camera.position.set(target.x+shX, 1.28+hb+shY, target.z);
+      var blift=boating? 1.5:0;
+      camera.position.set(target.x+shX, 1.28+blift+hb+shY, target.z);
       var cp=Math.cos(pitch);
-      camera.lookAt(target.x+Math.sin(yaw)*8*cp, 1.28+Math.sin(pitch)*8, target.z+Math.cos(yaw)*8*cp);
+      camera.lookAt(target.x+Math.sin(yaw)*8*cp, 1.28+blift+Math.sin(pitch)*8, target.z+Math.cos(yaw)*8*cp);
     } else {
       var camT=new THREE.Vector3(target.x+Math.sin(camYaw)*(camH*1.05), target.y+camH, target.z+Math.cos(camYaw)*(camH*1.05));
       camera.position.lerp(camT, .08); camera.position.x+=shX; camera.position.y+=shY; camera.lookAt(target.x,.4,target.z);
