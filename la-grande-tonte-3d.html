@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v36 — vraie vegetation : chenes, bouleaux, pommiers, pins, buissons, fougeres, hautes herbes, roseaux au bord de l'eau et petits cailloux, feuillages qui dansent au vent, compteur FPS dans le pause — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v37 — nuages en 3 couches avec ombres qui glissent sur la prairie, pollen dans les rayons de soleil, petale de fleurs portes par le vent, poussiere lumineuse, plus de brins d'herbe a la tonte, etoiles dorees a la montee de niveau — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -559,7 +559,7 @@ window.Game3D = (function(){
   var celebT=0;
   var chunks=[], chunkCols=0, cellChunk=null, cellStart=null, chunkT=0;
   var pathMask=null, pathPts=null;
-  var vegSway=[], fpsOn=false, fpsFrames=0, fpsT=0;
+  var vegSway=[], fpsOn=false, fpsFrames=0, fpsT=0, dustP=null, petals=[], petalT=0;
   try{ fpsOn=localStorage.getItem('lgt3d-fps')==='1'; }catch(e){}
   var viewDist='m'; try{ var _vd=localStorage.getItem('lgt3d-viewdist'); if(_vd==='c'||_vd==='m'||_vd==='l') viewDist=_vd; }catch(e){}
   var tmpM4=null, zeroM4=null;
@@ -572,6 +572,7 @@ window.Game3D = (function(){
     xp+=n;
     while(xp>=lvlNeed(lvl)){
       xp-=lvlNeed(lvl); lvl++; coins+=10; Audio8.cash(); celebT=2.4;
+      var lp=colOf(px,py); spawnParts(lp.x,1.5,lp.z,'#ffd54f',18,3.2); spawnParts(lp.x,1.8,lp.z,'#fff59d',10,2.6);
       if(lvl%5===0) startMiniBoss();
       toast('⬆️ Niveau '+lvl+' : '+titleOf(lvl)+' ! +10 🪙', pw(px,py,2.6));
       save();
@@ -759,6 +760,7 @@ window.Game3D = (function(){
     buildFarm();
     buildPaths();
     buildDecor();
+    buildDust();
     buildMinis();
     buildClouds();
     buildStars();
@@ -808,6 +810,8 @@ window.Game3D = (function(){
     if(sunHalo){ sunHalo.visible=(!n && quality!=='b'); var sp2=SUNPOS[ki]; if(sp2) sunHalo.position.set(sp2[0],sp2[1],sp2[2]); }
     clouds.forEach(function(cl){ cl.material.color.setHex(k.night?0x2a3a5e:(ki===0||ki===2?0xffd8c0:0xffffff)); cl.material.opacity=k.night?.5:.85; });
     birds.forEach(function(b){ b.visible=!n; });
+    if(dustP) dustP.visible=!n;
+    if(quality==='b' && dustP) dustP.visible=false;
     var gt=ki===3? [.42,.52,.85] : ki===2? [1.05,.85,.72] : ki===0? [1.05,.92,.8] : [1,1,1];
     if(grassMat && grassMat.userData.shader) grassMat.userData.shader.uniforms.uTint.value.set(gt[0],gt[1],gt[2]);
     if(sea && sea.material.userData.shader) sea.material.userData.shader.uniforms.uTint.value.set(gt[0],gt[1],gt[2]);
@@ -1077,6 +1081,37 @@ window.Game3D = (function(){
       vegSway.push({o:rg, ph:Math.random()*6.28, amp:.06});
     }
   }
+  function buildDust(){
+    var pts=[];
+    for(var i=0;i<70;i++){ var s2=rimSpot(.2,1.0); pts.push(s2.x, .5+Math.random()*2.6, s2.z); }
+    var g2=new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pts,3));
+    dustP=new THREE.Points(g2, new THREE.PointsMaterial({color:0xfff3c4, size:.09, transparent:true, opacity:.55, depthWrite:false}));
+    scene.add(dustP);
+  }
+  function petalTex(){
+    return makeTex('tx:petal',32,32,function(x,w,h){
+      x.fillStyle='#ffb7d0'; x.beginPath(); x.ellipse(w/2,h/2,w*.32,h*.18,Math.PI/5,0,6.283); x.fill();
+      x.fillStyle='#ffcde0'; x.beginPath(); x.ellipse(w/2-2,h/2-2,w*.2,h*.1,Math.PI/5,0,6.283); x.fill();
+    });
+  }
+  function tickSkyFx(dt){
+    if(dustP){ dustP.rotation.y+=dt*.012; dustP.position.y=Math.sin(swayT*.5)*.2; }
+    petalT-=dt;
+    if(petalT<=0 && quality!=='b' && petals.length<22){
+      petalT=.9+Math.random()*1.4;
+      var s3=rimSpot(.5,1.0);
+      var pp=new THREE.Sprite(new THREE.SpriteMaterial({map:petalTex(), transparent:true, opacity:.9, depthWrite:false}));
+      pp.scale.set(.22,.22,1); pp.position.set(s3.x, 2.2+Math.random()*2.4, s3.z);
+      pp.userData.ph=Math.random()*6.28; pp.userData.vy=.35+Math.random()*.3;
+      scene.add(pp); petals.push(pp);
+    }
+    for(var i=petals.length-1;i>=0;i--){
+      var p2=petals[i]; p2.position.y-=p2.userData.vy*dt;
+      p2.position.x+=Math.sin(swayT*1.4+p2.userData.ph)*dt*.7;
+      p2.material.rotation=Math.sin(swayT*.9+p2.userData.ph)*1.2;
+      if(p2.position.y<=.06){ scene.remove(p2); p2.material.dispose(); petals.splice(i,1); }
+    }
+  }
   function tickVeg(){
     for(var i=0;i<vegSway.length;i++){ var v=vegSway[i]; if(!v.o.visible) continue;
       v.o.rotation.z=Math.sin(swayT*1.1+v.ph)*v.amp;
@@ -1098,12 +1133,22 @@ window.Game3D = (function(){
     clouds=[];
     var t=cloudTex();
     for(var i=0;i<12;i++){
+      var lay=i%3;
       var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, opacity:.85, depthWrite:false}));
-      sp.scale.set(14+Math.random()*12, 6+Math.random()*4, 1);
-      sp.position.set((Math.random()-.5)*230, 10+Math.random()*8, (Math.random()-.5)*230);
+      sp.scale.set((14+Math.random()*12)*(1+lay*.35), (6+Math.random()*4)*(1+lay*.3), 1);
+      sp.position.set((Math.random()-.5)*230, 10+lay*6+Math.random()*6, (Math.random()-.5)*230);
       sp.userData.sky=true;
+      sp.userData.sp=.18+Math.random()*.5+lay*.12;
       scene.add(sp);
       clouds.push(sp);
+      if(quality!=='b'){
+        var sh=new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, opacity:.13, depthWrite:false, color:0x20301c}));
+        sh.scale.set(sp.scale.x*.8, sp.scale.y*.8, 1);
+        sh.userData.sz=(Math.random()-.5)*90;
+        sh.userData.sh=true;
+        scene.add(sh);
+        sp.userData.sh=sh;
+      }
     }
   }
   function textBoard(txt,w,h,bg,fg,fs){
@@ -2299,7 +2344,7 @@ window.Game3D = (function(){
       if(stats.snips>=500) unlock('t500'); else if(stats.snips>=100) unlock('t100');
       if(!ach.s1) unlock('s1');
       if(quests[1] && !quests[1].done && combo>=8) questDone(quests[1]);
-      var pq=colOf(px,py); spawnParts(pq.x,.55,pq.z,'#7ac943',6,2.2);
+      var pq=colOf(px,py); spawnParts(pq.x,.55,pq.z,'#7ac943',9,2.6); spawnParts(pq.x,.7,pq.z,'#a5d66a',4,1.8);
       if(dogG){ dogG.userData.jump=.35; if(Math.random()<.3) Audio8.bark(); }
       wildSheep.forEach(function(g){ if(Math.hypot(g.position.x-pq.x, g.position.z-pq.z)<3){ g.userData.hop=.3; g.userData.graze=0; } });
       var gain=res.gain + (upgrades.panier?1:0);
@@ -3077,7 +3122,7 @@ window.Game3D = (function(){
     if(vm&&fps) vm.rotation.x=-.15-Math.abs(swing)*.9;
     tickSheep(dt); tickRobot(dt,swayT); tickBoss(dt); tickParts(dt); tickFarm(dt); tickStand(dt,swayT); tickButterflies(dt,swayT); tickBirds(dt,swayT); tickShoots(dt);
     tickRegrow(dt); tickEvents(dt); tickCoins3d(dt); tickGolden(dt); tickLetters(dt);
-    tickVeg(); tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn();
+    tickVeg(); tickSkyFx(dt); tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn();
     chunkT-=dt; if(chunkT<=0){ chunkT=.25; var fw=scene.fog? scene.fog.far+6:44;
       var dN=fw*.5, dF=fw*.95;
       chunks.forEach(function(ck){ if(!ck) return;
@@ -3119,7 +3164,8 @@ window.Game3D = (function(){
       shop.userData.door.rotation.y+=(dw-shop.userData.door.rotation.y)*Math.min(1,dt*6);
     }
     if(dl){ dl.position.set(target.x+8,14,target.z+6); dl.target.position.set(target.x,0,target.z); dl.target.updateMatrixWorld(); }
-    clouds.forEach(function(cl){ cl.position.x+=dt*.35; if(cl.position.x>45) cl.position.x=-45; });
+    clouds.forEach(function(cl){ cl.position.x+=dt*(cl.userData.sp||.35); if(cl.position.x>115) cl.position.x=-115;
+      if(cl.userData.sh){ cl.userData.sh.position.x=cl.position.x; cl.userData.sh.position.y=.05; cl.userData.sh.position.z=cl.userData.sh.userData.sz; } });
     if(stars&&stars.visible){ stars.material.opacity=.7+Math.sin(swayT*2.3)*.3; }
     sea.position.y=-.55+Math.sin(swayT*.7)*.045;
     sea.position.x=target.x; sea.position.z=target.z;
