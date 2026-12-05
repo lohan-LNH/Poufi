@@ -134,6 +134,8 @@
   .pbuy:active:not(:disabled) { transform:translateY(2px); box-shadow:0 1px 0 #14532d; }
   .pbuy:disabled { background:#333d54; color:#8d97ad; box-shadow:none; }
   .pbuy.owned { background:linear-gradient(#3d4966,#2b3350); color:#f1d27b; box-shadow:none; }
+  .bchip { min-height:44px; min-width:44px; border:2.5px solid #1d1d1d; border-radius:12px; background:rgba(255,253,246,.95); font-family:inherit; font-weight:bold; font-size:min(3.4vw,15px); padding:2px 12px; cursor:pointer; box-shadow:2px 3px 0 rgba(0,0,0,.35); }
+  .bchip.on { background:#ffe08a; }
   .ptry { min-height:44px; width:100%; border:1.5px solid rgba(212,175,55,.55); border-radius:10px; background:rgba(212,175,55,.1); color:#f1d27b; font-family:inherit; font-weight:bold; font-size:min(3vw,13.5px); cursor:pointer; }
   .pstat { width:100%; background:rgba(255,255,255,.05); border:1px solid rgba(212,175,55,.25); border-radius:10px; padding:8px; font-size:min(2.9vw,12.5px); color:#d8cfb8; text-align:left; }
   .pstat div:first-child { color:#9aa3b8; text-decoration:line-through; }
@@ -218,7 +220,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v48 — bateau amélioré : vitesse constante même quand le jeu ralentit, direction fluide vers où regarde la caméra, glisse le long des côtes, on voit par-dessus la voile, retour à la ferme possible en bateau — v47 — boutique premium (thème sombre et or) : 4 onglets, cartes avec rareté (commun, rare, épique, légendaire doré), fiche détaillée avant/après, essai des skins, pièces qui s'envolent, confirmation des achats chers — v46 : panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v49 — boutique riche (partie A) : améliorations sur 5 niveaux pour chaque outil (critique, combo, panier, vitesse, moutons, robot, rayons), faux dorée, chat porte-bonheur, poule dorée, cheval, 6 décorations de ferme avec prestige, boosts à stock (pièces x2, vitesse, aimant, combo infini, graines) avec boutons en haut de l’écran, vente d’herbe au cours du jour, revente des objets à 50%, objets débloqués par niveau — v48 — bateau amélioré : vitesse constante même quand le jeu ralentit, direction fluide vers où regarde la caméra, glisse le long des côtes, on voit par-dessus la voile, retour à la ferme possible en bateau — v47 — boutique premium (thème sombre et or) : 4 onglets, cartes avec rareté (commun, rare, épique, légendaire doré), fiche détaillée avant/après, essai des skins, pièces qui s'envolent, confirmation des achats chers — v46 : panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -270,7 +272,8 @@
 
   <div id="prompt" onclick="Game3D.openShop()"></div>
   <button id="boatBtn" class="hudbtn" style="display:none; position:absolute; left:50%; bottom:150px; transform:translateX(-50%); z-index:7" onclick="Game3D.toggleBoat()">⛵ Monter</button>
-    <div id="fpsBox" style="display:none; position:absolute; top:54px; left:50%; transform:translateX(-50%); background:rgba(255,255,255,.88); border:2px solid #1d1d1d; border-radius:10px; padding:2px 10px; font-weight:700; z-index:7; pointer-events:none">60 FPS</div>
+    <div id="boostBar" style="display:none; position:absolute; top:84px; left:50%; transform:translateX(-50%); z-index:6; gap:6px"></div>
+  <div id="fpsBox" style="display:none; position:absolute; top:54px; left:50%; transform:translateX(-50%); background:rgba(255,255,255,.88); border:2px solid #1d1d1d; border-radius:10px; padding:2px 10px; font-weight:700; z-index:7; pointer-events:none">60 FPS</div>
   <div id="dbgBox" style="display:none; position:absolute; top:90px; left:8px; background:rgba(255,255,255,.93); border:2px solid #1d1d1d; border-radius:10px; padding:6px 12px; font-size:.8em; font-weight:700; z-index:7; pointer-events:none; line-height:1.55; white-space:nowrap"></div>
 
   <div id="shop" class="overlay">
@@ -377,7 +380,22 @@ var LGT = (function(){
     { id:'souffleur',  name:'Souffleur à feuilles', price:180, desc:'attire vers toi les pièces qui traînent' },
     { id:'tondeuse',   name:'Tondeuse à pousser', price:320, desc:'tonde une large bande de 3 cases' },
     { id:'laser',      name:'Ciseaux laser',      price:450, desc:'tondent en ligne droite \u00e0 distance (5 cases)' },
-    { id:'bateau',     name:'Bateau de Marcel',   price:800, desc:'navigue jusqu’aux 5 mini-îtles et débarque sur leur plage' }
+    { id:'faux',       name:'Faux dor\u00e9e',       price:600, desc:'tonde aussi les 4 cases en diagonale' },
+    { id:'bateau',     name:'Bateau de Marcel',   price:800, desc:'navigue jusqu’aux 5 mini-îtles et débarque sur leur plage' },
+    { id:'chat',       name:'Chat porte-bonheur', price:350, desc:'te suit partout et porte chance : parfois gain double' },
+    { id:'pouleor',    name:'Poule dor\u00e9e',    price:500, desc:'pond une pi\u00e8ce chaque minute pr\u00e8s de toi' },
+    { id:'cheval',     name:'Cheval rapide',      price:700, desc:'galope : 20% de vitesse en plus' },
+    { id:'dec_cloture', name:'Cl\u00f4tures de ferme', price:150, desc:'d\u00e9cor de ferme : +2% de pi\u00e8ces (prestige)' },
+    { id:'dec_fontaine', name:'Fontaine', price:300, desc:'d\u00e9cor : +2% de pi\u00e8ces (prestige)' },
+    { id:'dec_lampadaires', name:'Lampadaires', price:250, desc:'d\u00e9cor : +2% de pi\u00e8ces (prestige), brillent la nuit' },
+    { id:'dec_epouvantail', name:'\u00c9pouvantail sp\u00e9cial', price:200, desc:'d\u00e9cor : +2% de pi\u00e8ces (prestige)' },
+    { id:'dec_drapeau', name:'Drapeau de la ferme', price:180, desc:'d\u00e9cor : +2% de pi\u00e8ces (prestige)' },
+    { id:'dec_statue', name:'Statue de Marcel', price:800, desc:'d\u00e9cor : +2% de pi\u00e8ces (prestige)' },
+    { id:'boost_coins', name:'Boost pi\u00e8ces \u00d72 (2 min)', price:150, desc:'achetable en stock (max 5), s\u2019active depuis le HUD' },
+    { id:'boost_speed', name:'Boost vitesse (2 min)', price:120, desc:'cours aussi vite qu\u2019en sprint, en stock (max 5)' },
+    { id:'boost_magnet', name:'Aimant \u00e0 pi\u00e8ces (2 min)', price:180, desc:'attire les pi\u00e8ces de tr\u00e8s loin, en stock (max 5)' },
+    { id:'boost_combo', name:'Combo infini (1 min)', price:250, desc:'ta s\u00e9rie ne s\u2019arr\u00eate plus, en stock (max 5)' },
+    { id:'graines', name:'Graines magiques (2 min)', price:100, desc:'l\u2019herbe repousse 3 fois plus vite, en stock (max 5)' }
   ];
   var SKINS = [ { id:'dores', name:'Ciseaux dorés', price:50, color:'#c9a227' },
                 { id:'arcenciel', name:'Ciseaux arc-en-ciel', price:75, color:'special' },
@@ -606,7 +624,7 @@ window.Game3D = (function(){
     if(isle && isle.cols*isle.rows>8000) b=Math.max(1, Math.round(b*Math.sqrt(4032/(isle.cols*isle.rows))));
     return b; }
   var dl=null, clouds=[];
-  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady, minis:isle.minis, grass:isle.grass, total:isle.total} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, intro:introDone})); }catch(e){} }
+  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady, minis:isle.minis, grass:isle.grass, total:isle.total} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, boosts:boosts, stockHerbe:stockHerbe, intro:introDone})); }catch(e){} }
   function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
   var xp=0, lvl=1, ach={}, stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
   var combo=0, comboT=0, quests=[], boss=null, weeds=[], parts=[], texCache={}, hemi=null, stars=null, moon=null, farmSpin=null, vane=null, chickens=[], bossDone=false, gameEnded=false, standG=null, standItems=[], standMats=[], skyDomes=[], foamA=null, foamB=null, seaFoams=[], chimSmoke=[], barnWinM=null, barnLant=null, isNight=false, butterflies=[], sun=null, sunHalo=null, birds=[], shoots=[];
@@ -615,6 +633,168 @@ window.Game3D = (function(){
   var TOOLUP={ souffleur:{price:120, desc:'attire de plus loin et plus vite'},
     tondeuse:{price:200, desc:'bande de 5 cases'},
     laser:{price:300, desc:'porte de 7 cases'} };
+  var UPLVL={
+    renforcees:{ prix:[300,550,950,1600], eff:['+6% de coup critique (gain double)','+12% de coup critique','+18% de coup critique','+25% de coup critique, lame agrandie'] },
+    gants:{ prix:[130,260,500,900], eff:['la serie dure 3,2 s','3,9 s','4,6 s','5,3 s'] },
+    panier:{ prix:[100,200,400,750], eff:['+2 pieces par case tondue','+3 pieces par case','+4 pieces par case','+5 pieces par case'] },
+    bottes:{ prix:[180,360,700,1250], eff:['tu marches encore plus vite','vitesse +12%','+24%','+36%'] },
+    mouton:{ prix:[350,700,1300,2200], eff:['moutons 25% plus rapides','50% plus rapides','75% plus rapides','100% plus rapides'] },
+    robot:{ prix:[300,600,1100,1900], eff:['rayon de tonte +1','+2','+3','+4'] },
+    souffleur:{ prix:[120,260,520,950], eff:['attire encore plus loin','plus vite encore','porte maximale','aimant geant'] },
+    tondeuse:{ prix:[200,420,800,1400], eff:['bande de 5 cases','bande de 7 cases','bande de 9 cases','bande de 11 cases'] },
+    laser:{ prix:[300,600,1100,1900], eff:['porte de 7 cases','porte de 9 cases','porte de 11 cases','porte de 13 cases'] }
+  };
+  function toolLvl(id){ if(!upgrades[id]) return 0; var n=1; for(var i=2;i<=5;i++){ var key= id==='mouton'? 'moutonup'+i : id+i; if(upgrades[key]) n=i; } return n; }
+  function upPrice(id){ var lv=toolLvl(id); return (lv>=5||lv<1||!UPLVL[id])? null : UPLVL[id].prix[lv-1]; }
+  function upDesc(id){ var lv=toolLvl(id); return (lv>=5||lv<1||!UPLVL[id])? null : UPLVL[id].eff[lv-1]; }
+  var MINLVL={ souffleur:2, tondeuse:3, laser:4, faux:4, robot:3, bateau:5, chat:3, pouleor:5, cheval:4,
+    dec_cloture:2, dec_fontaine:3, dec_lampadaires:3, dec_epouvantail:2, dec_drapeau:2, dec_statue:5,
+    mouton6:5, mouton11:7, mouton16:10, mouton20:12 };
+  var DECO=['dec_cloture','dec_fontaine','dec_lampadaires','dec_epouvantail','dec_drapeau','dec_statue'];
+  var BOOSTIDS=['boost_coins','boost_speed','boost_magnet','boost_combo','graines'];
+  var BOOSTMAX=5;
+  var boosts={}, stockHerbe=0, activeB={boost_coins:0, boost_speed:0, boost_magnet:0, boost_combo:0, graines:0}, boostT=0;
+  function boostStock(k){ return (boosts&&boosts[k])||0; }
+  function decoCount(){ var n=0; DECO.forEach(function(d){ if(upgrades[d]) n++; }); return n; }
+  function prestigeMul(){ return 1+.02*decoCount(); }
+  function bonusGain(g){
+    var out=g+(upgrades.panier? toolLvl('panier'):0);
+    out=Math.round(out*prestigeMul());
+    if(activeB.boost_coins>0) out*=2;
+    if(upgrades.chat && Math.random()<.15) out*=2;
+    stockHerbe=Math.min(grassCap(),stockHerbe+1);
+    return out;
+  }
+  function grassCap(){ return 200+100*(upgrades.panier? toolLvl('panier'):0); }
+  function grassPrice(){ return 3+(Math.floor(Date.now()/86400000)%4); }
+  function sellGrass(){
+    if(stockHerbe<=0){ Audio8.err(); return; }
+    var prix=grassPrice(), tot=stockHerbe*prix;
+    coins+=tot; stats.earned=(stats.earned||0)+tot; stockHerbe=0;
+    Audio8.cash(); toast('\ud83d\udcb0 Herbe vendue : +'+tot+' \ud83e\ude99', pw(px,py,2.2));
+    updateHUD(); save(); refreshShop(); bravo();
+  }
+  function sellItem(id){
+    var it=LGT.SHOP.filter(function(x){return x.id===id;})[0];
+    if(!it||!upgrades[id]||id==='bateau'||BOOSTIDS.indexOf(id)>=0){ Audio8.err(); return; }
+    var back=Math.floor(it.price/2);
+    coins+=back; upgrades[id]=false;
+    if(id.indexOf('mouton')===0) syncFlock();
+    if(id==='robot'&&robotG) robotG.visible=false;
+    if(DECO.indexOf(id)>=0&&decoG[id]){ scene.remove(decoG[id]); decoG[id]=null; }
+    if(id==='chat'&&chatG){ scene.remove(chatG); chatG=null; }
+    if(id==='pouleor'&&henG){ scene.remove(henG); henG=null; }
+    Audio8.coin(); toast('\ud83d\udcb0 Vendu : +'+back+' \ud83e\ude99', pw(px,py,2));
+    updateHUD(); save(); refreshShop(); refreshPlayerGear(); closeDetail();
+  }
+  function useBoost(k){
+    if(BOOSTIDS.indexOf(k)<0||!boosts[k]||activeB[k]>0){ Audio8.err(); return; }
+    boosts[k]--; activeB[k]= k==='boost_combo'? 60 : 120;
+    Audio8.coin(); toast('\u26a1 Boost activ\u00e9 !', pw(px,py,2));
+    updateBoostBar(); save();
+  }
+  function updateBoostBar(){
+    var bar=el('boostBar'); if(!bar) return;
+    var sig=BOOSTIDS.map(function(k){ return k+':'+boostStock(k)+':'+Math.ceil(activeB[k]); }).join('|');
+    if(sig===bar.dataset.sig) return;
+    bar.dataset.sig=sig;
+    var any=false, html='';
+    BOOSTIDS.forEach(function(k){
+      var st=boostStock(k), ac=activeB[k];
+      if(!st&&!ac) return;
+      any=true;
+      var lab= k==='boost_coins'? '\ud83e\ude99\u00d72' : k==='boost_speed'? '\u26a1' : k==='boost_magnet'? '\ud83e\udff2' : k==='boost_combo'? '\u2694' : '\ud83c\udf31';
+      html+='<button class="bchip'+(ac>0?' on':'')+'" data-boost="'+k+'">'+lab+(ac>0? ' '+Math.ceil(ac)+'s' : ' \u00d7'+st)+'</button>';
+    });
+    if(!any){ bar.style.display='none'; return; }
+    bar.innerHTML=html; bar.style.display='flex';
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-boost]'),function(b){ b.onclick=function(){ useBoost(b.dataset.boost); }; });
+  }
+  function buildChat(){
+    var g=new THREE.Group();
+    var bd=new THREE.Mesh(new THREE.SphereGeometry(.16,8,7), mat(0x37474f)); bd.scale.set(1,.85,1.35); g.add(bd);
+    var hd=new THREE.Mesh(new THREE.SphereGeometry(.11,8,7), mat(0x37474f)); hd.position.set(0,.16,.22); g.add(hd);
+    [[-.05],[.05]].forEach(function(e){ var er=new THREE.Mesh(new THREE.ConeGeometry(.04,.09,4), mat(0x37474f)); er.position.set(e[0],.28,.2); g.add(er); });
+    [[-.06,.15],[.06,.15],[-.06,-.15],[.06,-.15]].forEach(function(l){ var lg=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.14,5), mat(0x263238)); lg.position.set(l[0],.02,l[1]); g.add(lg); });
+    var tl=new THREE.Mesh(new THREE.CylinderGeometry(.025,.015,.3,5), mat(0x37474f)); tl.position.set(0,.2,-.3); tl.rotation.x=.8; g.add(tl);
+    [[-.07,.24],[.07,.24]].forEach(function(e){ var ey=new THREE.Mesh(new THREE.SphereGeometry(.02,5,5), mat(0xffee58)); ey.position.set(e[0],.19,.31); g.add(ey); });
+    g.position.set(player? player.g.position.x+1:1, 0, player? player.g.position.z+1:1);
+    scene.add(g); chatG=g;
+  }
+  var chatA=0;
+  function tickChat(dt){
+    if(!chatG||!player) return;
+    var P=player.g.position; chatA+=dt*.9;
+    var tx=P.x+Math.sin(chatA)*1.3, tz=P.z+Math.cos(chatA)*1.3;
+    var dx2=tx-chatG.position.x, dz2=tz-chatG.position.z;
+    chatG.position.x+=dx2*Math.min(1,dt*2.5);
+    chatG.position.z+=dz2*Math.min(1,dt*2.5);
+    if(Math.abs(dx2)+Math.abs(dz2)>.05) chatG.rotation.y=Math.atan2(dx2,dz2);
+    chatG.position.y=Math.abs(Math.sin(swayT*6))*.06;
+  }
+  function buildHen(){
+    var g=new THREE.Group();
+    var bd=new THREE.Mesh(new THREE.SphereGeometry(.16,8,7), mat(0xffd54f)); bd.scale.set(1,1.1,1.25); bd.position.y=.18; g.add(bd);
+    var hd=new THREE.Mesh(new THREE.SphereGeometry(.09,7,6), mat(0xffd54f)); hd.position.set(0,.38,.16); g.add(hd);
+    var bk=new THREE.Mesh(new THREE.ConeGeometry(.03,.08,5), mat(0xef6c00)); bk.rotation.x=Math.PI/2; bk.position.set(0,.38,.27); g.add(bk);
+    var cr=new THREE.Mesh(new THREE.BoxGeometry(.03,.06,.08), mat(0xe53935)); cr.position.set(0,.47,.15); g.add(cr);
+    g.position.set(shopPos? shopPos.x+2.2:0, 0, shopPos? shopPos.z+2.2:0);
+    scene.add(g); henG=g;
+  }
+  function tickHen(dt){
+    if(!henG||!upgrades.pouleor) return;
+    henG.rotation.y=Math.sin(swayT*.7)*.6;
+    henG.position.y=Math.abs(Math.sin(swayT*4))*.05;
+    henT-=dt;
+    if(henT<=0){ henT=60;
+      var c=px+Math.round((Math.random()-.5)*6), r=py+Math.round((Math.random()-.5)*6);
+      if(isle.tiles[r]&&isle.tiles[r][c]&&isle.tiles[r][c]!=='x'){ dropCoin(c,r,1); toast('\ud83e\udd42 La poule dor\u00e9e a pondu une pi\u00e8ce !', pw(c,r,2)); Audio8.coin(); }
+    }
+  }
+  var decoG={};
+  function buildDeco(id){
+    if(!scene||!shopPos||decoG[id]) return;
+    var g=new THREE.Group(), i=DECO.indexOf(id);
+    var dm=Math.hypot(shopPos.x,shopPos.z)||1, ox=-shopPos.x/dm, oz=-shopPos.z/dm, pxv=-oz, pzv=ox;
+    var off=(i-2.5)*2.6, bx=shopPos.x+ox*4.2+pxv*off, bz=shopPos.z+oz*4.2+pzv*off;
+    if(id==='dec_cloture'){
+      var fm=new THREE.MeshStandardMaterial({color:0x8d6e63, roughness:.9});
+      for(var s3=-2;s3<=2;s3++){
+        var seg=new THREE.Mesh(new THREE.BoxGeometry(2.2,.09,.06), fm); seg.position.set(s3*2.2,.42,0); seg.rotation.y=s3*.22; g.add(seg);
+        var po=new THREE.Mesh(new THREE.BoxGeometry(.09,.8,.09), fm); po.position.set(s3*2.2,.4,0); g.add(po);
+      }
+    } else if(id==='dec_fontaine'){
+      var st1=new THREE.MeshStandardMaterial({color:0xb0bec5, roughness:.8});
+      var bas=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,.35,10), st1); bas.position.y=.17; g.add(bas);
+      var eau=new THREE.Mesh(new THREE.CylinderGeometry(.98,.98,.08,10), new THREE.MeshStandardMaterial({color:0x64b5f6, roughness:.2})); eau.position.y=.36; g.add(eau);
+      var pil=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.7,8), st1); pil.position.y=.65; g.add(pil);
+      var bou=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6), st1); bou.position.y=1.05; g.add(bou);
+    } else if(id==='dec_lampadaires'){
+      [-1.4,1.4].forEach(function(lx){
+        var po=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,2.4,6), new THREE.MeshStandardMaterial({color:0x546e7a})); po.position.set(lx,1.2,0); g.add(po);
+        var bu=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6), new THREE.MeshBasicMaterial({color:0xffe28a})); bu.position.set(lx,2.5,0); g.add(bu);
+      });
+    } else if(id==='dec_epouvantail'){
+      var po=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.8,6), new THREE.MeshStandardMaterial({color:0x8d6e63})); po.position.y=.9; g.add(po);
+      var br=new THREE.Mesh(new THREE.BoxGeometry(1.2,.07,.07), new THREE.MeshStandardMaterial({color:0x8d6e63})); br.position.y=1.35; g.add(br);
+      var ch=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.3), new THREE.MeshStandardMaterial({color:0xe05252})); ch.position.y=1.2; g.add(ch);
+      var hd=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6), new THREE.MeshStandardMaterial({color:0xffcc80})); hd.position.y=1.68; g.add(hd);
+      var ht=new THREE.Mesh(new THREE.ConeGeometry(.22,.2,7), new THREE.MeshStandardMaterial({color:0xc9a227})); ht.position.y=1.9; g.add(ht);
+    } else if(id==='dec_drapeau'){
+      var po=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,2.4,6), new THREE.MeshStandardMaterial({color:0x6d4c41})); po.position.y=1.2; g.add(po);
+      var fl=new THREE.Mesh(new THREE.PlaneGeometry(.95,.6), new THREE.MeshStandardMaterial({color:0xe05252, side:THREE.DoubleSide})); fl.position.set(.5,2.05,0); g.add(fl);
+      g.userData.flag=fl;
+    } else if(id==='dec_statue'){
+      var st2=new THREE.MeshStandardMaterial({color:0x90a4ae, roughness:.7});
+      var ba=new THREE.Mesh(new THREE.BoxGeometry(1,.4,1), st2); ba.position.y=.2; g.add(ba);
+      var co=new THREE.Mesh(new THREE.CylinderGeometry(.26,.34,.9,8), st2); co.position.y=.85; g.add(co);
+      var he=new THREE.Mesh(new THREE.SphereGeometry(.26,8,7), st2); he.position.y=1.5; g.add(he);
+      var chp=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.1,8), st2); chp.position.y=1.72; g.add(chp);
+    }
+    g.position.set(bx,0,bz);
+    scene.add(g); decoG[id]=g;
+  }
+  function buildFarmDeco(){ decoG={}; DECO.forEach(function(d){ if(upgrades[d]) buildDeco(d); }); }
   var introDone=false, introBusy=false, pendingAutoStart=false, pendingIntro=false;
   var musicT=0, musicStep=0;
   var CH_DAY=[[262,330,392,523],[196,247,294,392],[220,277,330,440],[175,220,262,349]];
@@ -646,6 +826,7 @@ window.Game3D = (function(){
   var viewDist='m'; try{ var _vd=localStorage.getItem('lgt3d-viewdist'); if(_vd==='c'||_vd==='m'||_vd==='l') viewDist=_vd; }catch(e){}
   var tmpM4=null, zeroM4=null;
   var boatG=null, boating=false, miniProps=[], gulls=[], fishes=[], fishT=3;
+  var chatG=null, henG=null, henT=60;
   function syncU8(){ if(!isle) return; isle.u8=new Uint8Array(isle.rows*isle.cols);
     for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++){ var t=isle.tiles[r][c]; isle.u8[r*isle.cols+c]= t==='x'? 0 : t==='m'? 2 : 1; } }
   function titleOf(n){ return TITLES[Math.min(TITLES.length-1, Math.max(1,n)-1)]; }
@@ -858,6 +1039,10 @@ window.Game3D = (function(){
     if(upgrades.robot) buildRobot(); else robotG=null;
     buildDog(); buildWildSheep(); buildRain();
     if(upgrades.bateau) buildBoat(); else boatG=null;
+    chatG=null; henG=null;
+    buildFarmDeco();
+    if(upgrades.chat) buildChat();
+    if(upgrades.pouleor) buildHen();
     boss=null; weeds=[]; parts=[]; coins3d=[]; letterSprs=[]; goldenG=null; dogG=null; wildSheep=[];
     boating=false; weather='sun'; weatherT=100+Math.random()*40; Audio8.rainOff();
     scene.traverse(function(o){
@@ -2059,7 +2244,7 @@ window.Game3D = (function(){
   function refreshStand(){ if(shop) buildStand(); }
   function refreshPlayerGear(){
     if(!player) return;
-    player.sc.scale.setScalar(upgrades.renforcees? 1.3:1);
+    player.sc.scale.setScalar(upgrades.renforcees? 1.3+.08*Math.max(0,toolLvl('renforcees')-1) : 1);
     player.sc.children.forEach(function(m2){ if(m2.userData.isHand) m2.material.color.setHex(upgrades.gants? 0xf0c419:0x8a6d3b); });
     if(player.g.userData.basket) player.g.userData.basket.visible=!!upgrades.panier;
     if(player.g.userData.boots) player.g.userData.boots.forEach(function(b2){ b2.visible=!!upgrades.bottes; });
@@ -2554,10 +2739,11 @@ window.Game3D = (function(){
       xp=s.xp||0; lvl=s.lvl||1; ach=s.ach||{}; letters=s.letters||{};
       if(s.intro) introDone=true;
       stats=s.stats||{snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
+      boosts=s.boosts||{}; stockHerbe=s.stockHerbe||0;
       if(!s.isle || s.isle.cols<LGT.ISLE_COLS){ isle=LGT.makeIsland(1); bossDone=false; gameEnded=false; }
       else { LGT.fixSaveIsle(isle); }
     }
-    else { isle=LGT.makeIsland(1); coins=0; upgrades={}; skinOwned={}; skin=null; xp=0; lvl=1; ach={}; letters={}; stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0}; bossDone=false; gameEnded=false; }
+    else { isle=LGT.makeIsland(1); coins=0; upgrades={}; skinOwned={}; skin=null; xp=0; lvl=1; ach={}; letters={}; stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0}; bossDone=false; gameEnded=false; boosts={}; stockHerbe=0; }
     quests=makeQuests();
     fx={};
     if(typeof THREE==='undefined'){ el('home').style.display='none'; el('err').style.display='flex'; return; }
@@ -2647,7 +2833,7 @@ window.Game3D = (function(){
     facing=d;
     var tx=px+d[0], ty=py+d[1];
     if(tx<0||ty<0||tx>=isle.cols||ty>=isle.rows||isle.tiles[ty][tx]==='x') return;
-    moving=true; mvFrom=[px,py]; mvTo=[tx,ty]; mvT=0; mvDur=(sprinting? .58:1)*(upgrades.bottes? .17:.25);
+    moving=true; mvFrom=[px,py]; mvTo=[tx,ty]; mvT=0; mvDur=(sprinting? .58:1)*(upgrades.bottes? .17*Math.max(.6,1-.06*(toolLvl('bottes')-1)) : .25)*(upgrades.cheval? .8:1)*(activeB.boost_speed>0? .6:1);
   }
   function arrive(){
     moving=false; px=mvTo[0]; py=mvTo[1]; refreshPlayerPos();
@@ -2655,7 +2841,7 @@ window.Game3D = (function(){
     var grass=isle.tiles[py][px]==='g', res=grass? LGT.mow(isle,px,py):null;
     if(res){
       Audio8.snip();
-      combo++; comboT=2.5;
+      combo++; comboT=2.5+(upgrades.gants? .7*(toolLvl('gants')-1):0);
       stats.snips++; addXP(1);
       if(combo>stats.bestCombo) stats.bestCombo=combo;
       if(combo%8===0){ coins+=5; stats.earned=(stats.earned||0)+5; toast('🔥 SÉRIE ×'+combo+' +5', pw(px,py,2.1)); }
@@ -2666,8 +2852,9 @@ window.Game3D = (function(){
       var pq=colOf(px,py); spawnParts(pq.x,.55,pq.z,'#7ac943',9,2.6); spawnParts(pq.x,.7,pq.z,'#a5d66a',4,1.8);
       if(dogG){ dogG.userData.jump=.35; if(Math.random()<.3) Audio8.bark(); }
       wildSheep.forEach(function(g){ if(Math.hypot(g.position.x-pq.x, g.position.z-pq.z)<3){ g.userData.hop=.3; g.userData.graze=0; } });
-      var gain=res.gain + (upgrades.panier?1:0);
-      if(upgrades.gants && Math.random()<.25){ gain+=2; Audio8.perfect(); toast('+2',pw(px,py,1.9)); }
+      var gain=bonusGain(res.gain);
+      var critC=(upgrades.gants? .25:0)+(upgrades.renforcees? .06*(toolLvl('renforcees')-1):0);
+      if(critC && Math.random()<critC){ gain=Math.round(gain*2); Audio8.perfect(); toast('\u2728 CRITIQUE ! +'+gain, pw(px,py,1.9)); }
       toast('+'+gain, pw(px,py,1.6));
       money(gain);
       mowAnim(px,py);
@@ -2680,21 +2867,28 @@ window.Game3D = (function(){
       if(upgrades.renforcees){
         for(var i=1;i<=2;i++){ var cc=px+facing[0]*i, rr=py+facing[1]*i;
           if(isle.tiles[rr]&&isle.tiles[rr][cc]==='g'){ var m2=LGT.mow(isle,cc,rr);
-            if(m2){ var gg=m2.gain+(upgrades.panier?1:0); toast('+'+gg, pw(cc,rr,1.6)); money(gg); mowAnim(cc,rr); Audio8.snip(); } } else break; }
+            if(m2){ var gg=bonusGain(m2.gain); toast('+'+gg, pw(cc,rr,1.6)); money(gg); mowAnim(cc,rr); Audio8.snip(); } } else break; }
       }
       if(combo>=5) shakeT=Math.min(.3, .1+combo*.015);
       if(upgrades.tondeuse){
-        var sd=facing[0]? [0,1]:[1,0], rng=upgrades.tondeuse2? 2:1;
+        var sd=facing[0]? [0,1]:[1,0], rng=Math.max(1,toolLvl('tondeuse'));
         for(var k2=-rng;k2<=rng;k2++){ if(!k2) continue; var c1=px+sd[0]*k2, r1=py+sd[1]*k2;
           if(isle.tiles[r1]&&isle.tiles[r1][c1]==='g'){ var m3=LGT.mow(isle,c1,r1);
-            if(m3){ var g3=m3.gain+(upgrades.panier?1:0); money(g3); mowAnim(c1,r1); Audio8.snip(); } } }
+            if(m3){ var g3=bonusGain(m3.gain); money(g3); mowAnim(c1,r1); Audio8.snip(); } } }
       }
       if(upgrades.laser){
-        var lrg=upgrades.laser2? 7:5;
+        var lrg=toolLvl('laser')>=2? 3+2*toolLvl('laser') : 5;
         for(var i5=1;i5<=lrg;i5++){ var c2=px+facing[0]*i5, r2=py+facing[1]*i5;
           if(isle.tiles[r2]&&isle.tiles[r2][c2]==='g'){ var m4=LGT.mow(isle,c2,r2);
-            if(m4){ var g4=m4.gain+(upgrades.panier?1:0); money(g4); mowAnim(c2,r2); var p2=colOf(c2,r2); spawnParts(p2.x,1,p2.z,'#ff5252',2,1.2); } }
+            if(m4){ var g4=bonusGain(m4.gain); money(g4); mowAnim(c2,r2); var p2=colOf(c2,r2); spawnParts(p2.x,1,p2.z,'#ff5252',2,1.2); } }
           else break; }
+      }
+      if(upgrades.faux){
+        [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(dd){
+          var c3=px+dd[0], r3=py+dd[1];
+          if(isle.tiles[r3]&&isle.tiles[r3][c3]==='g'){ var m5=LGT.mow(isle,c3,r3);
+            if(m5){ var g5=bonusGain(m5.gain); money(g5); mowAnim(c3,r3); Audio8.snip(); } }
+        });
       }
       if(miniBoss && !weeds.length){
         var rw=miniBoss.rw; miniBoss=null; stats.bosses++; coins+=rw; stats.earned=(stats.earned||0)+rw;
@@ -2873,7 +3067,8 @@ window.Game3D = (function(){
       sh.userData.t=(sh.userData.t||0)-dt;
       if(sh.userData.c===undefined){ var p0=firstGrass(); sh.userData.c=p0[0]; sh.userData.r=p0[1]; }
       if(sh.userData.t<=0){
-        sh.userData.t=.9+Math.random()*.8;
+        var sm=upgrades.mouton? Math.max(.5,1-.125*(toolLvl('mouton')-1)) : 1;
+        sh.userData.t=(.9+Math.random()*.8)*sm;
         var opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(function(d){ var c=sh.userData.c+d[0], r=sh.userData.r+d[1]; return c>=0&&r>=0&&c<isle.cols&&r<isle.rows&&isle.tiles[r][c]!=='x'; });
         if(opts.length){ var d=opts[Math.floor(Math.random()*opts.length)];
           sh.userData.c+=d[0]; sh.userData.r+=d[1];
@@ -2891,7 +3086,8 @@ window.Game3D = (function(){
     robotG.userData.a=(robotG.userData.a||0)+dt*1.5;
     robotG.userData.t=(robotG.userData.t||0)-dt;
     var P=player.g.position;
-    var rx=P.x+Math.cos(robotG.userData.a)*1.6, rz=P.z+Math.sin(robotG.userData.a)*1.6;
+    var rR=1.6+.45*Math.max(0,toolLvl('robot')-1);
+    var rx=P.x+Math.cos(robotG.userData.a)*rR, rz=P.z+Math.sin(robotG.userData.a)*rR;
     robotG.position.set(rx,.8+Math.sin(t*3)*.08,rz);
     robotG.userData.rotor.rotation.y+=dt*18;
     if(robotG.userData.t<=0){
@@ -2972,7 +3168,9 @@ window.Game3D = (function(){
   }
   function tickCoins3d(dt){
     var P=player? player.g.position:null;
-    var R=upgrades.souffleur2? 8 : upgrades.souffleur? 5 : 1.3;
+    var slv=toolLvl('souffleur');
+    var R=slv>=2? 5+1.5*(slv-1) : upgrades.souffleur? 5 : 1.3;
+    if(activeB.boost_magnet>0) R=Math.max(R,10);
     for(var i=coins3d.length-1;i>=0;i--){
       var o=coins3d[i];
       if(o.t>0){
@@ -2987,7 +3185,8 @@ window.Game3D = (function(){
       if(P){
         var dx=P.x-o.s.position.x, dz=P.z-o.s.position.z, d=Math.hypot(dx,dz)||.001;
         if(d<R){
-          var sp2=upgrades.souffleur2? 9 : upgrades.souffleur? 6 : 2;
+          var sp2=slv>=2? 6+1.2*(slv-1) : upgrades.souffleur? 6 : 2;
+          if(activeB.boost_magnet>0) sp2=Math.max(sp2,9);
           if(d>.6){
             o.s.position.x+=dx/d*sp2*dt; o.s.position.z+=dz/d*sp2*dt;
           } else {
@@ -3148,9 +3347,12 @@ window.Game3D = (function(){
     modal('🏆 LA GRANDE TONTE EST RÉUSSIE !', txt);
   }
   var PTABS=[
-    {id:'outils', n:'🔨 Outils', match:function(id){ return id==='renforcees'||id==='tondeuse'||id==='laser'||id==='souffleur'; }},
+    {id:'outils', n:'🔨 Outils', match:function(id){ return id==='renforcees'||id==='tondeuse'||id==='laser'||id==='souffleur'||id==='faux'; }},
     {id:'equip', n:'🎒 \u00c9quipement', match:function(id){ return id==='gants'||id==='panier'||id==='bottes'||id==='bateau'; }},
-    {id:'animaux', n:'🐑 Animaux & robots', match:function(id){ return id==='robot'||id.indexOf('mouton')===0; }},
+    {id:'animaux', n:'🐑 Animaux & robots', match:function(id){ return id==='robot'||id.indexOf('mouton')===0||id==='chat'||id==='pouleor'||id==='cheval'; }},
+    {id:'boosts', n:'\u26a1 Boosts', match:function(id){ return BOOSTIDS.indexOf(id)>=0; }},
+    {id:'deco', n:'\ud83c\udf3b D\u00e9cor', match:function(id){ return DECO.indexOf(id)>=0; }},
+    {id:'vendre', n:'\ud83d\udcb0 Vendre', vendre:true},
     {id:'skins', n:'🎨 Skins', skins:true}
   ];
   var curTab='outils', triedSkin=null;
@@ -3168,6 +3370,10 @@ window.Game3D = (function(){
       bateau:['D\u00e9placement : \u00e0 pied','Mer : 5 mini-\u00eetles accessibles'],
       robot:['Tonte : \u00e0 la main','Tonte : + robot orbiteur']
     };
+    if(DECO.indexOf(id)>=0) return ['Prestige : +0%','Prestige : +2% de pi\u00e8ces'];
+    if(BOOSTIDS.indexOf(id)>=0) return ['Effet : en stock','S\u2019active depuis le HUD (2 min)'];
+    var N={ faux:['Tonte : au contact','Arc : +4 cases en diagonale'], chat:['Pas de chat','15% de gain double'], pouleor:['Pas de poule','1 pi\u00e8ce par minute'], cheval:['Vitesse de base','+20% de vitesse'] };
+    if(N[id]) return N[id];
     if(M[id]) return M[id];
     if(id.indexOf('mouton')===0){ var n=parseInt(id.slice(6),10)||1; return ['Tondeurs : '+(n-1),'Tondeurs : '+n]; }
     return null;
@@ -3178,20 +3384,36 @@ window.Game3D = (function(){
     Array.prototype.forEach.call(tp.querySelectorAll('[data-tab]'),function(b){ b.onclick=function(){ curTab=b.dataset.tab; renderPTabs(); renderPTab(); }; });
   }
   function pCardBtn(it){
-    var owned=!!upgrades[it.id], up=TOOLUP[it.id], up2=upgrades[it.id+'2'];
-    if(owned && up && !up2){
-      if(coins<up.price) return '<button class="pbuy" disabled>Pas assez ('+(up.price-coins)+' 🪙)</button>';
-      return '<button class="pbuy" data-up="'+it.id+'">\u2b50 Am\u00e9liorer</button>';
+    var owned=!!upgrades[it.id];
+    if(BOOSTIDS.indexOf(it.id)>=0){
+      var st=boostStock(it.id);
+      if(st>=BOOSTMAX) return '<button class="pbuy owned" disabled>Stock plein ('+BOOSTMAX+')</button>';
+      return '<button class="pbuy" data-id="'+it.id+'">Acheter'+(st>0? ' (stock : '+st+')' : '')+'</button>';
+    }
+    var need=MINLVL[it.id]||1;
+    if(!owned && lvl<need) return '<button class="pbuy" disabled>\ud83d\udd12 Niveau '+need+' requis</button>';
+    var pr=upPrice(it.id);
+    if(owned && pr!=null){
+      if(coins<pr) return '<button class="pbuy" disabled>Pas assez ('+(pr-coins)+' \ud83e\ude99)</button>';
+      return '<button class="pbuy" data-up="'+it.id+'">\u2b50 Niveau '+(toolLvl(it.id)+1)+' \u2014 '+pr+' \ud83e\ude99</button>';
     }
     if(owned) return '<button class="pbuy owned" disabled>\u2714 Poss\u00e9d\u00e9</button>';
-    if(coins<it.price) return '<button class="pbuy" disabled>Pas assez ('+(it.price-coins)+' 🪙)</button>';
+    if(coins<it.price) return '<button class="pbuy" disabled>Pas assez ('+(it.price-coins)+' \ud83e\ude99)</button>';
     return '<button class="pbuy" data-id="'+it.id+'">Acheter</button>';
   }
   function renderPTab(){
     var sp=el('shopItems'); if(!sp) return;
     var t=PTABS.filter(function(x){return x.id===curTab;})[0]||PTABS[0];
     var html='';
-    if(t.skins){
+    if(t.vendre){
+      var gp=grassPrice();
+      html='<div class="pcard r-rar" style="grid-column:1/-1"><span class="rtag r-rar">Cours du jour</span>'+
+        '<div class="pico">'+itemIcon('panier','')+'</div><div class="pname">Vendre ton herbe</div>'+
+        '<div class="pdesc">Stock : <b>'+stockHerbe+'</b> / '+grassCap()+' \u2014 cours du jour : <b>'+gp+' \ud83e\ude99</b> l\u2019unit\u00e9 (change chaque jour)</div>'+
+        '<div class="pprice">'+(stockHerbe*gp)+' \ud83e\ude99</div>'+
+        (stockHerbe>0? '<button class="pbuy" data-sellgrass="1">Vendre tout ('+(stockHerbe*gp)+' \ud83e\ude99)</button>' : '<button class="pbuy owned" disabled>Panier vide</button>')+
+        '</div><div class="pdesc" style="grid-column:1/-1">Chaque case tondue ajoute +1 herbe dans ton panier. Tu peux aussi revendre un objet poss\u00e9d\u00e9 50% de son prix dans sa fiche (sauf le bateau et les skins).</div>';
+    } else if(t.skins){
       html=LGT.SKINS.map(function(sk){
         var owned=!!skinOwned[sk.id], sel=skin===sk.id, rar=pRarity(sk.price);
         var btn= sel? '<button class="pbuy owned" disabled>\u2714 \u00c9quip\u00e9</button>'
@@ -3204,11 +3426,11 @@ window.Game3D = (function(){
       }).join('');
     } else {
       html=LGT.SHOP.filter(function(it){ return t.match(it.id); }).map(function(it){
-        var rar=pRarity(it.price), owned=!!upgrades[it.id], up=TOOLUP[it.id], up2=upgrades[it.id+'2'];
+        var rar=pRarity(it.price), owned=!!upgrades[it.id], lv=toolLvl(it.id), pr=upPrice(it.id);
         return '<div class="pcard r-'+rar+'" data-detail="item:'+it.id+'"><span class="rtag r-'+rar+'">'+RTXT[rar]+'</span>'+
-          '<div class="pico">'+itemIcon(it.id,'')+'</div><div class="pname">'+it.name+((up2&&up)? ' \u2b50':'')+'</div>'+
-          '<div class="pdesc">'+it.desc+((up2&&up)? ' \u2014 am\u00e9lior\u00e9 : '+up.desc:'')+'</div>'+
-          '<div class="pprice">'+((owned&&up&&!up2)? '\u2b50 '+up.price : it.price)+' 🪙</div>'+pCardBtn(it)+'</div>';
+          '<div class="pico">'+itemIcon(it.id,'')+'</div><div class="pname">'+it.name+((lv>1)? ' \u2b50'+lv:'')+'</div>'+
+          '<div class="pdesc">'+it.desc+((pr!=null)? ' \u2014 niveau suivant : '+upDesc(it.id):'')+'</div>'+
+          '<div class="pprice">'+((owned&&pr!=null)? '\u2b50 '+pr : it.price)+' \ud83e\ude99</div>'+pCardBtn(it)+'</div>';
       }).join('');
     }
     sp.innerHTML=html;
@@ -3228,6 +3450,21 @@ window.Game3D = (function(){
       case 'souffleur': return '<svg viewBox="0 0 44 44"><rect x="8" y="24" width="20" height="7" rx="3.5" fill="#f0a04b" stroke="#7a4a1d" stroke-width="2"/><path d="M28 27 L38 27" stroke="#7a4a1d" stroke-width="2.5"/><circle cx="14" cy="14" r="4" fill="#8fd44e" stroke="#4a7a1d" stroke-width="1.6"/><circle cx="24" cy="10" r="3.2" fill="#8fd44e" stroke="#4a7a1d" stroke-width="1.6"/></svg>';
       case 'tondeuse': return '<svg viewBox="0 0 44 44"><rect x="8" y="24" width="22" height="10" rx="3" fill="#b7402e" stroke="#5d1f12" stroke-width="2"/><circle cx="13" cy="35" r="4" fill="#333"/><circle cx="26" cy="35" r="4" fill="#333"/><path d="M28 24 L38 10" stroke="#555" stroke-width="2.5" stroke-linecap="round"/></svg>';
       case 'laser': return '<svg viewBox="0 0 44 44"><g stroke="#b7402e" stroke-width="3" fill="none" stroke-linecap="round"><path d="M12 30 L30 14 M12 14 L30 30"/><path d="M30 22 L42 22" stroke="#d05a3d" stroke-width="3"/></g><circle cx="10" cy="33" r="4" fill="none" stroke="#b7402e" stroke-width="3"/><circle cx="10" cy="13" r="4" fill="none" stroke="#b7402e" stroke-width="3"/></svg>';
+      case 'faux': return '<svg viewBox="0 0 44 44"><path d="M14 38 L22 10" stroke="#8d6e63" stroke-width="3" stroke-linecap="round"/><path d="M20 8 Q34 6 38 16 Q30 14 20 14 Z" fill="#c9a227" stroke="#7a5c10" stroke-width="2"/></svg>';
+      case 'chat': return '<svg viewBox="0 0 44 44"><circle cx="22" cy="24" r="11" fill="#37474f"/><path d="M13 16 L16 7 L21 14 M31 16 L28 7 L23 14" fill="#37474f"/><circle cx="18" cy="23" r="2" fill="#ffee58"/><circle cx="26" cy="23" r="2" fill="#ffee58"/></svg>';
+      case 'pouleor': return '<svg viewBox="0 0 44 44"><ellipse cx="22" cy="26" rx="10" ry="12" fill="#ffd54f" stroke="#b8860b" stroke-width="2"/><circle cx="22" cy="12" r="5" fill="#ffd54f" stroke="#b8860b" stroke-width="2"/><path d="M18 12 l-4 2 M26 12 l4 2" stroke="#b8860b" stroke-width="2"/></svg>';
+      case 'cheval': return '<svg viewBox="0 0 44 44"><rect x="12" y="18" width="20" height="10" rx="5" fill="#8d6e63"/><rect x="28" y="10" width="8" height="10" rx="3" fill="#6d4c41"/><rect x="14" y="28" width="3" height="10" fill="#6d4c41"/><rect x="27" y="28" width="3" height="10" fill="#6d4c41"/></svg>';
+      case 'dec_cloture': return '<svg viewBox="0 0 44 44"><rect x="6" y="20" width="32" height="4" fill="#a1887f"/><rect x="10" y="14" width="4" height="20" fill="#8d6e63"/><rect x="22" y="14" width="4" height="20" fill="#8d6e63"/><rect x="32" y="14" width="4" height="20" fill="#8d6e63"/></svg>';
+      case 'dec_fontaine': return '<svg viewBox="0 0 44 44"><ellipse cx="22" cy="30" rx="14" ry="7" fill="#90caf9" stroke="#5d8aa8" stroke-width="2"/><rect x="19" y="16" width="6" height="14" fill="#cfd8dc"/><circle cx="22" cy="13" r="3.5" fill="#90caf9"/></svg>';
+      case 'dec_lampadaires': return '<svg viewBox="0 0 44 44"><rect x="20" y="14" width="4" height="24" fill="#546e7a"/><circle cx="22" cy="11" r="5" fill="#ffe08a" stroke="#b8860b" stroke-width="2"/></svg>';
+      case 'dec_epouvantail': return '<svg viewBox="0 0 44 44"><rect x="20" y="14" width="4" height="24" fill="#8d6e63"/><path d="M10 20 L34 20" stroke="#8d6e63" stroke-width="3"/><circle cx="22" cy="12" r="6" fill="#ffcc80"/><path d="M14 8 L30 8 L26 4 L18 4 Z" fill="#c9a227"/></svg>';
+      case 'dec_drapeau': return '<svg viewBox="0 0 44 44"><rect x="12" y="8" width="3" height="30" fill="#6d4c41"/><path d="M15 8 L36 13 L15 20 Z" fill="#e05252"/></svg>';
+      case 'dec_statue': return '<svg viewBox="0 0 44 44"><rect x="12" y="32" width="20" height="6" fill="#90a4ae"/><circle cx="22" cy="16" r="6" fill="#b0bec5"/><rect x="16" y="22" width="12" height="11" rx="4" fill="#b0bec5"/></svg>';
+      case 'boost_coins': return '<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="14" fill="#ffd54f" stroke="#b8860b" stroke-width="2.5"/><text x="22" y="28" text-anchor="middle" font-size="14" font-weight="bold" fill="#7a5c00">x2</text></svg>';
+      case 'boost_speed': return '<svg viewBox="0 0 44 44"><path d="M26 4 L12 24 L20 24 L16 40 L32 18 L24 18 Z" fill="#ffd54f" stroke="#b8860b" stroke-width="2"/></svg>';
+      case 'boost_magnet': return '<svg viewBox="0 0 44 44"><path d="M12 8 L12 24 A10 10 0 0 0 32 24 L32 8 L26 8 L26 24 A4 4 0 0 1 18 24 L18 8 Z" fill="#e05252" stroke="#8e2b2b" stroke-width="2"/></svg>';
+      case 'boost_combo': return '<svg viewBox="0 0 44 44"><path d="M22 4 Q34 16 28 26 Q26 20 22 18 Q24 26 18 32 Q10 22 16 12 Q18 16 22 14 Z" fill="#ff7043" stroke="#bf360c" stroke-width="2"/></svg>';
+      case 'graines': return '<svg viewBox="0 0 44 44"><path d="M22 40 L22 22 M22 26 Q12 24 10 12 Q22 14 22 26 M22 22 Q32 20 34 8 Q22 10 22 22" stroke="#43a047" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
       default:
         var col = color==='special'? '#43a047' : (color||'#455a64');
         return scissors.replace(/COLOR/g,col);
@@ -3309,6 +3546,10 @@ window.Game3D = (function(){
   function bindShop(){
     Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-id]'),function(b){ b.onclick=function(){ buyOrDetail(b.dataset.id, b.getBoundingClientRect()); }; });
     Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-up]'),function(b){ b.onclick=function(){ buyUpgrade(b.dataset.up, b.getBoundingClientRect()); }; });
+    Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-useboost]'),function(b){ b.onclick=function(){ useBoost(b.dataset.useboost); }; });
+    Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-sellgrass]'),function(b){ b.onclick=function(){ sellGrass(); }; });
+    Array.prototype.forEach.call(el('pdetail').querySelectorAll('[data-sell]'),function(b){ b.onclick=function(){ sellItem(b.dataset.sell); }; });
+    Array.prototype.forEach.call(el('pdetail').querySelectorAll('[data-up]'),function(b){ b.onclick=function(){ buyUpgrade(b.dataset.up, b.getBoundingClientRect()); }; });
     Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-skin]'),function(b){ b.onclick=function(){ buySkin(b.dataset.skin, b.getBoundingClientRect()); }; });
     Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-detail]'),function(c){ c.onclick=function(ev){ if(ev.target && ev.target.closest && ev.target.closest('button')) return; openDetail(c.dataset.detail); }; });
     Array.prototype.forEach.call(el('pdetail').querySelectorAll('[data-buy]'),function(b){ b.onclick=function(){ buyFromDetail(b.dataset.buy, b.getBoundingClientRect()); }; });
@@ -3322,19 +3563,31 @@ window.Game3D = (function(){
   }
   function buyItem(id, rect){
     var it=LGT.SHOP.filter(function(x){return x.id===id;})[0];
-    if(!it||upgrades[id]||coins<it.price){ Audio8.err(); return refreshShop(); }
+    if(!it||coins<it.price){ Audio8.err(); return refreshShop(); }
+    if(BOOSTIDS.indexOf(id)>=0){
+      if(boostStock(id)>=BOOSTMAX){ Audio8.err(); return refreshShop(); }
+      coins-=it.price; boosts[id]=(boosts[id]||0)+1;
+      Audio8.cash(); updateHUD(); updateBoostBar(); save(); refreshShop(); bravo(); coinFly(rect);
+      toast('\u26a1 En stock : '+boostStock(id)+' \u2014 appuie sur le bouton en haut de l\u2019\u00e9cran pour activer', pw(px,py,3.2));
+      return;
+    }
+    var need=MINLVL[id]||1;
+    if(upgrades[id]||lvl<need){ Audio8.err(); if(lvl<need) toast('\ud83d\udd12 D\u00e9bloqu\u00e9 au niveau '+need, pw(px,py,2.5)); return refreshShop(); }
     coins-=it.price; upgrades[id]=true; unlock('r');
     if(id.indexOf('mouton')===0){ syncFlock(); }
-    if(id==='robot'){ if(!robotG) buildRobot(); }
-    if(id==='bateau'){ buildBoat(); }
-    Audio8.cash(); updateHUD(); save(); refreshShop(); refreshStand(); refreshPlayerGear(); bravo(); coinFly(rect);
+    if(id==='robot'){ if(!robotG) buildRobot(); else robotG.visible=true; }
+    if(id==='bateau'){ if(boatG) boatG.visible=true; else buildBoat(); }
+    if(DECO.indexOf(id)>=0){ buildDeco(id); }
+    if(id==='chat'&&!chatG) buildChat();
+    if(id==='pouleor'&&!henG) buildHen();
   }
   function buyUpgrade(id, rect){
-    var u=TOOLUP[id];
-    if(!u||!upgrades[id]||upgrades[id+'2']||coins<u.price){ Audio8.err(); return refreshShop(); }
-    coins-=u.price; upgrades[id+'2']=true;
-    Audio8.cash(); toast('\u2b50 Outil am\u00e9lior\u00e9 : '+u.desc, pw(px,py,2.2));
-    updateHUD(); save(); refreshShop(); refreshPlayerGear(); bravo(); coinFly(rect);
+    var pr=upPrice(id);
+    if(pr==null||!upgrades[id]||coins<pr){ Audio8.err(); return refreshShop(); }
+    var nl=toolLvl(id)+1, key= id==='mouton'? 'moutonup'+nl : id+nl;
+    coins-=pr; upgrades[key]=true;
+    Audio8.cash(); toast('\u2b50 '+(id==='mouton'? 'Moutons' : 'Outil')+' niveau '+nl+' : '+UPLVL[id].eff[nl-2], pw(px,py,2.6));
+    updateHUD(); save(); refreshShop(); refreshPlayerGear(); bravo(); coinFly(null);
     if(el('pdetail').style.display!=='none') openDetail('item:'+id);
   }
   function buySkin(id, rect){
@@ -3373,16 +3626,29 @@ window.Game3D = (function(){
       }
     } else {
       var it=LGT.SHOP.filter(function(x){return x.id===id;})[0]; if(!it) return;
-      var owned2=!!upgrades[it.id], up=TOOLUP[it.id], up2=upgrades[it.id+'2'];
+      var owned2=!!upgrades[it.id], lv=toolLvl(it.id), pr=upPrice(it.id), need=MINLVL[it.id]||1;
       rar=pRarity(it.price); price=it.price; ic=itemIcon(it.id,''); name=it.name; desc=it.desc; stat=pStats(it.id);
-      if(owned2 && up && !up2){
-        extra='<div class="pup">\u2b50 Am\u00e9lioration : '+up.desc+'</div>';
-        btn= coins<up.price? '<button class="pbuy" disabled>Pas assez ('+(up.price-coins)+' 🪙)</button>'
-          : '<button class="pbuy" data-up="'+it.id+'">\u2b50 Am\u00e9liorer \u2014 '+up.price+' 🪙</button>';
+      extra=(UPLVL[it.id]&&owned2)? '<div class="pup">\u2b50 Niveau '+lv+'/5'+(pr!=null? ' \u2014 suivant : '+upDesc(it.id) : ' \u2014 maximum atteint')+'</div>' : '';
+      if(BOOSTIDS.indexOf(it.id)>=0){
+        var st=boostStock(it.id);
+        btn= st>=BOOSTMAX? '<button class="pbuy owned" disabled>Stock plein ('+BOOSTMAX+')</button>'
+          : '<button class="pbuy" data-buy="item:'+it.id+'">Acheter \u2014 stock : '+st+'/'+BOOSTMAX+'</button>';
+      } else if(!owned2 && lvl<need){
+        extra+='<div class="pup">\ud83d\udd12 Objet d\u00e9bloqu\u00e9 au niveau '+need+' (tu es niveau '+lvl+')</div>';
+        btn='<button class="pbuy" disabled>\ud83d\udd12 Niveau '+need+' requis</button>';
+      } else if(owned2 && pr!=null){
+        extra+='<div class="pup">\u2b50 Am\u00e9lioration niveau '+(lv+1)+' : '+upDesc(it.id)+'</div>';
+        btn= coins<pr? '<button class="pbuy" disabled>Pas assez ('+(pr-coins)+' \ud83e\ude99)</button>'
+          : '<button class="pbuy" data-up="'+it.id+'">\u2b50 Am\u00e9liorer \u2014 '+pr+' \ud83e\ude99</button>';
+      } else if(owned2){
+        btn='<button class="pbuy owned" disabled>\u2714 Poss\u00e9d\u00e9</button>';
+      } else {
+        btn= coins<it.price? '<button class="pbuy" disabled>Pas assez ('+(it.price-coins)+' \ud83e\ude99)</button>'
+          : '<button class="pbuy" data-buy="item:'+it.id+'">Acheter</button>';
       }
-      else if(owned2) btn='<button class="pbuy owned" disabled>\u2714 Poss\u00e9d\u00e9</button>';
-      else btn= coins<it.price? '<button class="pbuy" disabled>Pas assez ('+(it.price-coins)+' 🪙)</button>'
-        : '<button class="pbuy" data-buy="item:'+it.id+'">Acheter</button>';
+      if(owned2 && it.id!=='bateau' && BOOSTIDS.indexOf(it.id)<0){
+        extra+='<button class="ptry" data-sell="'+it.id+'">\ud83d\udcb0 Revendre (+'+Math.floor(it.price/2)+' \ud83e\ude99)</button>';
+      }
     }
     el('pdetailBody').innerHTML='<div class="pico big">'+ic+'</div><div class="pname big">'+name+'</div>'+
       '<span class="rtag r-'+rar+'">'+RTXT[rar]+'</span><div class="pdesc">'+desc+'</div>'+
@@ -3609,8 +3875,8 @@ window.Game3D = (function(){
     player.sc.rotation.x=-.5+swing;
     if(vm){ vm.visible=fps&&!boating; if(fps&&!boating) vm.rotation.x=-.15-Math.abs(swing)*.9; }
     tickSheep(dt); tickRobot(dt,swayT); tickBoss(dt); tickParts(dt); tickFarm(dt); tickStand(dt,swayT); tickButterflies(dt,swayT); tickBirds(dt,swayT); tickShoots(dt);
-    tickRegrow(dt); tickEvents(dt); tickCoins3d(dt); tickGolden(dt); tickLetters(dt);
-    tickVeg(); tickSkyFx(dt); tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn();
+    tickRegrow(dt*(activeB.graines>0? 3:1)); tickEvents(dt); tickCoins3d(dt); tickGolden(dt); tickLetters(dt);
+    tickVeg(); tickSkyFx(dt); tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn(); tickChat(dt); tickHen(dt);
     chunkT-=dt; if(chunkT<=0){ chunkT=.25; var fw=scene.fog? scene.fog.far+6:44;
       var dN=fw*.5, dF=fw*.95;
       chunks.forEach(function(ck){ if(!ck) return;
@@ -3621,7 +3887,10 @@ window.Game3D = (function(){
         if(ck.level!==lvl){ ck.level=lvl; rebuildChunk(ck); }
       }); }
     if(!boss && !bossDone && phase==='play' && LGT.progress(isle)>=60){ bossDone=true; buildBoss(); setPrompt('👑 LE ROI BROUSSAILLES surgit au milieu de la prairie ! Tonds ses graines !', 5); }
-    if(comboT>0){ comboT-=dt; if(comboT<=0 && combo>0){ combo=0; updateHUD(); } }
+    if(activeB.boost_combo>0){ comboT=2.5; } else if(comboT>0){ comboT-=dt; if(comboT<=0 && combo>0){ combo=0; updateHUD(); } }
+    boostT-=dt; if(boostT<=0){ boostT=.5; var bchg=false;
+      BOOSTIDS.forEach(function(k){ if(activeB[k]>0){ activeB[k]=Math.max(0,activeB[k]-.5); bchg=true; } });
+      if(bchg) updateBoostBar(); }
     quests.forEach(function(q){ if(q && q.t!=null && !q.done){ q.el=(q.el||0)+dt; if(q.el>q.t) q.fail=true; } });
     marks.forEach(function(s){ s.userData.bob+=dt*2.2; s.position.y=1.4+Math.sin(s.userData.bob)*.15; });
     toasts=toasts.filter(function(t2){ return (t2.life-=dt)>0; });
@@ -3697,7 +3966,7 @@ window.Game3D = (function(){
   function applyFps(){ var fb=el('fpsBox'); if(fb) fb.style.display=fpsOn? 'block':'none'; var b=document.getElementById('fpsBtn'); if(b) b.textContent='\ud83d\udcca Compteur FPS : '+(fpsOn? 'ON':'OFF'); }
   function toggleFps(){ fpsOn=!fpsOn; try{ localStorage.setItem('lgt3d-fps', fpsOn? '1':'0'); }catch(e){} applyFps(); }
   applyFps();
-  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, replayIntro:replayIntro, toggleFps:toggleFps, goHome:goHome, boatInfo:function(){ return boatG? {x:boatG.position.x, y:boatG.position.y, z:boatG.position.z, boating:boating} : null; } };
+  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, useBoost:useBoost, toolLevel:toolLvl, boostState:function(){ return {boosts:boosts, active:activeB, stockHerbe:stockHerbe}; }, replayIntro:replayIntro, toggleFps:toggleFps, goHome:goHome, boatInfo:function(){ return boatG? {x:boatG.position.x, y:boatG.position.y, z:boatG.position.z, boating:boating} : null; } };
 })();
 </script>
 </body>
