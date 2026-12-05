@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v34 — bateau et 5 mini-îtles à explorer (trésor, moulin, phare), mouettes et poissons, moutons jusqu'au 20e — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v35 — rendu plus chaleureux : couleurs plus vivantes, halo du soleil, lampes et or qui brillent — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -508,7 +508,7 @@ window.Game3D = (function(){
   var isle, coins, upgrades, skinOwned, skin, fx, phase='home';
   var px, py, facing=[1,0], moving=false, mvFrom=null, mvTo=null, mvT=0, mvDur=.25;
   var player, sheepG=null, robotG=null, flock=[], mowA=null, mowB=null, marks=[], sea, base, swayT=0;
-  var held=null, slabReg={}, cntA=0, cntB=0, grassMat=null, shopBulbs=[];
+  var held=null, slabReg={}, cntA=0, cntB=0, grassMat=null, shopBulbs=[], bulbGlow=[];
   var fps=true, yaw=0, pitch=-.04, camYaw=0, camH=11.5, vm=null, shop=null, shopPos=null, promptUntil=0;
   var quality=(function(){
     try{ var q=localStorage.getItem('lgt3d-quality'); if(q==='h'||q==='m'||q==='b') return q; }catch(e){}
@@ -525,7 +525,7 @@ window.Game3D = (function(){
   function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady, minis:isle.minis, grass:isle.grass, total:isle.total} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, intro:introDone})); }catch(e){} }
   function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
   var xp=0, lvl=1, ach={}, stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
-  var combo=0, comboT=0, quests=[], boss=null, weeds=[], parts=[], texCache={}, hemi=null, stars=null, moon=null, farmSpin=null, vane=null, chickens=[], bossDone=false, gameEnded=false, standG=null, standItems=[], standMats=[], skyDomes=[], foamA=null, foamB=null, butterflies=[], sun=null, birds=[], shoots=[];
+  var combo=0, comboT=0, quests=[], boss=null, weeds=[], parts=[], texCache={}, hemi=null, stars=null, moon=null, farmSpin=null, vane=null, chickens=[], bossDone=false, gameEnded=false, standG=null, standItems=[], standMats=[], skyDomes=[], foamA=null, foamB=null, butterflies=[], sun=null, sunHalo=null, birds=[], shoots=[];
   var coins3d=[], letterSprs=[], goldenG=null, miniBoss=null, stormT=0, eventT=55, letters={};
   var weather='sun', weatherT=100, rainPts=null, dogG=null, wildSheep=[];
   var TOOLUP={ souffleur:{price:120, desc:'attire de plus loin et plus vite'},
@@ -801,6 +801,7 @@ window.Game3D = (function(){
     if(foamA){ foamA.visible=!n; foamB.visible=!n; }
     butterflies.forEach(function(b2){ b2.visible=!n; });
     if(sun){ sun.visible=!n; var sp=SUNPOS[ki]; if(sp) sun.position.set(sp[0],sp[1],sp[2]); }
+    if(sunHalo){ sunHalo.visible=(!n && quality!=='b'); var sp2=SUNPOS[ki]; if(sp2) sunHalo.position.set(sp2[0],sp2[1],sp2[2]); }
     clouds.forEach(function(cl){ cl.material.color.setHex(k.night?0x2a3a5e:(ki===0||ki===2?0xffd8c0:0xffffff)); cl.material.opacity=k.night?.5:.85; });
     birds.forEach(function(b){ b.visible=!n; });
     var gt=ki===3? [.42,.52,.85] : ki===2? [1.05,.85,.72] : ki===0? [1.05,.92,.8] : [1,1,1];
@@ -815,7 +816,7 @@ window.Game3D = (function(){
   }
   function spawnParts(x,y,z,col,n,spd){
     for(var i=0;i<n;i++){
-      var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:colTex(col), transparent:true}));
+      var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:colTex(col), transparent:true, depthWrite:false, blending:(col==='#ffd54f'? THREE.AdditiveBlending : THREE.NormalBlending)}));
       sp.scale.set(.13,.13,1);
       sp.position.set(x+(Math.random()-.5)*.5, y, z+(Math.random()-.5)*.5);
       scene.add(sp);
@@ -1125,6 +1126,8 @@ window.Game3D = (function(){
     for(var ib=0; ib<6; ib++){
       var bulb=new THREE.Mesh(new THREE.SphereGeometry(.05,6,6), new THREE.MeshBasicMaterial({color:0xffe28a}));
       bulb.position.set(-1.05+ib*.42, 1.38, 1.14); g.add(bulb); shopBulbs.push(bulb);
+      var bgl=new THREE.Sprite(new THREE.SpriteMaterial({map:colTex('#ffe28a'), transparent:true, opacity:.45, depthWrite:false, blending:THREE.AdditiveBlending}));
+      bgl.scale.set(.85,.85,1); bgl.position.copy(bulb.position); g.add(bgl); bulbGlow.push(bgl);
     }
     var potG=function(px2,pz2,fc){
       var pp=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.24,8), mat(0xb85c38)); pp.position.set(px2,.12,pz2); g.add(pp);
@@ -1283,6 +1286,9 @@ window.Game3D = (function(){
     sun.position.set(25,88,-35);
     sun.userData.sky=true; sun.visible=false;
     scene.add(sun);
+    sunHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:sunTex(), transparent:true, opacity:.4, depthWrite:false, fog:false, blending:THREE.AdditiveBlending}));
+    sunHalo.scale.set(38,38,1); sunHalo.userData.sky=true; sunHalo.visible=false;
+    scene.add(sunHalo);
   }
   function seaTex(){
     return makeTex('tx:sea2',256,256,function(x,w,h){
@@ -2597,6 +2603,8 @@ window.Game3D = (function(){
     var head=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8), mat(0x8a6d3b)); head.position.set(.42,.5,0); g.add(head);
     var fg=firstGrass(); var p=colOf(fg[0],fg[1]); g.position.set(p.x,0,p.z);
     g.userData={t:22, ph:0};
+    var auGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:colTex('#ffd54f'), transparent:true, opacity:.55, depthWrite:false, blending:THREE.AdditiveBlending}));
+    auGlow.scale.set(1.5,1.5,1); auGlow.position.y=.45; if(quality!=='b') g.add(auGlow);
     goldenG=g; scene.add(g);
     toast('🐑 Un MOUTON DORÉ apparaît ! Cours l\u2019attraper !', g.position.clone().setY(2));
     Audio8.fanfare();
@@ -2727,6 +2735,8 @@ window.Game3D = (function(){
   function refreshQualityBtns(){ ['h','m','b'].forEach(function(k){ var b=document.getElementById('q'+k); if(b) b.style.background = quality===k? '#c8e6a0':'#ffffff'; }); }
   function applyQualityPrefs(){
     var v=document.getElementById('vig'); if(v) v.style.display = quality==='h'? 'block':'none';
+    var cv=document.querySelector('#stage canvas');
+    if(cv) cv.style.filter = quality==='h'? 'saturate(1.12) contrast(1.06) sepia(.06) brightness(1.03)' : quality==='m'? 'saturate(1.07) contrast(1.03) sepia(.03)' : 'none';
     if(renderer) renderer.setPixelRatio(quality==='h'? Math.min(2,window.devicePixelRatio||1) : quality==='m'? Math.min(1.5,window.devicePixelRatio||1) : 1);
     if(renderer) fit();
     refreshQualityBtns();
@@ -2999,6 +3009,7 @@ window.Game3D = (function(){
     } else if(phase!=='shop') hidePrompt();
     if(grassMat && grassMat.userData.shader) grassMat.userData.shader.uniforms.uTime.value=swayT;
     if(shopBulbs.length) shopBulbs.forEach(function(b,i){ b.material.color.setHex(Math.sin(swayT*2.4+i*.9)>.15? 0xffe28a:0xb99558); });
+    if(bulbGlow.length) bulbGlow.forEach(function(bgl2,i){ var on=Math.sin(swayT*2.4+i*.9)>.15; bgl2.material.opacity=on? .5:.1; bgl2.visible=quality!=='b'; });
     if(shop && shop.userData.door){
       var dw=nearShop()? -1.5:0;
       shop.userData.door.rotation.y+=(dw-shop.userData.door.rotation.y)*Math.min(1,dt*6);
