@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v38 — mer plus belle : eau turquoise qui fonce au large, vagues animees, reflets du soleil et de la lune sur l'eau, eau transparente pres de la plage ou l'on voit le fond, ecume autour des nouveaux rochers marins — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v39 — sol de la prairie plus vivant : melange d'herbe courte, d'herbe seche et de terre, trefles et petites fleurs, rayures claires la ou l'herbe est tondue, relief leger du sol — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -742,7 +742,7 @@ window.Game3D = (function(){
     var rx=(isle.cols/2)*.76+1.6, rz=(isle.rows/2)*.76+1.6;
     base=new THREE.Mesh(new THREE.CylinderGeometry(rx, rx+1.1, 1.2, 40), new THREE.MeshStandardMaterial({map:imgTex('tx:realcliff','dirt',8,1), roughness:.95}));
     base.scale.z=rz/rx; base.position.y=-.62; scene.add(base);
-    under=new THREE.Mesh(new THREE.CircleGeometry(rx-.05, 40), new THREE.MeshStandardMaterial({map:imgTex('tx:realunder','grass',24,19), color:0xe4ecda, roughness:.95}));
+    under=new THREE.Mesh(new THREE.CircleGeometry(rx-.05, 40), new THREE.MeshStandardMaterial({map:lawnTex(24,19), bumpMap:lawnBumpTex(24,19), bumpScale:.05, color:0xf2f6e8, roughness:.95}));
     under.rotation.x=-Math.PI/2; under.scale.y=rz/rx; under.position.y=-.006; scene.add(under);
     var rimM=new THREE.MeshStandardMaterial({color:0x5f9e43, roughness:.9, side:THREE.DoubleSide});
     for(var ti=0;ti<60;ti++){
@@ -1948,6 +1948,59 @@ window.Game3D = (function(){
       for(var i2=0;i2<80;i2++){ x.fillStyle='rgba(255,255,255,.05)'; x.fillRect(Math.random()*w,Math.random()*h,4,2); }
     },16,12);
   }
+  function lawnTex(rx,ry){
+    return makeTex('tx:lawn'+rx+'x'+ry,512,512,function(x,w,h){
+      var i;
+      x.fillStyle='#8fbf5f'; x.fillRect(0,0,w,h);
+      for(i=0;i<26;i++){
+        var dx2=Math.random()*w, dy2=Math.random()*h, rr=20+Math.random()*60;
+        var gg2=x.createRadialGradient(dx2,dy2,2,dx2,dy2,rr);
+        gg2.addColorStop(0, Math.random()<.5? 'rgba(178,178,92,.30)':'rgba(110,140,80,.28)');
+        gg2.addColorStop(1,'rgba(0,0,0,0)');
+        x.fillStyle=gg2; x.beginPath(); x.arc(dx2,dy2,rr,0,6.283); x.fill();
+      }
+      for(i=0;i<9;i++){
+        var ex=Math.random()*w, ey=Math.random()*h, er=10+Math.random()*22;
+        var gg3=x.createRadialGradient(ex,ey,1,ex,ey,er);
+        gg3.addColorStop(0,'rgba(122,92,62,.4)'); gg3.addColorStop(1,'rgba(0,0,0,0)');
+        x.fillStyle=gg3; x.beginPath(); x.arc(ex,ey,er,0,6.283); x.fill();
+      }
+      for(i=0;i<8;i++){
+        var sy=(i+.5)*h/8;
+        x.fillStyle= i%2? 'rgba(255,255,255,.055)':'rgba(0,0,0,.045)';
+        x.fillRect(0,sy-h/32,w,h/16);
+      }
+      for(i=0;i<3800;i++){
+        var gx=Math.random()*w, gy=Math.random()*h, gl=2+Math.random()*5;
+        var shade=100+Math.floor(Math.random()*110);
+        x.strokeStyle='rgba('+(shade-40)+','+shade+','+(shade-60)+','+(0.3+Math.random()*.4)+')';
+        x.lineWidth=1; x.beginPath(); x.moveTo(gx,gy); x.lineTo(gx+(Math.random()-.5)*2, gy-gl); x.stroke();
+      }
+      for(i=0;i<130;i++){
+        var cx2=Math.random()*w, cy2=Math.random()*h;
+        x.fillStyle='rgba(46,125,50,.75)';
+        x.beginPath(); x.arc(cx2,cy2,2.2,0,6.283); x.arc(cx2+3.4,cy2-1,2.2,0,6.283); x.arc(cx2-3.4,cy2-1,2.2,0,6.283); x.fill();
+      }
+      for(i=0;i<46;i++){
+        var fx2=Math.random()*w, fy2=Math.random()*h;
+        x.fillStyle=['rgba(255,255,255,.85)','rgba(255,183,208,.85)','rgba(255,213,79,.85)'][i%3];
+        x.beginPath(); x.arc(fx2,fy2,1.6,0,6.283); x.arc(fx2+3,fy2,1.6,0,6.283); x.arc(fx2+1.5,fy2-2.6,1.6,0,6.283); x.fill();
+        x.fillStyle='rgba(255,179,0,.9)'; x.beginPath(); x.arc(fx2+1.5,fy2,1,0,6.283); x.fill();
+      }
+    },rx,ry);
+  }
+  function lawnBumpTex(rx,ry){
+    return makeTex('tx:lawnb'+rx+'x'+ry,256,256,function(x,w,h){
+      x.fillStyle='#8080ff'; x.fillRect(0,0,w,h);
+      for(var i=0;i<340;i++){
+        var bx=Math.random()*w, by=Math.random()*h, br=3+Math.random()*7;
+        var bg=x.createRadialGradient(bx,by,0,bx,by,br);
+        bg.addColorStop(0, Math.random()<.55? 'rgba(190,190,255,.8)':'rgba(90,90,220,.7)');
+        bg.addColorStop(1,'rgba(128,128,255,0)');
+        x.fillStyle=bg; x.beginPath(); x.arc(bx,by,br,0,6.283); x.fill();
+      }
+    },rx,ry);
+  }
   function bladeTexture(){
     var c=document.createElement('canvas'); c.width=32; c.height=64; var x=c.getContext('2d');
     var g=x.createLinearGradient(0,64,0,0);
@@ -2086,7 +2139,7 @@ window.Game3D = (function(){
       var rc=mn.rad*TILE+1.4;
       var b=new THREE.Mesh(new THREE.CylinderGeometry(rc, rc+1.0, 1.2, 18), new THREE.MeshStandardMaterial({map:imgTex('tx:realcliff','dirt',3,1), roughness:.95}));
       b.scale.z=.92; b.position.set(p.x,-.62,p.z); scene.add(b);
-      var u=new THREE.Mesh(new THREE.CircleGeometry(rc-.05,18), new THREE.MeshStandardMaterial({map:imgTex('tx:realunder','grass',4,4), color:0xe4ecda, roughness:.95}));
+      var u=new THREE.Mesh(new THREE.CircleGeometry(rc-.05,18), new THREE.MeshStandardMaterial({map:lawnTex(4,4), bumpMap:lawnBumpTex(4,4), bumpScale:.05, color:0xf2f6e8, roughness:.95}));
       u.rotation.x=-Math.PI/2; u.scale.y=.92; u.position.set(p.x,-.006,p.z); scene.add(u);
       var ring=new THREE.Mesh(new THREE.TorusGeometry(rc+1.6,.2,8,30), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.22, depthWrite:false}));
       ring.rotation.x=Math.PI/2; ring.position.set(p.x,-.46,p.z); ring.userData.sky=true; scene.add(ring);
