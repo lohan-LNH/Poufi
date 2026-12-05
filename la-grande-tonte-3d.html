@@ -9,7 +9,7 @@
   html,body { height:100%; overflow:hidden; font-family:"Segoe Print","Comic Sans MS","Chalkboard SE",cursive; background:#101418; }
   #app { position:relative; width:100%; height:100%; }
   #stage { position:relative; width:100%; height:100%; overflow:hidden; }
-  canvas { display:block; touch-action:none; cursor:grab; filter:saturate(1.12) contrast(1.05); }
+  canvas { display:block; touch-action:none; cursor:grab; }
   #vig { position:absolute; inset:0; z-index:4; pointer-events:none; background:radial-gradient(ellipse at center, transparent 52%, rgba(10,14,10,.38) 100%); }
   .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:10; }
   #home { background:#f7f5ef; }
@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v44 — minicarte ronde qui suit le joueur (boutique en orange, herbe tondue en clair), bouton 🧭 Retour ferme pour voyager d'un coup, sprint avec barre d'energie (touche Maj ou joystick a fond) — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v45 — lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -817,9 +817,9 @@ window.Game3D = (function(){
     });
   }
   var SKYS=[
-    {bg:0xffd9b0, hemi:[0xffe3c2,0x8a7a55,.65], dir:[0xffe0b0,.55], fog:66},
-    {bg:0xd6ecf7, hemi:[0xc8e6ff,0x9c8f7a,.9], dir:[0xffe9c4,1.1], fog:63},
-    {bg:0xf0a97c, hemi:[0xffc4a3,0x6a4a55,.7],  dir:[0xffb87a,.7],  fog:57},
+    {bg:0xffc17e, hemi:[0xffd9a0,0x8a7a55,.78], dir:[0xffc37a,.85], fog:56},
+    {bg:0xa8cdec, hemi:[0xbcdcff,0x9c8f7a,.95], dir:[0xffe9c4,1.15], fog:63},
+    {bg:0xe8925e, hemi:[0xffb98e,0x6a4a55,.75], dir:[0xffa468,.85], fog:52},
     {bg:0x24365e, hemi:[0x44507a,0x12182b,.55], dir:[0x8fa3ff,.42], fog:54, night:true}
   ];
   function buildStars(){
@@ -1452,9 +1452,9 @@ window.Game3D = (function(){
   function buildSkyDome(){
     skyDomes=[];
     var pairs=[
-      [[0,'#4a6a9e'],[.38,'#9a8ab8'],[.48,'#f2b088'],[.5,'#ffd9b0'],[.56,'#e8b890'],[1,'#e8b890']],
-      [[0,'#2f6fbe'],[.4,'#7fb2e0'],[.48,'#d8ecf8'],[.5,'#eef7fb'],[.56,'#cfe4f0'],[1,'#cfe4f0']],
-      [[0,'#2e3c6e'],[.38,'#7e5e92'],[.48,'#e08858'],[.5,'#f0a97c'],[.56,'#d89070'],[1,'#d89070']],
+      [[0,'#3d5a94'],[.38,'#8a6ea8'],[.48,'#f2a068'],[.5,'#ffc17e'],[.56,'#e8a878'],[1,'#d89a68']],
+      [[0,'#2f6fbe'],[.4,'#5f9fd8'],[.48,'#a8cdec'],[.5,'#c4e2f5'],[.56,'#9fc6e6'],[1,'#8fbfe4']],
+      [[0,'#2e3c6e'],[.38,'#7e5e92'],[.48,'#e07848'],[.5,'#e8925e'],[.56,'#c87a50'],[1,'#b86e48']],
       [[0,'#030818'],[.42,'#0c1631'],[.5,'#1c2c52'],[.56,'#182848'],[1,'#182848']]
     ];
     for(var i=0;i<4;i++){
@@ -1481,8 +1481,8 @@ window.Game3D = (function(){
     sun.position.set(25,88,-35);
     sun.userData.sky=true; sun.visible=false;
     scene.add(sun);
-    sunHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:sunTex(), transparent:true, opacity:.4, depthWrite:false, fog:false, blending:THREE.AdditiveBlending}));
-    sunHalo.scale.set(38,38,1); sunHalo.userData.sky=true; sunHalo.visible=false;
+    sunHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:sunTex(), transparent:true, opacity:.28, depthWrite:false, fog:false, blending:THREE.AdditiveBlending}));
+    sunHalo.scale.set(30,30,1); sunHalo.userData.sky=true; sunHalo.visible=false;
     scene.add(sunHalo);
   }
   function seaTex(){
@@ -3116,7 +3116,7 @@ window.Game3D = (function(){
   function applyQualityPrefs(){
     var v=document.getElementById('vig'); if(v) v.style.display = quality==='h'? 'block':'none';
     var cv=document.querySelector('#stage canvas');
-    if(cv) cv.style.filter = quality==='h'? 'saturate(1.12) contrast(1.06) sepia(.06) brightness(1.03)' : quality==='m'? 'saturate(1.07) contrast(1.03) sepia(.03)' : 'none';
+    if(cv) cv.style.filter = quality==='h'? 'saturate(1.08) contrast(1.04)' : quality==='m'? 'saturate(1.04)' : 'none';
     if(renderer) renderer.setPixelRatio(quality==='h'? Math.min(2,window.devicePixelRatio||1) : quality==='m'? Math.min(1.5,window.devicePixelRatio||1) : 1);
     if(renderer) fit();
     refreshQualityBtns();
