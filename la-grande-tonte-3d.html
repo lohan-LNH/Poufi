@@ -220,7 +220,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v49 — boutique riche (partie A) : améliorations sur 5 niveaux pour chaque outil (critique, combo, panier, vitesse, moutons, robot, rayons), faux dorée, chat porte-bonheur, poule dorée, cheval, 6 décorations de ferme avec prestige, boosts à stock (pièces x2, vitesse, aimant, combo infini, graines) avec boutons en haut de l’écran, vente d’herbe au cours du jour, revente des objets à 50%, objets débloqués par niveau — v48 — bateau amélioré : vitesse constante même quand le jeu ralentit, direction fluide vers où regarde la caméra, glisse le long des côtes, on voit par-dessus la voile, retour à la ferme possible en bateau — v47 — boutique premium (thème sombre et or) : 4 onglets, cartes avec rareté (commun, rare, épique, légendaire doré), fiche détaillée avant/après, essai des skins, pièces qui s'envolent, confirmation des achats chers — v46 : panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v50 \u2014 finitions de la boutique : les ciseaux changent de look \u00e0 chaque am\u00e9lioration (acier, argent, or, diamant, arc-en-ciel), bonus de prestige affich\u00e9 dans l'onglet D\u00e9cor, \u00e9tincelles quand on active un boost ou qu'on vend l'herbe \u2014 v49 — boutique riche (partie A) : améliorations sur 5 niveaux pour chaque outil (critique, combo, panier, vitesse, moutons, robot, rayons), faux dorée, chat porte-bonheur, poule dorée, cheval, 6 décorations de ferme avec prestige, boosts à stock (pièces x2, vitesse, aimant, combo infini, graines) avec boutons en haut de l’écran, vente d’herbe au cours du jour, revente des objets à 50%, objets débloqués par niveau — v48 — bateau amélioré : vitesse constante même quand le jeu ralentit, direction fluide vers où regarde la caméra, glisse le long des côtes, on voit par-dessus la voile, retour à la ferme possible en bateau — v47 — boutique premium (thème sombre et or) : 4 onglets, cartes avec rareté (commun, rare, épique, légendaire doré), fiche détaillée avant/après, essai des skins, pièces qui s'envolent, confirmation des achats chers — v46 : panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -671,6 +671,7 @@ window.Game3D = (function(){
     if(stockHerbe<=0){ Audio8.err(); return; }
     var prix=grassPrice(), tot=stockHerbe*prix;
     coins+=tot; stats.earned=(stats.earned||0)+tot; stockHerbe=0;
+    var wp2=pw(px,py,1.2); spawnParts(wp2.x,1.2,wp2.z,'#ffd54f',16,1.4);
     Audio8.cash(); toast('\ud83d\udcb0 Herbe vendue : +'+tot+' \ud83e\ude99', pw(px,py,2.2));
     updateHUD(); save(); refreshShop(); bravo();
   }
@@ -690,6 +691,7 @@ window.Game3D = (function(){
   function useBoost(k){
     if(BOOSTIDS.indexOf(k)<0||!boosts[k]||activeB[k]>0){ Audio8.err(); return; }
     boosts[k]--; activeB[k]= k==='boost_combo'? 60 : 120;
+    var wp=pw(px,py,1.2); spawnParts(wp.x,1.2,wp.z,'#ffd54f',14,1.4);
     Audio8.coin(); toast('\u26a1 Boost activ\u00e9 !', pw(px,py,2));
     updateBoostBar(); save();
   }
@@ -2245,6 +2247,18 @@ window.Game3D = (function(){
   function refreshPlayerGear(){
     if(!player) return;
     player.sc.scale.setScalar(upgrades.renforcees? 1.3+.08*Math.max(0,toolLvl('renforcees')-1) : 1);
+    if(player.g.userData.mats && player.g.userData.mats.scissor){
+      var scM=player.g.userData.mats.scissor, lvS=toolLvl('renforcees');
+      var scCol=[0,0xb0bec5,0xeceff1,0xffd54f,0x80deea];
+      if(upgrades.renforcees && lvS>=5){
+        scM.userData.rainbow=true;
+        if(standMats.indexOf(scM)<0) standMats.push(scM);
+      } else {
+        scM.userData.rainbow=false;
+        var si=standMats.indexOf(scM); if(si>=0) standMats.splice(si,1);
+        scM.color.setHex(upgrades.renforcees? scCol[lvS] : 0x9fb2c9);
+      }
+    }
     player.sc.children.forEach(function(m2){ if(m2.userData.isHand) m2.material.color.setHex(upgrades.gants? 0xf0c419:0x8a6d3b); });
     if(player.g.userData.basket) player.g.userData.basket.visible=!!upgrades.panier;
     if(player.g.userData.boots) player.g.userData.boots.forEach(function(b2){ b2.visible=!!upgrades.bottes; });
@@ -3433,6 +3447,13 @@ window.Game3D = (function(){
           '<div class="pprice">'+((owned&&pr!=null)? '\u2b50 '+pr : it.price)+' \ud83e\ude99</div>'+pCardBtn(it)+'</div>';
       }).join('');
     }
+    if(t.id==='deco'){
+      var dn=decoCount();
+      html='<div class="pcard r-epi" style="grid-column:1/-1"><span class="rtag r-epi">Prestige</span>'+
+        '<div class="pico">'+itemIcon('dec_statue','')+'</div><div class="pname">Prestige de la ferme</div>'+
+        '<div class="pdesc">'+(dn>0? dn+' d\u00e9coration(s) pos\u00e9e(s) : +'+(dn*2)+'% de pi\u00e8ces sur chaque case tondue' : 'Chaque d\u00e9coration pos\u00e9e donne +2% de pi\u00e8ces en plus \u00e0 chaque case tondue')+'</div>'+
+        '<div class="pprice">'+(dn*2)+' %</div></div>'+html;
+    }
     sp.innerHTML=html;
     bindShop();
   }
@@ -3628,6 +3649,7 @@ window.Game3D = (function(){
       var it=LGT.SHOP.filter(function(x){return x.id===id;})[0]; if(!it) return;
       var owned2=!!upgrades[it.id], lv=toolLvl(it.id), pr=upPrice(it.id), need=MINLVL[it.id]||1;
       rar=pRarity(it.price); price=it.price; ic=itemIcon(it.id,''); name=it.name; desc=it.desc; stat=pStats(it.id);
+      if(DECO.indexOf(it.id)>=0) stat=['Bonus prestige','+2% de pi\u00e8ces par case tondue'];
       extra=(UPLVL[it.id]&&owned2)? '<div class="pup">\u2b50 Niveau '+lv+'/5'+(pr!=null? ' \u2014 suivant : '+upDesc(it.id) : ' \u2014 maximum atteint')+'</div>' : '';
       if(BOOSTIDS.indexOf(it.id)>=0){
         var st=boostStock(it.id);
