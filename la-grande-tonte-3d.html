@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v35 — rendu plus chaleureux : couleurs plus vivantes, halo du soleil, lampes et or qui brillent — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v36 — vraie vegetation : chenes, bouleaux, pommiers, pins, buissons, fougeres, hautes herbes, roseaux au bord de l'eau et petits cailloux, feuillages qui dansent au vent, compteur FPS dans le pause — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -212,6 +212,7 @@
 
   <div id="prompt" onclick="Game3D.openShop()"></div>
   <button id="boatBtn" class="hudbtn" style="display:none; position:absolute; left:50%; bottom:150px; transform:translateX(-50%); z-index:7" onclick="Game3D.toggleBoat()">⛵ Monter</button>
+    <div id="fpsBox" style="display:none; position:absolute; top:54px; left:50%; transform:translateX(-50%); background:rgba(255,255,255,.88); border:2px solid #1d1d1d; border-radius:10px; padding:2px 10px; font-weight:700; z-index:7; pointer-events:none">60 FPS</div>
 
   <div id="shop" class="overlay">
     <div id="shopPanel">
@@ -238,6 +239,7 @@
           <button class="bigbtn" id="vdm" style="width:auto; flex:1; margin:0" onclick="Game3D.setViewDist('m')">🌄 Moyenne</button>
           <button class="bigbtn" id="vdl" style="width:auto; flex:1; margin:0" onclick="Game3D.setViewDist('l')">🌍 Longue</button>
         </div>
+        <button class="bigbtn" id="fpsBtn" onclick="Game3D.toggleFps()">📊 Compteur FPS : OFF</button>
         <button class="bigbtn" id="pSnd" onclick="toggleSound()">🔊 Son : ON</button>
         <button class="bigbtn" onclick="Game3D.replayIntro()">🎬 Revoir l’intro</button>
         <button class="bigbtn" onclick="Game3D.openStats()">📊 Succès &amp; stats</button>
@@ -557,6 +559,8 @@ window.Game3D = (function(){
   var celebT=0;
   var chunks=[], chunkCols=0, cellChunk=null, cellStart=null, chunkT=0;
   var pathMask=null, pathPts=null;
+  var vegSway=[], fpsOn=false, fpsFrames=0, fpsT=0;
+  try{ fpsOn=localStorage.getItem('lgt3d-fps')==='1'; }catch(e){}
   var viewDist='m'; try{ var _vd=localStorage.getItem('lgt3d-viewdist'); if(_vd==='c'||_vd==='m'||_vd==='l') viewDist=_vd; }catch(e){}
   var tmpM4=null, zeroM4=null;
   var boatG=null, boating=false, miniProps=[], gulls=[], fishes=[], fishT=3;
@@ -918,21 +922,47 @@ window.Game3D = (function(){
       return px*px+pz*pz<6.25;
     }
     var trunkM=new THREE.MeshStandardMaterial({map:imgTex('tx:realtrunk','wood',1,2), roughness:.9});
+    var birchM=new THREE.MeshStandardMaterial({color:0xf2ede0, roughness:.85});
     var greens=[0x4e9b4a,0x63b356,0x3f8f2a,0x5aa84f];
-    for(i=0;i<22;i++){
-      var sp=rimSpot(.93,1.0), tries=0;
-      while(tries++<8 && ((shopPos && (sp.x-sx0)*(sp.x-sx0)+(sp.z-sz0)*(sp.z-sz0)<20) || nearPath(sp))) sp=rimSpot(.93,1.0);
-      var tk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.15,7), trunkM);
-      tk.position.set(sp.x,.57,sp.z); tk.rotation.y=Math.random()*3; tk.rotation.z=(Math.random()-.5)*.12;
-      scene.add(tk);
-      var cg=new THREE.Group(); cg.position.set(sp.x,1.45,sp.z);
-      for(var p2=0;p2<3;p2++){
-        var tv=new THREE.Mesh(new THREE.SphereGeometry(.55+Math.random()*.3,8,6), matF(greens[(i+p2)%greens.length]));
-        tv.position.set((Math.random()-.5)*.55, .1+p2*.32, (Math.random()-.5)*.55);
-        tv.scale.y=.85;
-        cg.add(tv);
+    var NTR=quality==='h'? 30 : quality==='m'? 24 : 14;
+    var planted=0, clus=0;
+    function spotClear(minShop){ var s=rimSpot(.8,1.0), t2=0;
+      while(t2++<10 && ((shopPos && (s.x-sx0)*(s.x-sx0)+(s.z-sz0)*(s.z-sz0)<minShop) || nearPath(s))) s=rimSpot(.8,1.0);
+      return s; }
+    function makeTree(kind){
+      var g=new THREE.Group(), tk;
+      if(kind===1){ tk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,1.2,7), birchM); }
+      else if(kind===3){ tk=new THREE.Mesh(new THREE.CylinderGeometry(.10,.16,1.0,7), trunkM); }
+      else { tk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.15,7), trunkM); }
+      tk.position.y=.55; tk.rotation.z=(Math.random()-.5)*.1; g.add(tk);
+      var cg=new THREE.Group(); cg.position.y=kind===3? .95 : 1.42; g.add(cg);
+      var k;
+      if(kind===3){
+        for(k=0;k<3;k++){ var cn=new THREE.Mesh(new THREE.ConeGeometry(.72-k*.18,.62,8), matF([0x2f6b33,0x35713a,0x2a5f2e][k]));
+          cn.position.y=.1+k*.42; cg.add(cn); }
+      } else {
+        var cols= kind===1? [0x7cc26a,0x8fd47e,0x6bb25c] : greens;
+        var n2= kind===0? 4:3;
+        for(k=0;k<n2;k++){
+          var tv=new THREE.Mesh(new THREE.SphereGeometry((kind===0? .62:.48)+Math.random()*.26,8,6), matF(cols[(k+(kind===1?1:0))%cols.length]));
+          tv.position.set((Math.random()-.5)*.6, .08+k*.3, (Math.random()-.5)*.6);
+          tv.scale.y=.85; cg.add(tv);
+          if(kind===2 && k>0){ var fr=new THREE.Mesh(new THREE.SphereGeometry(.075,6,5), matF(0xd84b3f));
+            fr.position.set((Math.random()-.5)*.7, .15+Math.random()*.5, (Math.random()-.5)*.7); cg.add(fr); }
+        }
       }
-      scene.add(cg);
+      vegSway.push({o:cg, ph:Math.random()*6.28, amp:.028});
+      return g;
+    }
+    while(planted<NTR && clus<40){
+      clus++;
+      var base=spotClear(22), n3=1+Math.floor(Math.random()*3), kind=Math.floor(Math.random()*4);
+      for(var tt=0; tt<n3 && planted<NTR; tt++){
+        var sp= tt===0? base : {x:base.x+(Math.random()-.5)*4.4, z:base.z+(Math.random()-.5)*4.4};
+        var tr=makeTree(tt===0? kind : Math.floor(Math.random()*4));
+        tr.position.set(sp.x,0,sp.z); tr.rotation.y=Math.random()*3;
+        scene.add(tr); planted++;
+      }
     }
     var rockM=new THREE.MeshStandardMaterial({map:imgTex('tx:realrock','rock',1,1), roughness:.95});
     for(i=0;i<22;i++){
@@ -942,6 +972,18 @@ window.Game3D = (function(){
       rk.rotation.set(Math.random()*3,Math.random()*3,0); rk.scale.y=.7;
       scene.add(rk);
     }
+    var NST=quality==='h'? 42 : quality==='m'? 28 : 14;
+    var stoneM=new THREE.MeshStandardMaterial({map:imgTex('tx:realrock','rock',1,1), roughness:.95});
+    var stones=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.09,0), stoneM, NST);
+    var _m4=new THREE.Matrix4(), _q=new THREE.Quaternion(), _v3=new THREE.Vector3(), _s3=new THREE.Vector3();
+    for(i=0;i<NST;i++){
+      var stp=rimSpot(.82,1.0);
+      _v3.set(stp.x,.05,stp.z); _q.setFromEuler(new THREE.Euler(Math.random()*3,Math.random()*3,0));
+      _s3.setScalar(.6+Math.random()*.9); _s3.y*=.7;
+      stones.setMatrixAt(i, _m4.compose(_v3,_q,_s3));
+    }
+    stones.instanceMatrix.needsUpdate=true;
+    scene.add(stones);
     for(i=0;i<36;i++){
       var sp3=rimSpot(.8,.98);
       var fl=new THREE.Group();
@@ -979,6 +1021,66 @@ window.Game3D = (function(){
       }
       bg.position.set(bp.x,0,bp.z); scene.add(bg);
     }
+    var NFERN=quality==='h'? 6 : quality==='m'? 4 : 2;
+    var fernM=matF(0x3e8e3a);
+    for(i=0;i<NFERN;i++){
+      var fc=rimSpot(.75,.95), k4=0;
+      while(k4++<6 && ((shopPos && (fc.x-sx0)*(fc.x-sx0)+(fc.z-sz0)*(fc.z-sz0)<14) || nearPath(fc))) fc=rimSpot(.75,.95);
+      for(var ff=0; ff<5; ff++){
+        var fg2=new THREE.Mesh(new THREE.ConeGeometry(.09,.55,5), fernM);
+        var aa=(ff/5)*6.28+Math.random()*.4;
+        fg2.position.set(fc.x+Math.cos(aa)*.14,.24,fc.z+Math.sin(aa)*.14);
+        fg2.rotation.set(Math.sin(aa)*.7,0,-Math.cos(aa)*.7);
+        scene.add(fg2);
+        vegSway.push({o:fg2, ph:Math.random()*6.28, amp:.05});
+      }
+    }
+    var NTUF=quality==='h'? 44 : quality==='m'? 30 : 14;
+    var tuftM=matF(0x5fae4e);
+    for(i=0;i<NTUF;i++){
+      var cell=open[Math.floor(Math.random()*open.length)];
+      if(!cell) break;
+      var pc3=colOf(cell[0],cell[1]);
+      if(shopPos && (pc3.x-sx0)*(pc3.x-sx0)+(pc3.z-sz0)*(pc3.z-sz0)<14) continue;
+      if(nearPath(pc3)) continue;
+      var tg=new THREE.Group();
+      for(var k5=0;k5<3;k5++){
+        var bl=new THREE.Mesh(new THREE.ConeGeometry(.035,.4+Math.random()*.2,4), tuftM);
+        bl.position.set((Math.random()-.5)*.16,.2,(Math.random()-.5)*.16);
+        bl.rotation.z=(Math.random()-.5)*.35; tg.add(bl);
+      }
+      tg.position.set(pc3.x+(Math.random()-.5)*.7,0,pc3.z+(Math.random()-.5)*.7);
+      scene.add(tg);
+      vegSway.push({o:tg, ph:Math.random()*6.28, amp:.045});
+    }
+    var edge=[];
+    for(var r3=0;r3<isle.rows;r3+=2) for(var c3=0;c3<isle.cols;c3+=2){
+      if(isle.tiles[r3][c3]!=='x') continue;
+      if((r3>0&&isle.tiles[r3-1][c3]==='g')||(r3<isle.rows-1&&isle.tiles[r3+1][c3]==='g')||(c3>0&&isle.tiles[r3][c3-1]==='g')||(c3<isle.cols-1&&isle.tiles[r3][c3+1]==='g')) edge.push([c3,r3]);
+    }
+    var NREED=quality==='h'? 16 : quality==='m'? 11 : 6;
+    var reedM=matF(0x6f9e4a), tipM=mat(0x8a6d3b);
+    for(i=0;i<NREED && edge.length;i++){
+      var e2=edge[Math.floor(Math.random()*edge.length)], ep=colOf(e2[0],e2[1]);
+      if(shopPos && (ep.x-sx0)*(ep.x-sx0)+(ep.z-sz0)*(ep.z-sz0)<12) continue;
+      var rg=new THREE.Group();
+      for(var k6=0;k6<5;k6++){
+        var rd=new THREE.Mesh(new THREE.CylinderGeometry(.02,.03,.75+Math.random()*.3,4), reedM);
+        var ra2=(k6/5)*6.28;
+        rd.position.set(Math.cos(ra2)*.12,.42,Math.sin(ra2)*.12);
+        rd.rotation.z=(Math.random()-.5)*.2; rd.rotation.x=(Math.random()-.5)*.2; rg.add(rd);
+        if(k6<2){ var tp=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.16,5), tipM);
+          tp.position.set(rd.position.x,rd.position.y+.42,rd.position.z); rg.add(tp); }
+      }
+      rg.position.set(ep.x,0,ep.z);
+      scene.add(rg);
+      vegSway.push({o:rg, ph:Math.random()*6.28, amp:.06});
+    }
+  }
+  function tickVeg(){
+    for(var i=0;i<vegSway.length;i++){ var v=vegSway[i]; if(!v.o.visible) continue;
+      v.o.rotation.z=Math.sin(swayT*1.1+v.ph)*v.amp;
+      v.o.rotation.x=Math.cos(swayT*.85+v.ph)*v.amp*.7; }
   }
   function cloudTex(){
     return makeTex('tx:cloud',256,128,function(x,w,h){
@@ -2938,6 +3040,8 @@ window.Game3D = (function(){
     var dt=Math.min(.05, now-(last||now) || .016);
     last=now;
     swayT+=dt;
+    fpsFrames++; fpsT+=dt;
+    if(fpsOn && fpsT>=.5){ var fb=el('fpsBox'); if(fb) fb.textContent=Math.round(fpsFrames/fpsT)+' FPS'; fpsFrames=0; fpsT=0; }
     if(moving){
       mvT+=dt/mvDur;
       if(mvT>=1){ arrive(); if(held) tryStep(held); }
@@ -2973,7 +3077,7 @@ window.Game3D = (function(){
     if(vm&&fps) vm.rotation.x=-.15-Math.abs(swing)*.9;
     tickSheep(dt); tickRobot(dt,swayT); tickBoss(dt); tickParts(dt); tickFarm(dt); tickStand(dt,swayT); tickButterflies(dt,swayT); tickBirds(dt,swayT); tickShoots(dt);
     tickRegrow(dt); tickEvents(dt); tickCoins3d(dt); tickGolden(dt); tickLetters(dt);
-    tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn();
+    tickVeg(); tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn();
     chunkT-=dt; if(chunkT<=0){ chunkT=.25; var fw=scene.fog? scene.fog.far+6:44;
       var dN=fw*.5, dF=fw*.95;
       chunks.forEach(function(ck){ if(!ck) return;
@@ -3053,7 +3157,10 @@ window.Game3D = (function(){
     if(typeof THREE==='undefined'){ lgtError(new Error('three.js introuvable (CDN bloqué)')); return; }
     try{ boot(); }catch(e){ lgtError(e); }
   });
-  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, replayIntro:replayIntro, boatInfo:function(){ return boatG? {x:boatG.position.x, y:boatG.position.y, z:boatG.position.z, boating:boating} : null; } };
+  function applyFps(){ var fb=el('fpsBox'); if(fb) fb.style.display=fpsOn? 'block':'none'; var b=document.getElementById('fpsBtn'); if(b) b.textContent='\ud83d\udcca Compteur FPS : '+(fpsOn? 'ON':'OFF'); }
+  function toggleFps(){ fpsOn=!fpsOn; try{ localStorage.setItem('lgt3d-fps', fpsOn? '1':'0'); }catch(e){} applyFps(); }
+  applyFps();
+  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, replayIntro:replayIntro, toggleFps:toggleFps, boatInfo:function(){ return boatG? {x:boatG.position.x, y:boatG.position.y, z:boatG.position.z, boating:boating} : null; } };
 })();
 </script>
 </body>
