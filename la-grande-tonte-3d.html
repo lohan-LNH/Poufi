@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v37 — nuages en 3 couches avec ombres qui glissent sur la prairie, pollen dans les rayons de soleil, petale de fleurs portes par le vent, poussiere lumineuse, plus de brins d'herbe a la tonte, etoiles dorees a la montee de niveau — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v38 — mer plus belle : eau turquoise qui fonce au large, vagues animees, reflets du soleil et de la lune sur l'eau, eau transparente pres de la plage ou l'on voit le fond, ecume autour des nouveaux rochers marins — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -527,7 +527,7 @@ window.Game3D = (function(){
   function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady, minis:isle.minis, grass:isle.grass, total:isle.total} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, intro:introDone})); }catch(e){} }
   function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
   var xp=0, lvl=1, ach={}, stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
-  var combo=0, comboT=0, quests=[], boss=null, weeds=[], parts=[], texCache={}, hemi=null, stars=null, moon=null, farmSpin=null, vane=null, chickens=[], bossDone=false, gameEnded=false, standG=null, standItems=[], standMats=[], skyDomes=[], foamA=null, foamB=null, butterflies=[], sun=null, sunHalo=null, birds=[], shoots=[];
+  var combo=0, comboT=0, quests=[], boss=null, weeds=[], parts=[], texCache={}, hemi=null, stars=null, moon=null, farmSpin=null, vane=null, chickens=[], bossDone=false, gameEnded=false, standG=null, standItems=[], standMats=[], skyDomes=[], foamA=null, foamB=null, seaFoams=[], butterflies=[], sun=null, sunHalo=null, birds=[], shoots=[];
   var coins3d=[], letterSprs=[], goldenG=null, miniBoss=null, stormT=0, eventT=55, letters={};
   var weather='sun', weatherT=100, rainPts=null, dogG=null, wildSheep=[];
   var TOOLUP={ souffleur:{price:120, desc:'attire de plus loin et plus vite'},
@@ -719,18 +719,25 @@ window.Game3D = (function(){
     dir.shadow.bias=-.0005;
     scene.add(dir); scene.add(dir.target);
     dl=dir;
-    var seaMat=new THREE.MeshStandardMaterial({map:seaTex(), roughness:.28, metalness:.18, color:0xffffff});
+    var segQ=quality==='h'? 64 : quality==='m'? 44 : 26;
+    var seaMat=new THREE.MeshStandardMaterial({map:seaTex(), roughness:.22, metalness:.22, color:0xffffff, transparent:true});
     seaMat.onBeforeCompile=function(sh){
       sh.uniforms.uTime={value:0};
-      sh.vertexShader='uniform float uTime;\nvarying vec3 vWp;\n'+sh.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\nvec4 swp=(modelMatrix*vec4(position,1.0));\ntransformed.z+=sin(uTime*1.2+swp.x*.15)*.07;\ntransformed.z+=sin(uTime*.8+swp.y*.11)*.05;\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
-      sh.fragmentShader='varying vec3 vWp;\nuniform vec3 uTint;\n'+sh.fragmentShader.replace('#include <color_fragment>',
-        '#include <color_fragment>\nfloat dd=length(vWp.xz);\ndiffuseColor.rgb*=mix(vec3(.34,.82,.74),vec3(.10,.30,.62),clamp((dd-45.0)/80.0,0.0,1.0))*uTint;');
+      sh.uniforms.uSunDir={value:new THREE.Vector3(0,1,0)};
+      sh.uniforms.uMoonDir={value:new THREE.Vector3(0,1,0)};
+      sh.uniforms.uNight={value:0};
       sh.uniforms.uTint={value:new THREE.Vector3(1,1,1)};
+      sh.vertexShader='uniform float uTime;\nvarying vec3 vWp;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nvec4 swp=(modelMatrix*vec4(position,1.0));\ntransformed.z+=sin(uTime*1.2+swp.x*.15)*.08;\ntransformed.z+=sin(uTime*.8+swp.y*.11)*.05;\ntransformed.z+=sin(uTime*1.7+swp.x*.3+swp.y*.2)*.04;\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
+      sh.fragmentShader='varying vec3 vWp;\nuniform vec3 uTint;\nuniform vec3 uSunDir;\nuniform vec3 uMoonDir;\nuniform float uNight;\n'+sh.fragmentShader.replace('#include <color_fragment>',
+        '#include <color_fragment>\nfloat dd=length(vWp.xz);\nfloat dk=clamp((dd-44.0)/30.0,0.0,1.0);\nvec3 cSho=vec3(.44,.86,.80);\nvec3 cMid=vec3(.16,.52,.70);\nvec3 cDep=vec3(.05,.20,.52);\ndiffuseColor.rgb*=mix(mix(cSho,cMid,dk),cDep,clamp((dd-70.0)/90.0,0.0,1.0))*uTint;\nfloat wv=sin(vWp.x*.34+uTime*1.1)+sin(vWp.z*.27-uTime*.8)+sin((vWp.x+vWp.z)*.15+uTime*.55);\ndiffuseColor.rgb*=1.0+wv*.035;\nfloat spk=pow(max(sin(vWp.x*1.35+uTime*2.1)*sin(vWp.z*1.55-uTime*1.7),0.0),10.0);\ndiffuseColor.rgb+=vec3(.5,.6,.6)*spk*.4;\nvec3 vDir=normalize(vWp-cameraPosition);\nfloat gl1=pow(max(dot(reflect(-normalize(uSunDir),vec3(0.0,1.0,0.0)),vDir),0.0),90.0)*(1.0-uNight);\ndiffuseColor.rgb+=vec3(1.0,.88,.62)*gl1*.85;\nfloat gl2=pow(max(dot(reflect(-normalize(uMoonDir),vec3(0.0,1.0,0.0)),vDir),0.0),140.0)*uNight;\ndiffuseColor.rgb+=vec3(.75,.82,1.0)*gl2*.9;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',
+        '#include <dithering_fragment>\ngl_FragColor.a=mix(.58,1.0,clamp((dd-45.0)/22.0,0.0,1.0));');
       seaMat.userData.shader=sh;
     };
-    sea=new THREE.Mesh(new THREE.PlaneGeometry(600,600), seaMat);
+    sea=new THREE.Mesh(new THREE.PlaneGeometry(600,600,segQ,segQ), seaMat);
     sea.rotation.x=-Math.PI/2; sea.position.y=-.55; sea.receiveShadow=true; scene.add(sea);
+    buildSeaRocks();
     var gw=isle.cols*TILE, gh=isle.rows*TILE;
     var rx=(isle.cols/2)*.76+1.6, rz=(isle.rows/2)*.76+1.6;
     base=new THREE.Mesh(new THREE.CylinderGeometry(rx, rx+1.1, 1.2, 40), new THREE.MeshStandardMaterial({map:imgTex('tx:realcliff','dirt',8,1), roughness:.95}));
@@ -804,7 +811,8 @@ window.Game3D = (function(){
     if(stars) stars.visible=n;
     if(moon) moon.visible=n;
     skyDomes.forEach(function(d,i){ d.visible=(i===ki); });
-    if(foamA){ foamA.visible=!n; foamB.visible=!n; }
+    if(foamA){ foamA.visible=!n; foamB.visible=!n; if(foamC) foamC.visible=!n; }
+    for(var sf2=0; sf2<seaFoams.length; sf2++) seaFoams[sf2].visible=!n;
     butterflies.forEach(function(b2){ b2.visible=!n; });
     if(sun){ sun.visible=!n; var sp=SUNPOS[ki]; if(sp) sun.position.set(sp[0],sp[1],sp[2]); }
     if(sunHalo){ sunHalo.visible=(!n && quality!=='b'); var sp2=SUNPOS[ki]; if(sp2) sunHalo.position.set(sp2[0],sp2[1],sp2[2]); }
@@ -815,6 +823,12 @@ window.Game3D = (function(){
     var gt=ki===3? [.42,.52,.85] : ki===2? [1.05,.85,.72] : ki===0? [1.05,.92,.8] : [1,1,1];
     if(grassMat && grassMat.userData.shader) grassMat.userData.shader.uniforms.uTint.value.set(gt[0],gt[1],gt[2]);
     if(sea && sea.material.userData.shader) sea.material.userData.shader.uniforms.uTint.value.set(gt[0],gt[1],gt[2]);
+    if(sea && sea.material.userData.shader){
+      var su=sea.material.userData.shader.uniforms;
+      var sp3=SUNPOS[ki]; if(sp3) su.uSunDir.value.set(sp3[0],sp3[1],sp3[2]).normalize();
+      if(moon) su.uMoonDir.value.copy(moon.position);
+      su.uNight.value=n?1:0;
+    }
   }
   function colTex(c){
     if(!texCache[c]){ var cn=document.createElement('canvas'); cn.width=cn.height=32; var x=cn.getContext('2d');
@@ -1500,7 +1514,7 @@ window.Game3D = (function(){
     });
   }
   function buildFoam(){
-    foamA=null; foamB=null;
+    foamA=null; foamB=null; foamC=null;
     var rx=(isle.cols/2)*.76+2.1, rz=(isle.rows/2)*.76+2.1, R0=(rx+rz)/2;
     foamA=new THREE.Mesh(new THREE.TorusGeometry(R0,.28,8,56), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.28, depthWrite:false}));
     foamA.rotation.x=Math.PI/2; foamA.position.y=-.48; foamA.userData.sky=true; scene.add(foamA);
@@ -1508,6 +1522,34 @@ window.Game3D = (function(){
     foamB.rotation.x=Math.PI/2; foamB.position.y=-.45; foamB.userData.sky=true; scene.add(foamB);
     foamA.userData.ax=(rx+.8)/R0; foamA.userData.az=(rz+.8)/R0;
     foamB.userData.ax=(rx+1.25)/R0; foamB.userData.az=(rz+1.25)/R0;
+    foamC=new THREE.Mesh(new THREE.TorusGeometry(R0+1.2,.55,8,56), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.09, depthWrite:false}));
+    foamC.rotation.x=Math.PI/2; foamC.position.y=-.5; foamC.userData.sky=true; scene.add(foamC);
+    foamC.userData.ax=(rx+1.7)/R0; foamC.userData.az=(rz+1.7)/R0;
+  }
+  function buildSeaRocks(){
+    seaFoams=[];
+    if(quality==='b') return;
+    var NR=quality==='h'? 9 : 6;
+    var rockM=new THREE.MeshStandardMaterial({map:imgTex('tx:realrock','rock',1,1), roughness:.95});
+    var a=(isle.cols/2)*.76+1.2, b=(isle.rows/2)*.76+1.2, placed=0, tries=0;
+    while(placed<NR && tries++<30){
+      var ang=Math.random()*6.283, f=1.22+Math.random()*.32;
+      var px=Math.cos(ang)*a*f, pz=Math.sin(ang)*b*f;
+      var bad=false;
+      if(isle.minis) for(var mi=0; mi<isle.minis.length; mi++){
+        var mp=colOf(isle.minis[mi].c, isle.minis[mi].r);
+        if((mp.x-px)*(mp.x-px)+(mp.z-pz)*(mp.z-pz)<196) bad=true;
+      }
+      if(bad) continue;
+      var rk=new THREE.Mesh(new THREE.IcosahedronGeometry(.7+Math.random()*.9,0), rockM);
+      rk.position.set(px,-.15+Math.random()*.1,pz);
+      rk.rotation.set(Math.random()*3,Math.random()*3,Math.random());
+      rk.scale.y=.75; scene.add(rk);
+      var fm2=new THREE.Mesh(new THREE.TorusGeometry(1.05+Math.random()*.55,.16,7,20), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.3, depthWrite:false}));
+      fm2.rotation.x=Math.PI/2; fm2.position.set(px,-.5,pz);
+      fm2.userData.ph=Math.random()*6.28; scene.add(fm2);
+      seaFoams.push(fm2); placed++;
+    }
   }
   function buildButterflies(){
     butterflies=[];
@@ -3172,6 +3214,8 @@ window.Game3D = (function(){
     if(sea && sea.material.map){ sea.material.map.offset.x=Math.sin(swayT*.05)*.06; sea.material.map.offset.y=swayT*.01; }
     if(sea && sea.material.userData.shader) sea.material.userData.shader.uniforms.uTime.value=swayT;
     if(foamA){ var fs1=1+Math.sin(swayT*1.3)*.015; foamA.scale.set(fs1*foamA.userData.ax, foamA.userData.az, fs1); var fs2=1+Math.sin(swayT*1.3+2.1)*.022; foamB.scale.set(fs2*foamB.userData.ax, foamB.userData.az, fs2); foamA.material.opacity=.20+Math.sin(swayT*1.3)*.09; foamB.material.opacity=.11+Math.sin(swayT*1.3+2.1)*.07; }
+    if(foamC){ var fs3=1+Math.sin(swayT*1.1+1.2)*.03; foamC.scale.set(fs3*foamC.userData.ax, foamC.userData.az, fs3); foamC.material.opacity=.07+Math.sin(swayT*1.1+1.2)*.04; }
+    for(var sf3=0; sf3<seaFoams.length; sf3++){ var fm3=seaFoams[sf3]; var fq=1+Math.sin(swayT*1.6+fm3.userData.ph)*.16; fm3.scale.set(fq,fq,1); fm3.material.opacity=.22+Math.sin(swayT*1.6+fm3.userData.ph)*.12; }
     renderer.render(scene,camera);
   }
   function boot(){
