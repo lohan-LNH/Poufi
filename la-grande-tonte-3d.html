@@ -163,7 +163,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v45 — lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v46 — panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -216,6 +216,7 @@
   <div id="prompt" onclick="Game3D.openShop()"></div>
   <button id="boatBtn" class="hudbtn" style="display:none; position:absolute; left:50%; bottom:150px; transform:translateX(-50%); z-index:7" onclick="Game3D.toggleBoat()">⛵ Monter</button>
     <div id="fpsBox" style="display:none; position:absolute; top:54px; left:50%; transform:translateX(-50%); background:rgba(255,255,255,.88); border:2px solid #1d1d1d; border-radius:10px; padding:2px 10px; font-weight:700; z-index:7; pointer-events:none">60 FPS</div>
+  <div id="dbgBox" style="display:none; position:absolute; top:90px; left:8px; background:rgba(255,255,255,.93); border:2px solid #1d1d1d; border-radius:10px; padding:6px 12px; font-size:.8em; font-weight:700; z-index:7; pointer-events:none; line-height:1.55; white-space:nowrap"></div>
 
   <div id="shop" class="overlay">
     <div id="shopPanel">
@@ -228,7 +229,8 @@
 
   <div id="pause" class="overlay">
     <div id="shopPanel" style="max-width:430px">
-      <h2>⏸ Pause</h2>
+      <h2 id="pauseTitle">⏸ Pause</h2>
+      <div style="font-size:.68em; opacity:.55; text-align:center; margin:-4px 0 4px">appui long 2 s ici → panneau debug perf</div>
       <div class="items" style="margin-top:10px">
         <button class="bigbtn" onclick="Game3D.resume()">▶ Reprendre</button>
         <div style="display:flex; gap:6px; margin-top:6px">
@@ -570,7 +572,7 @@ window.Game3D = (function(){
   var celebT=0;
   var chunks=[], chunkCols=0, cellChunk=null, cellStart=null, chunkT=0;
   var pathMask=null, pathPts=null;
-  var vegSway=[], fpsOn=false, fpsFrames=0, fpsT=0, dustP=null, petals=[], petalT=0;
+  var vegSway=[], fpsOn=false, fpsFrames=0, fpsT=0, dustP=null, petals=[], petalT=0, dbgOn=false, dbgFrames=0, dbgT=0, dbgTxt='';
   try{ fpsOn=localStorage.getItem('lgt3d-fps')==='1'; }catch(e){}
   var viewDist='m'; try{ var _vd=localStorage.getItem('lgt3d-viewdist'); if(_vd==='c'||_vd==='m'||_vd==='l') viewDist=_vd; }catch(e){}
   var tmpM4=null, zeroM4=null;
@@ -3304,6 +3306,13 @@ window.Game3D = (function(){
       if(fps || phase!=='play') return;
       camH=Math.max(4.5, Math.min(17, camH+e.deltaY*.012));
     }, {passive:true});
+    var pt=el('pauseTitle');
+    if(pt){ var ptTm=null;
+      var ptUp=function(){ if(ptTm){ clearTimeout(ptTm); ptTm=null; } };
+      pt.addEventListener('pointerdown',function(e){ e.preventDefault(); if(ptTm) return;
+        ptTm=setTimeout(function(){ ptTm=null; dbgOn=!dbgOn; var db=el('dbgBox'); if(db) db.style.display=dbgOn? 'block':'none'; },2000); });
+      pt.addEventListener('pointerup',ptUp); pt.addEventListener('pointerleave',ptUp); pt.addEventListener('pointercancel',ptUp);
+    }
     window.addEventListener('resize',fit);
   }
   function fit(){
@@ -3322,6 +3331,13 @@ window.Game3D = (function(){
     swayT+=dt;
     fpsFrames++; fpsT+=dt;
     if(fpsOn && fpsT>=.5){ var fb=el('fpsBox'); if(fb) fb.textContent=Math.round(fpsFrames/fpsT)+' FPS'; fpsFrames=0; fpsT=0; }
+    if(dbgOn){ dbgFrames++; dbgT+=dt;
+      if(dbgT>=.5){ var dfps=Math.round(dbgFrames/dbgT); dbgFrames=0; dbgT=0;
+        var db=el('dbgBox');
+        if(db){ if(renderer && renderer.info){ var ri=renderer.info;
+          dbgTxt='DEBUG PERF<br>FPS : '+dfps+'<br>Image : '+(dfps>0? Math.round(1000/dfps):0)+' ms<br>Dessins : '+ri.render.calls+'<br>Triangles : '+ri.render.triangles+'<br>Textures : '+ri.memory.textures+'<br>Géométries : '+ri.memory.geometries;
+          if(db.innerHTML!==dbgTxt) db.innerHTML=dbgTxt; } } } }
+    else { dbgFrames=0; dbgT=0; }
     var wantSprint=(shiftDown||(joy.on&&Math.hypot(joy.x,joy.y)>.9)) && !boating && phase==='play';
     sprinting=wantSprint && stam>0 && !stamLock;
     if(sprinting && moving) stam=Math.max(0,stam-dt*26);
