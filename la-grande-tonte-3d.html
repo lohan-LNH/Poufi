@@ -2463,7 +2463,7 @@ window.Game3D = (function(){
       if(player.g) player.g.visible=true;
     }
   }
-  var boatRdt=.016;
+  var boatRdt=.016, boatStuck=0;
   function tickBoat(dt){
     if(!boatG||!boating) return;
     var rdt=boatRdt;
@@ -2484,16 +2484,30 @@ window.Game3D = (function(){
     }
     var sp=9.5;
     if(vx||vz){
-      var nx=boatG.position.x+vx*sp*rdt, nz=boatG.position.z+vz*sp*rdt;
-      if(isWaterPoint(nx,nz)){ boatG.position.x=nx; boatG.position.z=nz; }
-      else if(isWaterPoint(nx,boatG.position.z)){ boatG.position.x=nx; }
-      else if(isWaterPoint(boatG.position.x,nz)){ boatG.position.z=nz; }
-      var ty2=Math.atan2(vx,vz);
-      var dy2=ty2-boatG.rotation.y; while(dy2>Math.PI) dy2-=6.283; while(dy2<-Math.PI) dy2+=6.283;
-      boatG.rotation.y+=dy2*Math.min(1,rdt*5);
-      if(boatG.userData.sail) boatG.userData.sail.rotation.y=Math.sin(swayT*3)*.1;
-      if(Math.random()<rdt*4) spawnParts(boatG.position.x+(Math.random()-.5)*2.2, 0, boatG.position.z+(Math.random()-.5)*2.2, '#e8f6ff', 1, .8);
-    }
+      var ang=Math.atan2(vx,vz), offs=[0,.5,-.5,1,-1,1.6,-1.6], moved2=false;
+      for(var ai=0;ai<offs.length&&!moved2;ai++){
+        var a2=ang+offs[ai], tx2=Math.sin(a2), tz2=Math.cos(a2);
+        var nx2=boatG.position.x+tx2*sp*rdt, nz2=boatG.position.z+tz2*sp*rdt;
+        if(isWaterPoint(nx2,nz2)){ boatG.position.x=nx2; boatG.position.z=nz2; vx=tx2; vz=tz2; moved2=true; }
+      }
+      if(moved2){
+        var ty2=Math.atan2(vx,vz);
+        var dy2=ty2-boatG.rotation.y; while(dy2>Math.PI) dy2-=6.283; while(dy2<-Math.PI) dy2+=6.283;
+        boatG.rotation.y+=dy2*Math.min(1,rdt*5);
+        if(boatG.userData.sail) boatG.userData.sail.rotation.y=Math.sin(swayT*3)*.1;
+        if(Math.random()<rdt*4) spawnParts(boatG.position.x+(Math.random()-.5)*2.2, 0, boatG.position.z+(Math.random()-.5)*2.2, '#e8f6ff', 1, .8);
+        boatStuck=0;
+      } else {
+        boatStuck+=rdt;
+        if(boatStuck>1.2){
+          for(var bi=0;bi<8;bi++){
+            var ba=bi*Math.PI/4, bx=boatG.position.x+Math.sin(ba)*2, bz=boatG.position.z+Math.cos(ba)*2;
+            if(isWaterPoint(bx,bz)){ boatG.position.x=bx; boatG.position.z=bz; break; }
+          }
+          boatStuck=0;
+        }
+      }
+    } else boatStuck=0;
     boatG.position.y=-.28+Math.sin(swayT*2.1)*.07;
     boatG.rotation.z=Math.sin(swayT*1.6)*.045;
     if(player) player.g.position.set(boatG.position.x, .35, boatG.position.z);
