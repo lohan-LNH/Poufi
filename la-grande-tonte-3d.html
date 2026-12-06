@@ -2865,6 +2865,11 @@ window.Game3D = (function(){
     g.position.set(p0.x,-.28,p0.z);
     g.rotation.y=Math.atan2(-p0.x,-p0.z);
     scene.add(g); boatG=g;
+    if(isle && !isWaterPoint(g.position.x, g.position.z)){
+      var sx0=g.position.x, sz0=g.position.z, dm0=Math.hypot(sx0,sz0)||1, ox0=sx0/dm0, oz0=sz0/dm0;
+      for(var wp0=0;wp0<60&&!isWaterPoint(sx0,sz0);wp0++){ sx0+=ox0*2; sz0+=oz0*2; }
+      g.position.set(sx0,-.28,sz0);
+    }
     if(shopPos){
       var jdx=p0.x-shopPos.x, jdz=p0.z-shopPos.z, jl=Math.hypot(jdx,jdz)||1; jdx/=jl; jdz/=jl;
       for(var pj=0;pj<3;pj++){
@@ -2892,6 +2897,15 @@ window.Game3D = (function(){
       var dx=x-p.x, dz=z-p.z; if(dx*dx+dz*dz<(mn.rad+2)*(mn.rad+2)) return false; }
     return true;
   }
+  function nearestWaterPoint(x,z){
+    for(var d=3;d<=40;d+=3){
+      for(var a=0;a<16;a++){
+        var an=a*Math.PI/8, wx=x+Math.sin(an)*d, wz=z+Math.cos(an)*d;
+        if(isWaterPoint(wx,wz)) return {x:wx, z:wz};
+      }
+    }
+    return null;
+  }
   function toggleBoat(){
     if(phase!=='play'||!upgrades.bateau||!boatG) return;
     if(!boating){
@@ -2901,13 +2915,26 @@ window.Game3D = (function(){
     } else {
       var near=nearestGrassCell(boatG.position.x, boatG.position.z, 24);
       if(!near){ toast('\u26f5 Trop loin de la c\u00f4te pour d\u00e9barquer !', player? player.g.position.clone().setY(2.4):null); Audio8.err(); return; }
-      boating=false; px=near[0]; py=near[1]; refreshPlayerPos();
+      boating=false; boatTow=null; px=near[0]; py=near[1]; refreshPlayerPos();
       if(player.g) player.g.visible=true;
     }
   }
-  var boatRdt=.016, boatStuck=0;
+  var boatRdt=.016, boatStuck=0, boatTow=null;
   function tickBoat(dt){
     if(!boatG||!boating) return;
+    if(boatTow){
+      var twx=boatTow.x-boatG.position.x, twz=boatTow.z-boatG.position.z, twl=Math.hypot(twx,twz)||1;
+      if(isWaterPoint(boatG.position.x,boatG.position.z)||twl<.5){ boatTow=null; boatStuck=0; }
+      else {
+        var tws=Math.min(.45,twl);
+        boatG.position.x+=twx/twl*tws; boatG.position.z+=twz/twl*tws;
+        boatG.position.y=-.28; boatG.rotation.y=Math.atan2(twx,twz);
+        if(player) player.g.position.set(boatG.position.x,.35,boatG.position.z);
+        px=Math.max(0,Math.min(isle.cols-1,Math.round(boatG.position.x/TILE+isle.cols/2-.5)));
+        py=Math.max(0,Math.min(isle.rows-1,Math.round(boatG.position.z/TILE+isle.rows/2-.5)));
+        return;
+      }
+    }
     var rdt=boatRdt;
     var vx=0, vz=0;
     if(held==='up'||held==='down'||held==='left'||held==='right'){
@@ -2942,10 +2969,12 @@ window.Game3D = (function(){
       } else {
         boatStuck+=rdt;
         if(boatStuck>1.2){
-          for(var bi=0;bi<8;bi++){
+          var towed=false;
+          for(var bi=0;bi<8&&!towed;bi++){
             var ba=bi*Math.PI/4, bx=boatG.position.x+Math.sin(ba)*2, bz=boatG.position.z+Math.cos(ba)*2;
-            if(isWaterPoint(bx,bz)){ boatG.position.x=bx; boatG.position.z=bz; break; }
+            if(isWaterPoint(bx,bz)){ boatG.position.x=bx; boatG.position.z=bz; towed=true; }
           }
+          if(!towed && !boatTow) boatTow=nearestWaterPoint(boatG.position.x, boatG.position.z);
           boatStuck=0;
         }
       }
