@@ -136,6 +136,27 @@
   .pbuy.owned { background:linear-gradient(#3d4966,#2b3350); color:#f1d27b; box-shadow:none; }
   .bchip { min-height:44px; min-width:44px; border:2.5px solid #1d1d1d; border-radius:12px; background:rgba(255,253,246,.95); font-family:inherit; font-weight:bold; font-size:min(3.4vw,15px); padding:2px 12px; cursor:pointer; box-shadow:2px 3px 0 rgba(0,0,0,.35); }
   .bchip.on { background:#ffe08a; }
+  #basePanel { position:fixed; inset:0; background:rgba(8,12,24,.74); z-index:9; display:none; align-items:center; justify-content:center; }
+  .bsheet { width:min(94vw,660px); max-height:88vh; overflow:auto; background:linear-gradient(160deg,#141a2e,#1c2544); border:2px solid #d4af37; border-radius:18px; padding:14px; color:#f1d27b; box-shadow:0 12px 40px rgba(0,0,0,.6); }
+  .bhead { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .btitle { font-size:min(5vw,21px); font-weight:bold; color:#f1d27b; }
+  .bsub { font-size:min(3.4vw,13px); color:#cfd8ff; margin-top:2px; }
+  .bacts { display:flex; gap:6px; align-items:center; }
+  #baseGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .bslot { min-height:118px; border:1.5px dashed rgba(212,175,55,.45); border-radius:12px; padding:8px; font-size:min(3vw,12px); color:#e8eefc; background:rgba(255,255,255,.04); }
+  .bslot.lock { opacity:.45; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .bslot h4 { margin:0 0 4px; color:#f1d27b; font-size:min(3.7vw,14px); }
+  .bbar { height:10px; border-radius:6px; background:#0c1020; border:1px solid rgba(212,175,55,.4); overflow:hidden; margin:4px 0; }
+  .bbar>i { display:block; height:100%; background:linear-gradient(90deg,#43a047,#ffd54f); }
+  .bbtns { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .bbtns button { min-height:44px; min-width:44px; border-radius:10px; border:1.5px solid #d4af37; background:rgba(67,160,71,.28); color:#f1d27b; font-weight:bold; font-family:inherit; cursor:pointer; padding:4px 10px; font-size:min(3.1vw,12.5px); }
+  .bbtns button:disabled { opacity:.45; }
+  .bbtns button.bwarn { background:rgba(224,82,82,.28); }
+  #baseExt { margin-top:10px; }
+  #baseQuests { margin-top:10px; font-size:min(3.2vw,12.5px); }
+  .bq { padding:6px 9px; border:1px solid rgba(212,175,55,.35); border-radius:10px; margin-top:6px; background:rgba(255,255,255,.04); }
+  .bq.done { border-color:#43a047; color:#a5d6a7; }
+  .bdash { color:#e8eefc; font-size:14.5px; line-height:1.75; }
   .ptry { min-height:44px; width:100%; border:1.5px solid rgba(212,175,55,.55); border-radius:10px; background:rgba(212,175,55,.1); color:#f1d27b; font-family:inherit; font-weight:bold; font-size:min(3vw,13.5px); cursor:pointer; }
   .pstat { width:100%; background:rgba(255,255,255,.05); border:1px solid rgba(212,175,55,.25); border-radius:10px; padding:8px; font-size:min(2.9vw,12.5px); color:#d8cfb8; text-align:left; }
   .pstat div:first-child { color:#9aa3b8; text-decoration:line-through; }
@@ -220,7 +241,7 @@
       <button class="bigbtn" onclick="location.href='la-grande-tonte.html'">version papier 2D</button>
     </div>
     <div class="sub" id="homeLvl" style="margin-top:4px"></div>
-    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v50 \u2014 finitions de la boutique : les ciseaux changent de look \u00e0 chaque am\u00e9lioration (acier, argent, or, diamant, arc-en-ciel), bonus de prestige affich\u00e9 dans l'onglet D\u00e9cor, \u00e9tincelles quand on active un boost ou qu'on vend l'herbe \u2014 v49 — boutique riche (partie A) : améliorations sur 5 niveaux pour chaque outil (critique, combo, panier, vitesse, moutons, robot, rayons), faux dorée, chat porte-bonheur, poule dorée, cheval, 6 décorations de ferme avec prestige, boosts à stock (pièces x2, vitesse, aimant, combo infini, graines) avec boutons en haut de l’écran, vente d’herbe au cours du jour, revente des objets à 50%, objets débloqués par niveau — v48 — bateau amélioré : vitesse constante même quand le jeu ralentit, direction fluide vers où regarde la caméra, glisse le long des côtes, on voit par-dessus la voile, retour à la ferme possible en bateau — v47 — boutique premium (thème sombre et or) : 4 onglets, cartes avec rareté (commun, rare, épique, légendaire doré), fiche détaillée avant/après, essai des skins, pièces qui s'envolent, confirmation des achats chers — v46 : panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange · son 🔊<br>mise a jour v52 \u2014 la base de Marcel : construis la chaine (tremie, presse, moulin, atelier, etal) avec tapis roulants, camion de vente, ouvriers, drone aimant et tracteur autonome, 5 niveaux par batiment, extensions de terrain, tableau de bord production, vue globale, 8 quetes et production hors-ligne (8 h max) \u2014 v50 \u2014 finitions de la boutique : les ciseaux changent de look \u00e0 chaque am\u00e9lioration (acier, argent, or, diamant, arc-en-ciel), bonus de prestige affich\u00e9 dans l'onglet D\u00e9cor, \u00e9tincelles quand on active un boost ou qu'on vend l'herbe \u2014 v49 — boutique riche (partie A) : améliorations sur 5 niveaux pour chaque outil (critique, combo, panier, vitesse, moutons, robot, rayons), faux dorée, chat porte-bonheur, poule dorée, cheval, 6 décorations de ferme avec prestige, boosts à stock (pièces x2, vitesse, aimant, combo infini, graines) avec boutons en haut de l’écran, vente d’herbe au cours du jour, revente des objets à 50%, objets débloqués par niveau — v48 — bateau amélioré : vitesse constante même quand le jeu ralentit, direction fluide vers où regarde la caméra, glisse le long des côtes, on voit par-dessus la voile, retour à la ferme possible en bateau — v47 — boutique premium (thème sombre et or) : 4 onglets, cartes avec rareté (commun, rare, épique, légendaire doré), fiche détaillée avant/après, essai des skins, pièces qui s'envolent, confirmation des achats chers — v46 : panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div>
 
   <div id="err" class="overlay" style="background:#f7f5ef;">
@@ -272,6 +293,18 @@
 
   <div id="prompt" onclick="Game3D.openShop()"></div>
   <button id="boatBtn" class="hudbtn" style="display:none; position:absolute; left:50%; bottom:150px; transform:translateX(-50%); z-index:7" onclick="Game3D.toggleBoat()">⛵ Monter</button>
+  <button id="baseBtn" class="hudbtn" style="display:none; position:absolute; right:16px; bottom:316px; z-index:7" onclick="Game3D.openBase()">🏡 Ma Base</button>
+  <div id="basePanel">
+    <div class="bsheet">
+      <div class="bhead">
+        <div><div class="btitle">🏡 Ma Base de Marcel</div><div class="bsub" id="baseCoins"></div></div>
+        <div class="bacts"><button class="hudbtn" onclick="Game3D.openDash()">📊 Production</button><button class="hudbtn" onclick="Game3D.viewAll()">👁 Vue globale</button><button class="pclose" onclick="Game3D.closeBase()" aria-label="Fermer">✕</button></div>
+      </div>
+      <div id="baseExt"></div>
+      <div id="baseGrid"></div>
+      <div id="baseQuests"></div>
+    </div>
+  </div>
     <div id="boostBar" style="display:none; position:absolute; top:84px; left:50%; transform:translateX(-50%); z-index:6; gap:6px"></div>
   <div id="fpsBox" style="display:none; position:absolute; top:54px; left:50%; transform:translateX(-50%); background:rgba(255,255,255,.88); border:2px solid #1d1d1d; border-radius:10px; padding:2px 10px; font-weight:700; z-index:7; pointer-events:none">60 FPS</div>
   <div id="dbgBox" style="display:none; position:absolute; top:90px; left:8px; background:rgba(255,255,255,.93); border:2px solid #1d1d1d; border-radius:10px; padding:6px 12px; font-size:.8em; font-weight:700; z-index:7; pointer-events:none; line-height:1.55; white-space:nowrap"></div>
@@ -624,7 +657,7 @@ window.Game3D = (function(){
     if(isle && isle.cols*isle.rows>8000) b=Math.max(1, Math.round(b*Math.sqrt(4032/(isle.cols*isle.rows))));
     return b; }
   var dl=null, clouds=[];
-  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady, minis:isle.minis, grass:isle.grass, total:isle.total} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, boosts:boosts, stockHerbe:stockHerbe, intro:introDone})); }catch(e){} }
+  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady, minis:isle.minis, grass:isle.grass, total:isle.total} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, boosts:boosts, stockHerbe:stockHerbe, base:{ext:base.ext, slots:base.slots, herbe:Math.round(base.herbe), balles:Math.round(base.balles), farine:Math.round(base.farine), caisses:Math.round(base.caisses), st:base.st, q:base.q, intro:base.intro, camT:base.camT}, t:Date.now(), intro:introDone})); }catch(e){} }
   function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
   var xp=0, lvl=1, ach={}, stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
   var combo=0, comboT=0, quests=[], boss=null, weeds=[], parts=[], texCache={}, hemi=null, stars=null, moon=null, farmSpin=null, vane=null, chickens=[], bossDone=false, gameEnded=false, standG=null, standItems=[], standMats=[], skyDomes=[], foamA=null, foamB=null, seaFoams=[], chimSmoke=[], barnWinM=null, barnLant=null, isNight=false, butterflies=[], sun=null, sunHalo=null, birds=[], shoots=[];
@@ -1005,8 +1038,8 @@ window.Game3D = (function(){
     buildSeaRocks();
     var gw=isle.cols*TILE, gh=isle.rows*TILE;
     var rx=(isle.cols/2)*.76+1.6, rz=(isle.rows/2)*.76+1.6;
-    base=new THREE.Mesh(new THREE.CylinderGeometry(rx, rx+1.1, 1.2, 40), new THREE.MeshStandardMaterial({map:imgTex('tx:realcliff','dirt',8,1), roughness:.95}));
-    base.scale.z=rz/rx; base.position.y=-.62; scene.add(base);
+    var cliffBase=new THREE.Mesh(new THREE.CylinderGeometry(rx, rx+1.1, 1.2, 40), new THREE.MeshStandardMaterial({map:imgTex('tx:realcliff','dirt',8,1), roughness:.95}));
+    cliffBase.scale.z=rz/rx; cliffBase.position.y=-.62; scene.add(cliffBase);
     under=new THREE.Mesh(new THREE.CircleGeometry(rx-.05, 40), new THREE.MeshStandardMaterial({map:lawnTex(24,19), bumpMap:lawnBumpTex(24,19), bumpScale:.05, color:0xf2f6e8, roughness:.95}));
     under.rotation.x=-Math.PI/2; under.scale.y=rz/rx; under.position.y=-.006; scene.add(under);
     var rimM=new THREE.MeshStandardMaterial({color:0x5f9e43, roughness:.9, side:THREE.DoubleSide});
@@ -1030,6 +1063,7 @@ window.Game3D = (function(){
     makePathCells();
     buildTiles();
     buildFarm();
+    buildBase();
     buildPaths();
     buildDecor();
     buildDust();
@@ -1931,11 +1965,419 @@ window.Game3D = (function(){
       u.w1.rotation.y=f; u.w2.rotation.y=-f;
     });
   }
+  // ==================== LA BASE DE MARCEL ====================
+  var BCONF={
+    tremie:{ nom:'Trémie d’entrée', prix:200, desc:'reçoit l’herbe tondue (capacité 100 par niveau)' },
+    presse:{ nom:'Presse à balles', prix:350, desc:'transforme 2 herbes en 1 balle de foin' },
+    moulin:{ nom:'Moulin', prix:550, desc:'1 balle → 2 farines : caisses vendues +25 🪙' },
+    atelier:{ nom:'Atelier d’emballage', prix:700, desc:'3 balles → 1 caisse prête à vendre' },
+    etal:{ nom:'Étal de vente', prix:450, desc:'le camion vient vendre les caisses toutes les 30 s' },
+    tapis:{ nom:'Tapis roulant', prix:80, desc:'+15% de vitesse pour toute la chaîne (max 8)' },
+    drone:{ nom:'Drone agricole', prix:900, desc:'attire les pièces vers toi (rayon 8 + 2 par niveau)' },
+    tracteur:{ nom:'Tracteur autonome', prix:1200, desc:'tonde tout seul et rapporte des herbes à la trémie' }
+  };
+  var EXTPRIX=[300,700,1500,3000];
+  var BASEQ=[
+    {id:'bq1', txt:'Construis la trémie', n:1, k:'tremie', rec:120},
+    {id:'bq2', txt:'Pose un tapis roulant', n:1, k:'tapis', rec:100},
+    {id:'bq3', txt:'Produis 10 balles de foin', n:10, k:'bal', rec:200},
+    {id:'bq4', txt:'Produis 5 caisses', n:5, k:'cai', rec:250},
+    {id:'bq5', txt:'Le camion livre 3 fois', n:3, k:'cam', rec:300},
+    {id:'bq6', txt:'Dépose 100 herbes à la base', n:100, k:'dep', rec:200},
+    {id:'bq7', txt:'Débloque le moulin', n:1, k:'moulin', rec:250},
+    {id:'bq8', txt:'Étends la base 2 fois', n:2, k:'ext', rec:400}
+  ];
+  var base={ext:0, slots:[], herbe:0, balles:0, farine:0, caisses:0, st:{dep:0, bal:0, cai:0, cam:0, orc:0}, q:[], intro:false, camT:22};
+  var baseG=null, baseBlds={}, baseAnim=[], truckG=null, truckPh=-1, workers=[], droneG=null, tractorG=null, trPh=0, trT=6, trFrom=null, trTo=null;
+  var baseTickAcc=0, globalCamT=0, bubbleT=0, buildSel=-1, moveSel=-1, lastSaveT=0, depHintDone=false;
+  function freshBase(){ return normBase({}); }
+  function normBase(b){
+    b.ext=b.ext||0; b.slots=b.slots||[]; while(b.slots.length<12) b.slots.push(null);
+    b.herbe=b.herbe||0; b.balles=b.balles||0; b.farine=b.farine||0; b.caisses=b.caisses||0;
+    b.st=b.st||{}; ['dep','bal','cai','cam','orc'].forEach(function(k){ b.st[k]=b.st[k]||0; });
+    b.q=b.q||[]; if(!b.q.length) b.q=BASEQ.map(function(x){ return {id:x.id, done:false}; });
+    b.intro=!!b.intro; b.camT=(typeof b.camT==='number'&&b.camT>0)? b.camT : 22;
+    return b;
+  }
+  function baseSlotsN(){ return 4+base.ext*2; }
+  var SLOTORDER=[2,3,8,9,1,4,7,10,0,5,6,11];
+  function baseUnlocked(i){ var r=SLOTORDER.indexOf(i); return r>=0 && r<baseSlotsN(); }
+  function baseCount(b){ var n=0; base.slots.forEach(function(s){ if(s&&s.b===b) n++; }); return n; }
+  function baseLvlOf(b){ var n=0; base.slots.forEach(function(s){ if(s&&s.b===b) n+=s.l; }); return n; }
+  function baseHas(b){ return baseCount(b)>0; }
+  function chainSpeed(){ return 1+.15*Math.min(8, baseCount('tapis')); }
+  function upBPrix(b, l){ return Math.round(BCONF[b].prix*Math.pow(1.6,l-1)/5)*5; }
+  function slotPos(i){
+    var pxx=-farmPos.dz, pzz=farmPos.dx, col=i%6, row=Math.floor(i/6);
+    return { x:farmPos.x+pxx*((col-2.5)*2.1)+farmPos.dx*(row===0? .5 : -2.9),
+             z:farmPos.z+pzz*((col-2.5)*2.1)+farmPos.dz*(row===0? .5 : -2.9) };
+  }
+  function capOf(b){
+    if(b==='tremie') return 100+50*baseLvlOf('tremie');
+    if(b==='presse') return 30*baseLvlOf('presse');
+    if(b==='moulin') return 40*baseLvlOf('moulin');
+    if(b==='atelier'||b==='etal') return 20*Math.max(1,baseLvlOf('atelier'));
+    return 0;
+  }
+  function etatOf(s, i){
+    var b=s.b;
+    if(b==='tremie') return base.herbe>=capOf('tremie')? '🟡 pleine' : (base.herbe<1? '🟠 vide' : '🟢 en marche');
+    if(b==='presse') return base.herbe<2? '🟠 en attente d’herbe' : '🟢 en marche';
+    if(b==='moulin') return base.balles<1? '🟠 en attente de balles' : '🟢 en marche';
+    if(b==='atelier') return base.balles<3? '🟠 en attente de balles' : '🟢 en marche';
+    if(b==='etal') return base.caisses<1? '🟠 vide' : '🟢 '+Math.round(base.caisses)+' caisse(s)';
+    return '🟢 en service';
+  }
+  function buildBldMesh(id, l, p){
+    var g=new THREE.Group(); g.position.set(p.x,0,p.z);
+    var face=Math.atan2(-p.x,-p.z); g.rotation.y=face;
+    var wd=new THREE.MeshStandardMaterial({map:woodTex('tx:basewd','#a9805b','#7c5a3c',false,1), roughness:.9});
+    if(id==='tremie'){
+      var ent=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,1.1,10), mat(0x90a4ae)); ent.position.y=.55; g.add(ent);
+      var tube=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,1.2,8), mat(0x607d8b)); tube.position.set(0,1.5,.3); g.add(tube);
+      var bac=new THREE.Mesh(new THREE.BoxGeometry(1.5,.7,1.1), wd); bac.position.set(0,.35,-.9); g.add(bac);
+    } else if(id==='presse'){
+      var bx=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.2,1.2), wd); bx.position.y=.6; g.add(bx);
+      var pist=new THREE.Mesh(new THREE.BoxGeometry(.5,.4,.5), mat(0x455a64)); pist.position.set(0,1.4,0); pist.userData.isPist=true; g.add(pist);
+      var chm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.7,6), mat(0x5d4037)); chm.position.set(.6,1.5,.4); g.add(chm);
+    } else if(id==='moulin'){
+      var tour=new THREE.Mesh(new THREE.CylinderGeometry(.55,.75,2.2,10), new THREE.MeshStandardMaterial({map:imgTex('tx:stoneb','rock',1,2), roughness:.9})); tour.position.y=1.1; g.add(tour);
+      var cone=new THREE.Mesh(new THREE.ConeGeometry(.8,.5,10), mat(0xb7402e)); cone.position.y=2.45; g.add(cone);
+      var ailes=new THREE.Group(); ailes.position.set(0,2,.72); ailes.userData.isAiles=true;
+      for(var a=0;a<4;a++){ var bl=new THREE.Mesh(new THREE.BoxGeometry(.16,1.1,.03), mat(0xf3ede0)); bl.position.y=.55; var piv=new THREE.Group(); piv.rotation.z=a*Math.PI/2; piv.add(bl); ailes.add(piv); }
+      g.add(ailes);
+    } else if(id==='atelier'){
+      var ab=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.1,1.4), wd); ab.position.y=.55; g.add(ab);
+      var toit=new THREE.Mesh(new THREE.ConeGeometry(1.35,.6,4), mat(0x8f2f22)); toit.position.y=1.4; toit.rotation.y=Math.PI/4; g.add(toit);
+      var cb=new THREE.Mesh(new THREE.BoxGeometry(.4,.4,.4), mat(0xc9a227)); cb.position.set(.5,.2,1); g.add(cb);
+    } else if(id==='etal'){
+      var table=new THREE.Mesh(new THREE.BoxGeometry(1.8,.6,.9), wd); table.position.y=.3; g.add(table);
+      var auv=new THREE.Mesh(new THREE.BoxGeometry(2.1,.06,1.3), mat(0xe05252)); auv.position.set(0,1.7,.2); auv.rotation.x=.25; g.add(auv);
+      [-.9,.9].forEach(function(x2){ var p2=new THREE.Mesh(new THREE.BoxGeometry(.07,1.7,.07), mat(0x6d4c41)); p2.position.set(x2,.85,.5); g.add(p2); });
+    } else if(id==='tapis'){
+      var tb=new THREE.Mesh(new THREE.BoxGeometry(1.6,.14,.6), mat(0x263238)); tb.position.y=.22; tb.userData.isBelt=true; g.add(tb);
+      [-.7,.7].forEach(function(x2){ var r2=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.6,8), mat(0x455a64)); r2.rotation.x=Math.PI/2; r2.position.set(x2,.22,0); g.add(r2); });
+    } else if(id==='drone'){
+      var dp=new THREE.Mesh(new THREE.CylinderGeometry(.18,.26,.14,8), mat(0x37474f)); g.add(dp);
+      var ha=new THREE.Mesh(new THREE.BoxGeometry(.7,.02,.7), mat(0xb0bec5)); ha.position.y=.14; g.add(ha);
+      dp.userData.isDrone=true; droneG=g; g.position.y=2.2;
+    } else if(id==='tracteur'){
+      var tc=new THREE.Mesh(new THREE.BoxGeometry(.8,.5,1.2), mat(0x2e7d32)); tc.position.y=.45; g.add(tc);
+      var cab=new THREE.Mesh(new THREE.BoxGeometry(.6,.5,.6), mat(0x1b5e20)); cab.position.set(0,.95,-.2); g.add(cab);
+      [[-.45,.35],[.45,.35],[-.45,-.4],[.45,-.4]].forEach(function(w2){
+        var wh=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.12,8), mat(0x212121)); wh.rotation.z=Math.PI/2; wh.position.set(w2[0],.18,w2[1]); g.add(wh); });
+      tractorG=g;
+    }
+    g.userData.lvl=l; return g;
+  }
+  function buildBase(){
+    if(baseG){ scene.remove(baseG); disposeGroup(baseG); }
+    baseG=new THREE.Group(); baseBlds={}; baseAnim=[]; truckG=null; droneG=null; tractorG=null; workers=[];
+    scene.add(baseG);
+    if(!farmPos) return;
+    for(var i=0;i<12;i++){
+      var s=base.slots[i];
+      if(s && s.b){ var m=buildBldMesh(s.b, s.l, slotPos(i)); baseG.add(m); baseBlds[i]=m;
+        m.traverse(function(o){ if(o.userData.isAiles||o.userData.isPist) baseAnim.push(o); }); }
+    }
+    var chain=['tremie','presse','moulin','atelier','etal'];
+    for(var ci=0;ci<chain.length-1;ci++){
+      var ia=-1, ib=-1;
+      base.slots.forEach(function(s2, i2){ if(s2&&s2.b===chain[ci]) ia=i2; if(s2&&s2.b===chain[ci+1]) ib=i2; });
+      if(ia>=0&&ib>=0){
+        var pa=slotPos(ia), pb=slotPos(ib), mx=(pa.x+pb.x)/2, mz=(pa.z+pb.z)/2;
+        var dist=Math.hypot(pb.x-pa.x, pb.z-pa.z);
+        var belt=new THREE.Mesh(new THREE.BoxGeometry(dist,.1,.5), mat(0x263238));
+        belt.position.set(mx,.18,mz); belt.rotation.y=Math.atan2(pb.x-pa.x, pb.z-pa.z)+Math.PI/2;
+        baseG.add(belt);
+      }
+    }
+    buildTruck(); buildWorkers();
+  }
+  function buildTruck(){
+    if(!baseHas('etal')) return;
+    var ei=0; base.slots.forEach(function(s2,i2){ if(s2&&s2.b==='etal') ei=i2; });
+    var p=slotPos(ei);
+    var t=new THREE.Group(); t.position.set(p.x,0,p.z);
+    var benne=new THREE.Mesh(new THREE.BoxGeometry(1.1,.6,1.8), mat(0xe0e0e0)); benne.position.set(0,.6,.3); t.add(benne);
+    var cab=new THREE.Mesh(new THREE.BoxGeometry(1,.7,.7), mat(0xe05252)); cab.position.set(0,.55,-.9); t.add(cab);
+    [[-.55,.9],[.55,.9],[-.55,-.6],[.55,-.6]].forEach(function(w2){
+      var wh=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.14,8), mat(0x212121)); wh.rotation.z=Math.PI/2; wh.position.set(w2[0],.2,w2[1]); t.add(wh); });
+    t.userData.home={x:p.x, z:p.z}; t.userData.dir=Math.atan2(-p.x,-p.z);
+    baseG.add(t); truckG=t;
+  }
+  function buildWorkers(){
+    if(baseCount('tremie')+baseCount('presse')+baseCount('atelier')+baseCount('etal')<3) return;
+    for(var wi=0; wi<2; wi++){
+      var w=new THREE.Group();
+      var corps=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.55,8), mat(wi? 0x5c6bc0 : 0x8d6e63)); corps.position.y=.65; w.add(corps);
+      var tete=new THREE.Mesh(new THREE.SphereGeometry(.14,8,7), mat(0xffcc80)); tete.position.y=1.08; w.add(tete);
+      var box=new THREE.Mesh(new THREE.BoxGeometry(.3,.24,.3), mat(0xc9a227)); box.position.set(.24,.7,0); w.add(box);
+      var p0=slotPos([0,1,2,3,4,5][Math.floor(Math.random()*6)]);
+      w.position.set(p0.x,0,p0.z); w.userData={a:p0, b:slotPos([6,7,8,9,10,11][Math.floor(Math.random()*6)]), t:Math.random(), sp:.28+Math.random()*.1};
+      baseG.add(w); workers.push(w);
+    }
+  }
+  function simBase(sec, fac){
+    var gains={dep:0, bal:0, cai:0, orc:0};
+    var step=2, t=0, sp=chainSpeed();
+    var lvT=baseLvlOf('tremie'), lvP=baseLvlOf('presse'), lvM=baseLvlOf('moulin'), lvA=baseLvlOf('atelier'), lvE=baseLvlOf('etal'), lvTr=baseLvlOf('tracteur');
+    var capH=100+50*lvT, capB=30*lvP, capF=40*lvM, capA=20*lvA;
+    var cval=45+(baseHas('moulin')?25:0)+10*(lvE-1);
+    while(t<sec){
+      var dt2=Math.min(step, sec-t)*fac*sp;
+      t+=step;
+      if(lvTr>0 && base.herbe<capH){ var h=Math.min(8*lvTr*dt2/20, capH-base.herbe); base.herbe+=h; base.st.dep+=h; gains.dep+=h; }
+      if(lvP>0){ var mk=Math.min(dt2*.5*lvP, base.herbe/2, Math.max(0,capB-base.balles)); if(mk>0){ base.herbe-=mk*2; base.balles+=mk; base.st.bal+=mk; gains.bal+=mk; } }
+      if(lvM>0 && base.balles>=1){ var m2=Math.min(dt2*.25*lvM, base.balles, Math.max(0,capF-base.farine)/2); if(m2>0){ base.balles-=m2; base.farine+=m2*2; } }
+      if(lvA>0){ var c2=Math.min(dt2*.3*lvA, base.balles/3, Math.max(0,capA-base.caisses)); if(c2>0){ var uf=Math.min(base.farine,c2); base.farine-=uf; base.balles-=c2*3; base.caisses+=c2; base.st.cai+=c2; gains.cai+=c2; } }
+      if(lvE>0){
+        if(base.camT>0) base.camT-=step;
+        else { var ld=Math.min(base.caisses, 3+lvE);
+          if(ld>0){ base.caisses-=ld; var val=Math.round(ld*cval); coins+=val; stats.earned=(stats.earned||0)+val; base.st.cam++; base.st.orc+=val; base.st.cai+=0; gains.orc+=val; }
+          base.camT=30; }
+      }
+    }
+    return gains;
+  }
+  function baseAfterLoad(){
+    if(!baseHas('tremie')) return;
+    var delta=Math.min(8*3600, (Date.now()-(lastSaveT||Date.now()))/1000);
+    if(delta<90) return;
+    var g=simBase(delta, .5);
+    var lines=[];
+    if(g.dep>=1) lines.push('🌾 Tracteur : '+Math.round(g.dep)+' herbes rapportées');
+    if(g.bal>=1) lines.push('🌱 Presse : '+Math.round(g.bal)+' balles de foin');
+    if(g.cai>=1) lines.push('📦 Atelier : '+Math.round(g.cai)+' caisses prêtes');
+    if(g.orc>=1) lines.push('🚚 Camion : +'+g.orc+' 🪙');
+    if(lines.length) modal('Pendant ton absence…', '<div class="bdash">'+lines.join('<br>')+'<br><br><i>Production hors-ligne limitée à 8 h et à moitié de la vitesse.</i></div>');
+    save();
+  }
+  function checkBaseQ(){
+    base.q.forEach(function(q){
+      if(q.done) return;
+      var def=null; BASEQ.forEach(function(x){ if(x.id===q.id) def=x; }); if(!def) return;
+      var v= def.k==='ext'? base.ext : (def.k==='tremie'||def.k==='moulin')? baseCount(def.k) : (base.st[def.k]||0);
+      if(v>=def.n){ q.done=true; coins+=def.rec; stats.earned=(stats.earned||0)+def.rec;
+        toast('✅ Base : '+def.txt+' (+'+def.rec+' 🪙)', pw(px,py,2.6)); Audio8.fanfare(); updateHUD(); }
+    });
+  }
+  function tickBaseSim(dt){
+    dt=Math.min(dt,.25)*chainSpeed();
+    var lvT=baseLvlOf('tremie'), lvP=baseLvlOf('presse'), lvM=baseLvlOf('moulin'), lvA=baseLvlOf('atelier'), lvE=baseLvlOf('etal');
+    if(lvP>0){ var capB=30*lvP, mk=Math.min(dt*.5*lvP, base.herbe/2, Math.max(0,capB-base.balles));
+      if(mk>0){ base.herbe-=mk*2; base.balles+=mk; base.st.bal+=mk; } }
+    if(lvM>0 && base.balles>=1){ var capF=40*lvM, m2=Math.min(dt*.25*lvM, base.balles, Math.max(0,capF-base.farine)/2);
+      if(m2>0){ base.balles-=m2; base.farine+=m2*2; } }
+    if(lvA>0){ var capA=20*lvA, c2=Math.min(dt*.3*lvA, base.balles/3, Math.max(0,capA-base.caisses));
+      if(c2>0){ var uf=Math.min(base.farine,c2); base.farine-=uf; base.balles-=c2*3; base.caisses+=c2; base.st.cai+=c2; } }
+    if(lvE>0){
+      base.camT-=dt;
+      if(base.camT<=0){
+        var ld=Math.min(base.caisses, 3+lvE);
+        if(ld>0){ var val=Math.round(ld*(45+(baseHas('moulin')?25:0)+10*(lvE-1)));
+          coins+=val; stats.earned=(stats.earned||0)+val; base.caisses-=ld; base.st.cam++; base.st.orc+=val;
+          toast('🚚 Camion : '+ld+' caisse(s) vendue(s) : +'+val+' 🪙', pw(px,py,2.6));
+          if(truckG) truckPh=0;
+          updateHUD(); }
+        base.camT=30;
+      }
+    }
+    if(lvT>0 && base.herbe>=100+50*lvT){ base.alertT-=dt; if(base.alertT<=0){ base.alertT=60; toast('🟠 Trémie pleine — améliore-la ou la presse tourne au ralenti', pw(px,py,2.4)); } }
+    if(lvA>0 && !baseHas('etal') && base.caisses>=20){ base.alertT-=dt; if(base.alertT<=0){ base.alertT=60; toast('🟠 Caisses pleines : construis l’Étal de vente !', pw(px,py,2.4)); } }
+    checkBaseQ();
+  }
+  function tickBaseAll(dt){
+    if(!isle||!farmPos) return;
+    // depose auto pres de la tremie
+    if(player && baseHas('tremie')){
+      var ti=0; base.slots.forEach(function(s2,i2){ if(s2&&s2.b==='tremie') ti=i2; });
+      var tp=slotPos(ti);
+      var dP=Math.hypot(player.g.position.x-tp.x, player.g.position.z-tp.z);
+      if(dP<5 && stockHerbe>0){
+        var capH=100+50*baseLvlOf('tremie');
+        var q=Math.min(stockHerbe, dt*14, Math.max(0,capH-base.herbe));
+        if(q>0){ stockHerbe-=q; base.herbe+=q; base.st.dep+=q;
+          if(!depHintDone){ depHintDone=true; toast('🌾 Herbe déposée dans la trémie !', pw(px,py,2.2)); } }
+      }
+    }
+    baseTickAcc+=dt;
+    if(baseTickAcc>=.25){ tickBaseSim(baseTickAcc); baseTickAcc=0; }
+    // visuel : moulin, presse, camion, ouvriers, drone, tracteur
+    baseAnim.forEach(function(o){ if(o.userData.isAiles) o.rotation.z+=dt*1.1; else if(o.userData.isPist) o.position.y=1.4+Math.max(0,Math.sin(performance.now()*.004))*.3; });
+    if(truckG && truckPh>=0){
+      truckPh+=dt/9;
+      var dd=(truckPh<.5? truckPh*2 : (1-truckPh)*2)*13;
+      truckG.position.x=truckG.userData.home.x+Math.sin(truckG.userData.dir)*dd;
+      truckG.position.z=truckG.userData.home.z+Math.cos(truckG.userData.dir)*dd;
+      if(truckPh>=1) truckPh=-1;
+    }
+    workers.forEach(function(w){
+      w.userData.t+=dt*w.userData.sp/2;
+      var k=w.userData.t%1, from=k<.5? w.userData.a : w.userData.b, to=k<.5? w.userData.b : w.userData.a;
+      var kk=(k<.5? k*2 : (k-.5)*2);
+      w.position.x=from.x+(to.x-from.x)*kk; w.position.z=from.z+(to.z-from.z)*kk;
+      w.rotation.y=Math.atan2(to.x-from.x, to.z-from.z);
+      w.position.y=Math.abs(Math.sin(k*6.283*3))*.06;
+    });
+    if(droneG && player){
+      var a5=performance.now()*.0016;
+      droneG.position.set(player.g.position.x+Math.sin(a5)*2.4, 3.6+Math.sin(a5*2.3)*.4, player.g.position.z+Math.cos(a5)*2.4);
+      droneG.rotation.y=a5+Math.PI/2;
+    }
+    if(tractorG && baseHas('tracteur')){
+      var lvTr=baseLvlOf('tracteur');
+      if(trPh===0){ trT-=dt; if(trT<=0){ var an=Math.random()*6.283; trFrom={x:tractorG.position.x, z:tractorG.position.z};
+        trTo={x:farmPos.x-farmPos.dx*2+Math.sin(an)*13, z:farmPos.z-farmPos.dz*2+Math.cos(an)*13}; trPh=1; } }
+      else {
+        var tgt=trPh===1? trTo : trFrom, spd=(3.2+.6*lvTr)*dt;
+        var ddx=tgt.x-tractorG.position.x, ddz=tgt.z-tractorG.position.z, dTot=Math.hypot(ddx,ddz);
+        if(dTot<spd||dTot<.05){
+          if(trPh===1){ trPh=2; }
+          else { trPh=0; trT=12;
+            var capH2=100+50*baseLvlOf('tremie');
+            if(baseHas('tremie') && base.herbe<capH2){ var h2=Math.min(8*lvTr, capH2-base.herbe); base.herbe+=h2; base.st.dep+=h2;
+              toast('🚜 Tracteur : +'+Math.round(h2)+' herbes à la trémie', pw(px,py,2.2)); } }
+        } else { tractorG.position.x+=ddx/dTot*spd; tractorG.position.z+=ddz/dTot*spd; tractorG.rotation.y=Math.atan2(ddx,ddz); }
+      }
+    }
+    // bulle d'info du batiment proche
+    bubbleT-=dt;
+    if(bubbleT<=0 && player && phase==='play'){
+      bubbleT=1;
+      var bestB=null, bestD=4.2;
+      base.slots.forEach(function(s2, i2){
+        if(!s2||!s2.b) return;
+        var p2=slotPos(i2), d3=Math.hypot(player.g.position.x-p2.x, player.g.position.z-p2.z);
+        if(d3<bestD){ bestD=d3; bestB=s2; }
+      });
+      if(bestB) setPrompt(BCONF[bestB.b].nom+' ⭐'+bestB.l+' — '+etatOf(bestB), 1.4);
+    }
+  }
+  function renderBase(){
+    var bp=el('basePanel'); if(!bp) return;
+    el('baseCoins').textContent='🪙 '+coins+' pièces — herbe '+Math.round(base.herbe)+' · balles '+Math.round(base.balles)+' · farine '+Math.round(base.farine)+' · caisses '+Math.round(base.caisses);
+    var extH='';
+    if(base.ext<4) extH='<button class="hudbtn" style="min-height:44px" onclick="Game3D.baseExtend()">📍 Étendre la base ('+(4+base.ext*2)+' → '+(6+base.ext*2)+' emplacements) — '+EXTPRIX[base.ext]+' 🪙</button>';
+    else extH='<span class="bsub">Base complètement étendue (12 emplacements) ✔</span>';
+    el('baseExt').innerHTML=extH;
+    var h='';
+    for(var i=0;i<12;i++){
+      if(!baseUnlocked(i)){ h+='<div class="bslot lock">🔒<br>Étends la base</div>'; continue; }
+      var s=base.slots[i];
+      if(!s){
+        if(moveSel>=0){ h+='<div class="bslot"><h4>Emplacement libre</h4><div class="bbtns"><button onclick="Game3D.baseMoveTo('+i+')">Ici</button><button class="bwarn" onclick="Game3D.baseCancel()">Annuler</button></div></div>'; }
+        else if(buildSel===i){
+          h+='<div class="bslot"><h4>Construire…</h4><div class="bbtns">';
+          Object.keys(BCONF).forEach(function(bk){
+            var pr=BCONF[bk].prix;
+            h+='<button'+(coins<pr? ' disabled':'')+' onclick="Game3D.baseBuild(\''+bk+'\',\'+i+\')">'+BCONF[bk].nom+' — '+pr+' 🪙</button>';
+          });
+          h+='<button class="bwarn" onclick="Game3D.baseCancel()">Annuler</button></div></div>';
+        }
+        else h+='<div class="bslot"><h4>Emplacement libre</h4><div class="bbtns"><button onclick="Game3D.baseMenu('+i+')">🧯 Construire</button></div></div>';
+      } else {
+        var cap=capOf(s.b), stock= s.b==='tremie'? base.herbe : s.b==='presse'? base.balles : s.b==='moulin'? base.farine : base.caisses;
+        var jaui= cap>0? '<div class="bbar"><i style="width:'+Math.min(100,Math.round(stock/cap*100))+'%"></i></div><div>'+Math.round(stock)+' / '+cap+'</div>' : '<div>'+BCONF[s.b].desc+'</div>';
+        var prUp= s.l<5? upBPrix(s.b, s.l) : null;
+        h+='<div class="bslot"><h4>'+BCONF[s.b].nom+' ⭐'+s.l+'/5</h4>'+jaui+
+          '<div>'+etatOf(s, i)+'</div><div class="bbtns">'+
+          (prUp!=null? '<button'+(coins<prUp? ' disabled':'')+' onclick="Game3D.baseUpgrade('+i+')">⭐ Niveau '+(s.l+1)+' — '+prUp+' 🪙</button>' : '<button disabled>⭐ max</button>')+
+          '<button onclick="Game3D.baseMove('+i+')">↔ Déplacer</button>'+
+          '<button class="bwarn" onclick="Game3D.baseSell('+i+')">💰 Revendre 70%</button></div></div>';
+      }
+    }
+    el('baseGrid').innerHTML=h;
+    var qh='';
+    base.q.forEach(function(q){
+      var def=null; BASEQ.forEach(function(x){ if(x.id===q.id) def=x; }); if(!def) return;
+      qh+='<div class="bq'+(q.done? ' done':'')+'">'+(q.done? '✅ ':'⬟ ')+def.txt+' — récompense : '+def.rec+' 🪙</div>';
+    });
+    el('baseQuests').innerHTML='<b>📖 Les rénovations de Marcel</b>'+qh;
+  }
+  function openBase(){
+    if(phase!=='play') return;
+    if(!base.intro){ base.intro=true; save();
+      modal('🏡 La base abandonnée', '<div class="bdash">« Cette vieille base est restée des années sans personne… » — Marcel<br><br>Reconstruis la chaîne : <b>Trémie → Presse → Atelier → Étal</b> (le Moulin en bonus), relie avec des <b>tapis</b>.<br>Tonds la prairie puis approche-toi de la trémie pour y déposer ton herbe : le camion viendra vendre les caisses !</div>');
+      return; }
+    phase='base'; buildSel=-1; moveSel=-1; renderBase();
+    el('basePanel').style.display='flex';
+  }
+  function closeBase(){ el('basePanel').style.display='none'; if(phase==='base') phase='play'; }
+  function baseCancel(){ buildSel=-1; moveSel=-1; renderBase(); }
+  function baseMenu(i){ buildSel=i; moveSel=-1; renderBase(); }
+  function baseBuild(bk, i){
+    var pr=BCONF[bk].prix;
+    if(coins<pr||base.slots[i]){ Audio8.err(); return renderBase(); }
+    coins-=pr; base.slots[i]={b:bk, l:1};
+    Audio8.cash(); updateHUD(); buildSel=-1;
+    toast('🏡 '+BCONF[bk].nom+' construit !', pw(px,py,2.4));
+    buildBase(); renderBase(); save();
+  }
+  function baseUpgrade(i){
+    var s=base.slots[i]; if(!s||s.l>=5) return;
+    var pr=upBPrix(s.b, s.l);
+    if(coins<pr){ Audio8.err(); return renderBase(); }
+    coins-=pr; s.l++;
+    Audio8.cash(); updateHUD(); toast('⭐ '+BCONF[s.b].nom+' niveau '+s.l+' !', pw(px,py,2.4));
+    buildBase(); renderBase(); save();
+  }
+  function baseSell(i){
+    var s=base.slots[i]; if(!s) return;
+    var back=Math.floor(BCONF[s.b].prix*(1+.6*(s.l-1))*.7);
+    coins+=back; base.slots[i]=null;
+    Audio8.coin(); toast('💰 Revendu : +'+back+' 🪙', pw(px,py,2.2));
+    updateHUD(); buildBase(); renderBase(); save();
+  }
+  function baseMove(i){ moveSel=i; buildSel=-1; renderBase(); }
+  function baseMoveTo(j){
+    if(moveSel<0||base.slots[j]) return renderBase();
+    base.slots[j]=base.slots[moveSel]; base.slots[moveSel]=null; moveSel=-1;
+    buildBase(); renderBase(); save();
+  }
+  function baseExtend(){
+    if(base.ext>=4) return;
+    var pr=EXTPRIX[base.ext];
+    if(coins<pr){ Audio8.err(); return; }
+    coins-=pr; base.ext++;
+    Audio8.cash(); updateHUD(); toast('🏡 Base étendue : '+(4+base.ext*2)+' emplacements !', pw(px,py,2.6));
+    renderBase(); save();
+  }
+  function openDash(){
+    var now=Date.now();
+    if(!base.win){ base.win={t0:now, dep:base.st.dep, bal:base.st.bal, cai:base.st.cai, orc:base.st.orc}; }
+    var el2=(now-base.win.t0)/1000;
+    var fr=function(k){ var d=(base.st[k]-base.win[k]); return el2>10? (d/el2*60).toFixed(1)+'/min' : '—'; };
+    var alerts=[];
+    if(baseHas('tremie') && base.herbe>=100+50*baseLvlOf('tremie')) alerts.push('🟠 Trémie pleine');
+    if(baseHas('atelier') && !baseHas('etal') && base.caisses>=20) alerts.push('🟠 Caisses bloquées : pas d’étal');
+    if(!baseHas('tremie')) alerts.push('🟠 Construis d’abord la trémie');
+    if(!alerts.length) alerts.push('🟢 Tout roule !');
+    modal('📊 Production de la base',
+      '<div class="bdash">🌾 Herbe déposée : <b>'+fr('dep')+'</b> (total '+Math.round(base.st.dep)+')<br>'+
+      '🌱 Balles produites : <b>'+fr('bal')+'</b> (total '+Math.round(base.st.bal)+')<br>'+
+      '📦 Caisses prêtes : <b>'+fr('cai')+'</b> (total '+Math.round(base.st.cai)+')<br>'+
+      '🚚 Pièces du camion : <b>'+fr('orc')+'</b> (total '+base.st.orc+' 🪙)<br>'+
+      '📦 Caisses en attente : '+Math.round(base.caisses)+'· livraisons camion : '+base.st.cam+'<br><br>'+
+      '<b>États :</b><br>'+alerts.join('<br>')+'</div>');
+    if(el2>60) base.win={t0:now, dep:base.st.dep, bal:base.st.bal, cai:base.st.cai, orc:base.st.orc};
+  }
+  function viewAll(){
+    if(phase!=='play') return;
+    globalCamT=7; Audio8.coin();
+    setPrompt('👁 Vue globale — la caméra revient dans 7 s', 2.2);
+  }
+  function updateBaseBtn(){
+    var b=el('baseBtn'); if(!b) return;
+    var d=(phase==='play')? 'block':'none';
+    if(b.style.display!==d) b.style.display=d;
+  }
   function buildFarm(){
     farmSpin=null; vane=null; chickens=[]; chimSmoke=[]; barnLant=null; barnWinM=null;
     var dx=0,dz=1;
     if(shopPos){ var dm=Math.hypot(shopPos.x,shopPos.z)||1; dx=shopPos.x/dm; dz=shopPos.z/dm; }
     var fx=dx*(isle.rows/2+2.6), fz=dz*(isle.cols/2+2.6);
+    farmPos={x:fx, z:fz, dx:dx, dz:dz};
     var yard=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.7,1.2,22), new THREE.MeshStandardMaterial({map:speckleTex('tx:yard','#8a6d4f',['#6d4c33','#a1795a','#55392a','#c2a184'],150,3), roughness:.95}));
     yard.position.set(fx,-.61,fz); scene.add(yard);
     var g=new THREE.Group(); g.position.set(fx,0,fz); g.rotation.y=Math.atan2(-fx,-fz); g.name='ferme'; scene.add(g);
@@ -2768,10 +3210,11 @@ window.Game3D = (function(){
       if(s.intro) introDone=true;
       stats=s.stats||{snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
       boosts=s.boosts||{}; stockHerbe=s.stockHerbe||0;
+      base=normBase(s.base||{}); lastSaveT=s.t||Date.now();
       if(!s.isle || s.isle.cols<LGT.ISLE_COLS){ isle=LGT.makeIsland(1); bossDone=false; gameEnded=false; }
       else { LGT.fixSaveIsle(isle); }
     }
-    else { isle=LGT.makeIsland(1); coins=0; upgrades={}; skinOwned={}; skin=null; xp=0; lvl=1; ach={}; letters={}; stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0}; bossDone=false; gameEnded=false; boosts={}; stockHerbe=0; }
+    else { isle=LGT.makeIsland(1); coins=0; upgrades={}; skinOwned={}; skin=null; xp=0; lvl=1; ach={}; letters={}; stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0}; bossDone=false; gameEnded=false; boosts={}; stockHerbe=0; base=freshBase(); lastSaveT=Date.now(); }
     quests=makeQuests();
     fx={};
     if(typeof THREE==='undefined'){ el('home').style.display='none'; el('err').style.display='flex'; return; }
@@ -2785,6 +3228,7 @@ window.Game3D = (function(){
     if(robotG) robotG.visible=!!upgrades.robot;
     phase='play'; updateHUD(); save();
     el('lookpad').style.display='grid';
+    baseAfterLoad();
     if(!s) setPrompt('👀 pour regarder autour : glisse l’écran ou utilise les boutons ◀ ▶ en bas à gauche', 3.2);
     else setTimeout(function(){ if(phase==='play') setPrompt('🌴 Bienvenue dans '+islandName(isle.num), 3.5); }, 3400);
     setView(fps);
@@ -3199,6 +3643,7 @@ window.Game3D = (function(){
     var slv=toolLvl('souffleur');
     var R=slv>=2? 5+1.5*(slv-1) : upgrades.souffleur? 5 : 1.3;
     if(activeB.boost_magnet>0) R=Math.max(R,10);
+    if(baseHas('drone')) R=Math.max(R, 8+2*baseLvlOf('drone'));
     for(var i=coins3d.length-1;i>=0;i--){
       var o=coins3d[i];
       if(o.t>0){
@@ -3912,7 +4357,7 @@ window.Game3D = (function(){
     if(vm){ vm.visible=fps&&!boating; if(fps&&!boating) vm.rotation.x=-.15-Math.abs(swing)*.9; }
     tickSheep(dt); tickRobot(dt,swayT); tickBoss(dt); tickParts(dt); tickFarm(dt); tickStand(dt,swayT); tickButterflies(dt,swayT); tickBirds(dt,swayT); tickShoots(dt);
     tickRegrow(dt*(activeB.graines>0? 3:1)); tickEvents(dt); tickCoins3d(dt); tickGolden(dt); tickLetters(dt);
-    tickVeg(); tickSkyFx(dt); tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn(); tickChat(dt); tickHen(dt);
+    tickVeg(); tickSkyFx(dt); tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn(); tickChat(dt); tickHen(dt); tickBaseAll(dt); updateBaseBtn();
     chunkT-=dt; if(chunkT<=0){ chunkT=.25; var fw=scene.fog? scene.fog.far+6:44;
       var dN=fw*.5, dF=fw*.95;
       chunks.forEach(function(ck){ if(!ck) return;
@@ -3968,6 +4413,7 @@ window.Game3D = (function(){
     if(foamA){ var fs1=1+Math.sin(swayT*1.3)*.015; foamA.scale.set(fs1*foamA.userData.ax, foamA.userData.az, fs1); var fs2=1+Math.sin(swayT*1.3+2.1)*.022; foamB.scale.set(fs2*foamB.userData.ax, foamB.userData.az, fs2); foamA.material.opacity=.20+Math.sin(swayT*1.3)*.09; foamB.material.opacity=.11+Math.sin(swayT*1.3+2.1)*.07; }
     if(foamC){ var fs3=1+Math.sin(swayT*1.1+1.2)*.03; foamC.scale.set(fs3*foamC.userData.ax, foamC.userData.az, fs3); foamC.material.opacity=.07+Math.sin(swayT*1.1+1.2)*.04; }
     for(var sf3=0; sf3<seaFoams.length; sf3++){ var fm3=seaFoams[sf3]; var fq=1+Math.sin(swayT*1.6+fm3.userData.ph)*.16; fm3.scale.set(fq,fq,1); fm3.material.opacity=.22+Math.sin(swayT*1.6+fm3.userData.ph)*.12; }
+    if(globalCamT>0){ globalCamT-=dt; if(farmPos){ camera.position.set(farmPos.x, 52, farmPos.z+16); camera.lookAt(farmPos.x, 0, farmPos.z); } }
     renderer.render(scene,camera);
   }
   function boot(){
@@ -4002,7 +4448,7 @@ window.Game3D = (function(){
   function applyFps(){ var fb=el('fpsBox'); if(fb) fb.style.display=fpsOn? 'block':'none'; var b=document.getElementById('fpsBtn'); if(b) b.textContent='\ud83d\udcca Compteur FPS : '+(fpsOn? 'ON':'OFF'); }
   function toggleFps(){ fpsOn=!fpsOn; try{ localStorage.setItem('lgt3d-fps', fpsOn? '1':'0'); }catch(e){} applyFps(); }
   applyFps();
-  return { startNew:startNew, openShop:openShop, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, useBoost:useBoost, toolLevel:toolLvl, boostState:function(){ return {boosts:boosts, active:activeB, stockHerbe:stockHerbe}; }, replayIntro:replayIntro, toggleFps:toggleFps, goHome:goHome, boatInfo:function(){ return boatG? {x:boatG.position.x, y:boatG.position.y, z:boatG.position.z, boating:boating} : null; } };
+  return { startNew:startNew, openShop:openShop, openBase:openBase, closeBase:closeBase, openDash:openDash, viewAll:viewAll, baseBuild:baseBuild, baseMenu:baseMenu, baseCancel:baseCancel, baseUpgrade:baseUpgrade, baseSell:baseSell, baseMove:baseMove, baseMoveTo:baseMoveTo, baseExtend:baseExtend, baseState:function(){ return base; }, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, useBoost:useBoost, toolLevel:toolLvl, boostState:function(){ return {boosts:boosts, active:activeB, stockHerbe:stockHerbe}; }, replayIntro:replayIntro, toggleFps:toggleFps, goHome:goHome, boatInfo:function(){ return boatG? {x:boatG.position.x, y:boatG.position.y, z:boatG.position.z, boating:boating} : null; } };
 })();
 </script>
 </body>
