@@ -295,13 +295,15 @@
     <div class="hprow"><span>🐌 Réduire les animations</span><button class="hpbtn" id="prefAnim">Non</button></div>
     <div class="hprow"><span>🔤 Taille du texte</span><input type="range" id="prefTxt" min="85" max="130"></div>
     <div class="hprow"><span>🎮 Sensibilité de la caméra</span><input type="range" id="prefSens" min="50" max="200"></div>
+    <div class="hprow"><span>📷 Hauteur de la caméra</span><input type="range" id="prefCamH" min="50" max="160"></div>
+    <div class="hprow"><span>👁 Champ de vision</span><input type="range" id="prefFov" min="55" max="85"></div>
     <div class="hprow"><span>🚮 Effacer la sauvegarde</span><button class="hpbtn danger" id="prefWipe">Effacer</button></div>
     <div style="text-align:right; margin-top:10px;"><button class="hpbtn" onclick="Game3D.closePrefs()">Fermer</button></div>
   </div></div>
   <div id="hpanelCredits" class="hpanel"><div class="hpanelCard">
     <h3>ℹ️ Crédits</h3>
     <p style="font-size:14px;">« La Grande Tonte » par lohan-LNH. Moteur 3D : three.js r128. Sons : Web Audio API. Prairie, ferme et personnages faits maison. Version papier 2D disponible depuis le menu.</p>
-    <details><summary style="cursor:pointer; min-height:44px; font-weight:bold;">📜 Historique des versions</summary><div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange ou au Marché de Marcel (déjà construit sur le chemin) · son 🔊<br>mise a jour v55 — nouvel écran titre : décor vivant avec caméra qui tourne autour de la ferme, logo doré avec brillance et ciseaux qui cliquent, carte de profil (niveau, XP, pièces, % tondu, succès, skin, temps de jeu), bateau amélioré : vitesse constante et remorquage même à l'arrêt, cadeau du jour avec série, conseil et mission du jour, réglages complets (volumes, vibrations, animations, taille du texte, sensibilité caméra, effacement), écran de chargement avec Marcel qui court, musique douce au menu — v54 — marché tout fait : un vrai marché déjà construit sur la carte, sur le chemin entre la boutique et la base (bâtiment en bois, toit rouge, enseigne MARCHÉ DE MARCEL, caisses et tonneaux) — entre dedans et clique pour acheter tout ce qu'il y a à la boutique, sans rien construire — v53 — vraie base sur la carte : la base de Marcel est maintenant une vraie ferme clôturée sur l'île près du chemin de la boutique (terrain, clôture, portail avec panneau et lanternes, chemin de pierres), les bâtiments se construisent dedans, bouton 🧭 Base pour s'y téléporter, vue globale au-dessus de la base — v52 \u2014 la base de Marcel : construis la chaine (tremie, presse, moulin, atelier, etal) avec tapis roulants, camion de vente, ouvriers, drone aimant et tracteur autonome, 5 niveaux par batiment, extensions de terrain, tableau de bord production, vue globale, 8 quetes et production hors-ligne (8 h max) \u2014 v50 \u2014 finitions de la boutique : les ciseaux changent de look \u00e0 chaque am\u00e9lioration (acier, argent, or, diamant, arc-en-ciel), bonus de prestige affich\u00e9 dans l'onglet D\u00e9cor, \u00e9tincelles quand on active un boost ou qu'on vend l'herbe \u2014 v49 — boutique riche (partie A) : améliorations sur 5 niveaux pour chaque outil (critique, combo, panier, vitesse, moutons, robot, rayons), faux dorée, chat porte-bonheur, poule dorée, cheval, 6 décorations de ferme avec prestige, boosts à stock (pièces x2, vitesse, aimant, combo infini, graines) avec boutons en haut de l’écran, vente d’herbe au cours du jour, revente des objets à 50%, objets débloqués par niveau — v48 — bateau amélioré : vitesse constante même quand le jeu ralentit, direction fluide vers où regarde la caméra, glisse le long des côtes, on voit par-dessus la voile, retour à la ferme possible en bateau — v47 — boutique premium (thème sombre et or) : 4 onglets, cartes avec rareté (commun, rare, épique, légendaire doré), fiche détaillée avant/après, essai des skins, pièces qui s'envolent, confirmation des achats chers — v46 : panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
+    <details><summary style="cursor:pointer; min-height:44px; font-weight:bold;">📜 Historique des versions</summary><div class="aide">flèches / ZQSD pour marcher · glisse le doigt ou la souris (ou les boutons ◀▶ en bas à gauche) pour tourner la caméra · boutique : va au toit orange ou au Marché de Marcel (déjà construit sur le chemin) · son 🔊<br>mise a jour v56 — voyage rapide, sprint au doigt, kart faucheux jouable qui tond large, biomes avec bonus de pièces et d'étoiles, coffre mystère, offre du jour -30%, carnet de collection, 3 nouveaux skins (fougère, vampire, carotte), arc-en-ciel après la pluie, réglages hauteur de caméra et champ de vision, emplacements vert/rouge à la base — mise a jour v55 — nouvel écran titre : décor vivant avec caméra qui tourne autour de la ferme, logo doré avec brillance et ciseaux qui cliquent, carte de profil (niveau, XP, pièces, % tondu, succès, skin, temps de jeu), bateau amélioré : vitesse constante et remorquage même à l'arrêt, cadeau du jour avec série, conseil et mission du jour, réglages complets (volumes, vibrations, animations, taille du texte, sensibilité caméra, effacement), écran de chargement avec Marcel qui court, musique douce au menu — v54 — marché tout fait : un vrai marché déjà construit sur la carte, sur le chemin entre la boutique et la base (bâtiment en bois, toit rouge, enseigne MARCHÉ DE MARCEL, caisses et tonneaux) — entre dedans et clique pour acheter tout ce qu'il y a à la boutique, sans rien construire — v53 — vraie base sur la carte : la base de Marcel est maintenant une vraie ferme clôturée sur l'île près du chemin de la boutique (terrain, clôture, portail avec panneau et lanternes, chemin de pierres), les bâtiments se construisent dedans, bouton 🧭 Base pour s'y téléporter, vue globale au-dessus de la base — v52 \u2014 la base de Marcel : construis la chaine (tremie, presse, moulin, atelier, etal) avec tapis roulants, camion de vente, ouvriers, drone aimant et tracteur autonome, 5 niveaux par batiment, extensions de terrain, tableau de bord production, vue globale, 8 quetes et production hors-ligne (8 h max) \u2014 v50 \u2014 finitions de la boutique : les ciseaux changent de look \u00e0 chaque am\u00e9lioration (acier, argent, or, diamant, arc-en-ciel), bonus de prestige affich\u00e9 dans l'onglet D\u00e9cor, \u00e9tincelles quand on active un boost ou qu'on vend l'herbe \u2014 v49 — boutique riche (partie A) : améliorations sur 5 niveaux pour chaque outil (critique, combo, panier, vitesse, moutons, robot, rayons), faux dorée, chat porte-bonheur, poule dorée, cheval, 6 décorations de ferme avec prestige, boosts à stock (pièces x2, vitesse, aimant, combo infini, graines) avec boutons en haut de l’écran, vente d’herbe au cours du jour, revente des objets à 50%, objets débloqués par niveau — v48 — bateau amélioré : vitesse constante même quand le jeu ralentit, direction fluide vers où regarde la caméra, glisse le long des côtes, on voit par-dessus la voile, retour à la ferme possible en bateau — v47 — boutique premium (thème sombre et or) : 4 onglets, cartes avec rareté (commun, rare, épique, légendaire doré), fiche détaillée avant/après, essai des skins, pièces qui s'envolent, confirmation des achats chers — v46 : panneau debug perf (appui long 2 s sur le titre du pause) : FPS, ms par image, appels de dessin, triangles, textures et géométries — v45 : lumiere corrigee : ciel de l'aube dore, ciel de jour bien bleu (plus de bande blanche a l'horizon), brume bleu ciel au lieu de blanche, halo du soleil plus discret — île géante x10, 3 niveaux de détail, réglage Distance d'affichage dans le pause, correction de la tonte — île 3 fois plus grande, chemins de pierres, brume de distance — mode Qualité dans le pause, caméra au doigt refaite (1 doigt tourne, 2 doigts zoom), joystick + bouton Tondre sur téléphone, herbe qui repousse, mini-boss tous les 5 niveaux, 3 nouveaux outils, lettres de Maurice à trouver, événements (pluie de pièces, tempête, mouton doré), météo (pluie, brouillard), musique douce jour/nuit, chien et moutons sauvages — three.js chargé depuis le CDN (connexion internet requise)</div>
   </div></details>
     <div style="text-align:right; margin-top:10px;"><button class="hpbtn" onclick="Game3D.closeCredits()">Fermer</button></div>
   </div></div>
@@ -382,6 +384,9 @@
   <div id="prompt" onclick="Game3D.openShop()"></div>
   <button id="boatBtn" class="hudbtn" style="display:none; position:absolute; left:50%; bottom:150px; transform:translateX(-50%); z-index:7" onclick="Game3D.toggleBoat()">⛵ Monter</button>
   <button id="goBaseBtn" class="hudbtn" style="display:none; position:absolute; right:16px; bottom:366px; z-index:7" onclick="Game3D.goBase()">🧭 Base</button>
+  <button id="voyBtn" class="hudbtn" style="display:none; position:absolute; right:16px; bottom:266px; z-index:7" onclick="Game3D.openVoyage()">🧭 Voyage</button>
+  <button id="sprintBtn" class="hudbtn" style="display:none; position:absolute; right:16px; bottom:216px; z-index:7" onclick="Game3D.toggleSprint()">🏃 Sprint</button>
+  <button id="kartBtn" class="hudbtn" style="display:none; position:absolute; left:50%; bottom:106px; transform:translateX(-50%); z-index:7" onclick="Game3D.toggleKart()">🚜 Conduire</button>
   <button id="baseBtn" class="hudbtn" style="display:none; position:absolute; right:16px; bottom:316px; z-index:7" onclick="Game3D.openBase()">🏡 Ma Base</button>
   <div id="basePanel">
     <div class="bsheet">
@@ -517,11 +522,16 @@ var LGT = (function(){
     { id:'boost_speed', name:'Boost vitesse (2 min)', price:120, desc:'cours aussi vite qu\u2019en sprint, en stock (max 5)' },
     { id:'boost_magnet', name:'Aimant \u00e0 pi\u00e8ces (2 min)', price:180, desc:'attire les pi\u00e8ces de tr\u00e8s loin, en stock (max 5)' },
     { id:'boost_combo', name:'Combo infini (1 min)', price:250, desc:'ta s\u00e9rie ne s\u2019arr\u00eate plus, en stock (max 5)' },
-    { id:'graines', name:'Graines magiques (2 min)', price:100, desc:'l\u2019herbe repousse 3 fois plus vite, en stock (max 5)' }
+    { id:'graines', name:'Graines magiques (2 min)', price:100, desc:'l\u2019herbe repousse 3 fois plus vite, en stock (max 5)' },
+    { id:'kart', name:'Kart faucheux', price:1200, desc:'v\u00e9hicule \u00e0 conduire depuis ta base : il tond large autour de lui pendant que tu roules' },
+    { id:'coffre', name:'Coffre myst\u00e8re', price:300, desc:'ouvre-le : pi\u00e8ces, boost, XP ou jackpot \u00e0 l\u2019int\u00e9rieur !' }
   ];
   var SKINS = [ { id:'dores', name:'Ciseaux dorés', price:50, color:'#c9a227' },
                 { id:'arcenciel', name:'Ciseaux arc-en-ciel', price:75, color:'special' },
-                { id:'neon', name:'Ciseaux néon', price:100, color:'#f06292' } ];
+                { id:'neon', name:'Ciseaux néon', price:100, color:'#f06292' },
+                { id:'fougere', name:'Ciseaux fougère', price:120, color:'#4caf50' },
+                { id:'vamp', name:'Ciseaux vampire', price:150, color:'#b71c1c' },
+                { id:'carotte', name:'Ciseaux carotte', price:180, color:'#ff8a00' } ];
   var ISLE_COLS=230, ISLE_ROWS=177;
   function miniDefs(){
     var cx=ISLE_COLS/2, cy=ISLE_ROWS/2;
@@ -736,7 +746,7 @@ window.Game3D = (function(){
   var isle, coins, upgrades, skinOwned, skin, fx, phase='home';
   var menuA=0, menuYaw=0, menuYawT=0, menuZoom=0, menuZooming=false, menuPending=false, menuAcc=0, menuBirdT=5, shopFrom=null;
   var giftD=null, giftS=0, dayM=null;
-  var NEWS='Nouvel écran titre : décor vivant, profil, cadeau du jour, réglages — bateau plus rapide et jamais coincé — Marché de Marcel déjà construit sur le chemin : achète tout sans rien construire — base clôturée sur la carte avec bouton 🧭 Base — bateau : départ toujours dans l’eau et remorquage automatique — chaîne de production à la base (trémie, presse, moulin, camion) — boutique premium avec améliorations niveau 5.';
+  var NEWS='Nouveau : voyage rapide \ud83e\udded, sprint au doigt \ud83c\udfc3, kart faucheux \u00e0 conduire \ud83d\ude9c, biomes avec bonus (lande fleurie, champ dor\u00e9, sous-bois, c\u00f4te sauvage), coffre myst\u00e8re \ud83c\udf81, offre du jour -30%, carnet de collection, 3 nouveaux skins, arc-en-ciel apr\u00e8s la pluie, r\u00e9glages cam\u00e9ra, emplacements vert/rouge \u00e0 la base.';
   var TIPS=['Les moutons tondent tout seuls : achète-t’en vite !','Le combo rapporte plus : enchaîne les tontes sans t’arrêter.','L’herbe repousse : repasse plus tard sur la même île.','Améliore les ciseaux pour tondre plus large et plus vite.','Le panier stocke l’herbe : le camion de la base la transforme en pièces.','Le bateau part du ponton près de la boutique : 5 mini-îles à explorer !','Les boosts de pièces durent 2 minutes : active-les avant une grosse tonte.','Le robot tond pendant que tu vas ailleurs : rentabilise !','La base produit pendant ton absence : reviens récupérer les caisses.','Le camion vient toutes les 30 secondes : garde des caisses prêtes.','Trouve les lettres de Maurice cachées dans la prairie.','Le sprint fatigue : il se recharge en marchant.','Les mini-boss arrivent tous les 5 niveaux : garde des ciseaux solides.','Le mode Basse qualité rend le jeu fluide sur les vieux téléphones.','Réduis la distance d’affichage dans le pause pour gagner en fluidité.','Le cours de l’herbe change chaque jour : vends au bon moment.','Les décorations de la boutique donnent du prestige : collectionne-les.','Le chien rapporte les pièces proches : un vrai copain.','Reviens chaque jour : le cadeau du jour devient de plus en plus gros !','Vue globale depuis la base : le bouton 👁 montre toute la ferme.'];
   var MISSIONS=[{t:'Tonds 150 cases d’herbe', g:150, r:40},{t:'Tonds 300 cases d’herbe', g:300, r:80},{t:'Tonds 500 cases d’herbe', g:500, r:140},{t:'Petite tonte : 80 cases', g:80, r:25}];
   var prefs=loadPrefs();
@@ -757,7 +767,7 @@ window.Game3D = (function(){
     if(isle && isle.cols*isle.rows>8000) b=Math.max(1, Math.round(b*Math.sqrt(4032/(isle.cols*isle.rows))));
     return b; }
   var dl=null, clouds=[];
-  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady, minis:isle.minis, grass:isle.grass, total:isle.total} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, boosts:boosts, stockHerbe:stockHerbe, base:{ext:base.ext, slots:base.slots, herbe:Math.round(base.herbe), balles:Math.round(base.balles), farine:Math.round(base.farine), caisses:Math.round(base.caisses), st:base.st, q:base.q, intro:base.intro, camT:base.camT}, t:Date.now(), intro:introDone, giftD:giftD, giftS:giftS, dayM:dayM})); }catch(e){} }
+  function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({coins:coins, isle:(isle? {num:isle.num, cols:isle.cols, rows:isle.rows, tiles:isle.tiles, bonus:isle.bonus, bonusReady:isle.bonusReady, minis:isle.minis, grass:isle.grass, total:isle.total} : null), upgrades:upgrades, skinOwned:skinOwned, skin:skin, xp:xp, lvl:lvl, ach:ach, stats:stats, letters:letters, boosts:boosts, stockHerbe:stockHerbe, base:{ext:base.ext, slots:base.slots, herbe:Math.round(base.herbe), balles:Math.round(base.balles), farine:Math.round(base.farine), caisses:Math.round(base.caisses), st:base.st, q:base.q, intro:base.intro, camT:base.camT}, t:Date.now(), intro:introDone, giftD:giftD, giftS:giftS, dayM:dayM, kartP:kartP})); }catch(e){} }
   function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
   var xp=0, lvl=1, ach={}, stats={snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
   var combo=0, comboT=0, quests=[], boss=null, weeds=[], parts=[], texCache={}, hemi=null, stars=null, moon=null, farmSpin=null, vane=null, chickens=[], bossDone=false, gameEnded=false, standG=null, standItems=[], standMats=[], skyDomes=[], foamA=null, foamB=null, seaFoams=[], chimSmoke=[], barnWinM=null, barnLant=null, isNight=false, butterflies=[], sun=null, sunHalo=null, birds=[], shoots=[];
@@ -781,7 +791,7 @@ window.Game3D = (function(){
   function upPrice(id){ var lv=toolLvl(id); return (lv>=5||lv<1||!UPLVL[id])? null : UPLVL[id].prix[lv-1]; }
   function upDesc(id){ var lv=toolLvl(id); return (lv>=5||lv<1||!UPLVL[id])? null : UPLVL[id].eff[lv-1]; }
   var MINLVL={ souffleur:2, tondeuse:3, laser:4, faux:4, robot:3, bateau:5, chat:3, pouleor:5, cheval:4,
-    dec_cloture:2, dec_fontaine:3, dec_lampadaires:3, dec_epouvantail:2, dec_drapeau:2, dec_statue:5,
+    dec_cloture:2, dec_fontaine:3, dec_lampadaires:3, dec_epouvantail:2, dec_drapeau:2, dec_statue:5, kart:8, coffre:3,
     mouton6:5, mouton11:7, mouton16:10, mouton20:12 };
   var DECO=['dec_cloture','dec_fontaine','dec_lampadaires','dec_epouvantail','dec_drapeau','dec_statue'];
   var BOOSTIDS=['boost_coins','boost_speed','boost_magnet','boost_combo','graines'];
@@ -961,6 +971,7 @@ window.Game3D = (function(){
   var viewDist='m'; try{ var _vd=localStorage.getItem('lgt3d-viewdist'); if(_vd==='c'||_vd==='m'||_vd==='l') viewDist=_vd; }catch(e){}
   var tmpM4=null, zeroM4=null;
   var boatG=null, boating=false, miniProps=[], gulls=[], fishes=[], fishT=3;
+  var kartG=null, kartP=null, karting=false, kartCellC=0, kartCellR=0, sprintOn=false, rainbowG=null, rainbowT=0, curBio=null, bioT=0;
   var chatG=null, henG=null, henT=60;
   function syncU8(){ if(!isle) return; isle.u8=new Uint8Array(isle.rows*isle.cols);
     for(var r=0;r<isle.rows;r++) for(var c=0;c<isle.cols;c++){ var t=isle.tiles[r][c]; isle.u8[r*isle.cols+c]= t==='x'? 0 : t==='m'? 2 : 1; } }
@@ -1081,7 +1092,7 @@ window.Game3D = (function(){
     if(player) player.g.visible=!fps;
     if(vm) vm.visible=fps;
     if(el('viewBtn')) el('viewBtn').textContent = fps? '👁 3e personne':'👁 1re personne';
-    if(!fps && camera && player){ var t=player.g.position; camera.position.set(t.x+Math.sin(camYaw)*(camH*1.05), camH, t.z+Math.cos(camYaw)*(camH*1.05)); }
+    if(!fps && camera && player){ var t=player.g.position, cH2=Math.max(4.5,Math.min(17, camH*Math.max(.5,Math.min(1.6,(prefs.camH||100)/100)))); camera.position.set(t.x+Math.sin(camYaw)*(cH2*1.05), cH2, t.z+Math.cos(camYaw)*(cH2*1.05)); }
   }
   function skinColor(){ if(!skin) return 0x9fb2c9;
     var s=LGT.SKINS.filter(function(x){return x.id===skin;})[0];
@@ -1105,7 +1116,7 @@ window.Game3D = (function(){
     scene=new THREE.Scene();
     scene.background=new THREE.Color(0x9fd8f5);
     scene.fog=new THREE.Fog(0x9fd8f5, 26, 60);
-    camera=new THREE.PerspectiveCamera(55, el('stage').clientWidth/el('stage').clientHeight, .1, 200);
+    camera=new THREE.PerspectiveCamera(prefs.fov||55, el('stage').clientWidth/el('stage').clientHeight, .1, 200);
     hemi=new THREE.HemisphereLight(0xbfe3ff, 0x9c8f7a, .85); scene.add(hemi);
     var dir=new THREE.DirectionalLight(0xfff4de, 1.05);
     dir.position.set(8,14,6); dir.castShadow=true;
@@ -1173,17 +1184,19 @@ window.Game3D = (function(){
     buildMinis();
     buildClouds();
     buildStars();
-    buildSkyDome(); buildSun(); buildFoam(); buildButterflies(); buildBirds(); buildShoots();
+    buildSkyDome(); buildSun(); buildFoam(); buildButterflies(); buildBirds(); buildShoots(); buildRainbow();
     flock=[]; syncFlock();
     if(upgrades.robot) buildRobot(); else robotG=null;
     buildDog(); buildWildSheep(); buildRain();
     if(upgrades.bateau) buildBoat(); else boatG=null;
+    if(kartP) buildKart(); else kartG=null;
     chatG=null; henG=null;
     buildFarmDeco();
+    buildBiomes();
     if(upgrades.chat) buildChat();
     if(upgrades.pouleor) buildHen();
     boss=null; weeds=[]; parts=[]; coins3d=[]; letterSprs=[]; goldenG=null; dogG=null; wildSheep=[];
-    boating=false; weather='sun'; weatherT=100+Math.random()*40; Audio8.rainOff();
+    boating=false; karting=false; weather='sun'; weatherT=100+Math.random()*40; Audio8.rainOff();
     scene.traverse(function(o){
       if(o.isMesh && !o.userData.sky && !o.userData.noShadow){ o.castShadow=true; o.receiveShadow=true; }
     });
@@ -2455,7 +2468,8 @@ window.Game3D = (function(){
       var def=null; BASEQ.forEach(function(x){ if(x.id===q.id) def=x; }); if(!def) return;
       qh+='<div class="bq'+(q.done? ' done':'')+'">'+(q.done? '✅ ':'⬟ ')+def.txt+' — récompense : '+def.rec+' 🪙</div>';
     });
-    el('baseQuests').innerHTML='<b>📖 Les rénovations de Marcel</b>'+qh;
+    el('baseQuests').innerHTML='<b>\ud83d\udcd6 Les r\u00e9novations de Marcel</b>'+qh;
+    updateSlotPads();
   }
   function openBase(){
     if(phase!=='play') return;
@@ -2530,7 +2544,7 @@ window.Game3D = (function(){
     setPrompt('👁 Vue globale — la caméra revient dans 7 s', 2.2);
   }
   function goBase(){
-    if(phase!=='play'||!basePos||boating) return;
+    if(phase!=='play'||!basePos||boating||karting) return;
     var bp=basePos, sxp=-8.2-1.8;
     var wx=bp.x+(-bp.dz)*sxp, wz=bp.z+bp.dx*sxp;
     px=Math.max(0,Math.min(isle.cols-1,Math.round(wx/TILE+isle.cols/2-.5)));
@@ -3146,7 +3160,7 @@ window.Game3D = (function(){
     return null;
   }
   function toggleBoat(){
-    if(phase!=='play'||!upgrades.bateau||!boatG) return;
+    if(phase!=='play'||karting||!upgrades.bateau||!boatG) return;
     if(!boating){
       if(!player || Math.hypot(boatG.position.x-player.g.position.x, boatG.position.z-player.g.position.z)>10){ Audio8.err(); return; }
       boating=true; moving=false; if(player.g) player.g.visible=false;
@@ -3156,6 +3170,250 @@ window.Game3D = (function(){
       if(!near){ toast('\u26f5 Trop loin de la c\u00f4te pour d\u00e9barquer !', player? player.g.position.clone().setY(2.4):null); Audio8.err(); return; }
       boating=false; boatTow=null; px=near[0]; py=near[1]; refreshPlayerPos();
       if(player.g) player.g.visible=true;
+    }
+  }
+  function buildKart(){
+    if(kartG && kartG.parent) scene.remove(kartG);
+    kartG=new THREE.Group();
+    var bm=new THREE.MeshStandardMaterial({color:0xd84315, roughness:.6});
+    var body=new THREE.Mesh(new THREE.BoxGeometry(1.7,.55,2.4), bm); body.position.y=.62; kartG.add(body);
+    var nose=new THREE.Mesh(new THREE.BoxGeometry(1.2,.35,.9), new THREE.MeshStandardMaterial({color:0xbf360c, roughness:.6})); nose.position.set(0,.5,-1.55); kartG.add(nose);
+    var seat=new THREE.Mesh(new THREE.BoxGeometry(.9,.5,.8), new THREE.MeshStandardMaterial({color:0x4e342e, roughness:.9})); seat.position.set(0,1,.55); kartG.add(seat);
+    var wheelG=new THREE.CylinderGeometry(.42,.42,.3,10), wheelM=new THREE.MeshStandardMaterial({color:0x212121, roughness:.9});
+    [[-.85,-.85],[.85,-.85],[-.85,.85],[.85,.85]].forEach(function(w){ var wm=new THREE.Mesh(wheelG, wheelM); wm.rotation.z=Math.PI/2; wm.position.set(w[0],.42,w[1]); kartG.add(wm); });
+    var deck=new THREE.Mesh(new THREE.BoxGeometry(1.9,.14,1.1), new THREE.MeshStandardMaterial({color:0x9e9e9e, metalness:.5, roughness:.4})); deck.position.set(0,.22,-1.5); kartG.add(deck);
+    kartG.userData.blades=[];
+    for(var i=0;i<3;i++){ var bl=new THREE.Mesh(new THREE.BoxGeometry(1.6,.06,.16), new THREE.MeshStandardMaterial({color:0xe0e0e0, metalness:.6, roughness:.3})); bl.position.set(0,.3,-1.5); bl.rotation.y=i*Math.PI/3; kartG.add(bl); kartG.userData.blades.push(bl); }
+    var wh=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.5,8), new THREE.MeshStandardMaterial({color:0x37474f, metalness:.4, roughness:.5})); wh.position.set(0,1.35,-.55); wh.rotation.x=Math.PI/2.4; kartG.add(wh);
+    scene.add(kartG);
+    placeKart();
+  }
+  function placeKart(){
+    if(!kartG||!isle) return;
+    if(!kartP){
+      var bx=basePos? basePos.x:0, bz=basePos? basePos.z:0;
+      var c0=Math.max(0,Math.min(isle.cols-1,Math.round(bx/TILE+isle.cols/2+1.5))), r0=Math.max(0,Math.min(isle.rows-1,Math.round(bz/TILE+isle.rows/2+1.5)));
+      if(isle.tiles[r0][c0]==='x'){ c0=Math.round(isle.cols/2); r0=Math.round(isle.rows*.62); }
+      kartP={c:c0, r:r0};
+    }
+    var p=colOf(kartP.c,kartP.r);
+    kartG.position.set(p.x,0,p.z);
+    kartCellC=kartP.c; kartCellR=kartP.r;
+  }
+  function kartCut(){
+    if(!isle) return;
+    for(var dc2=-2;dc2<=2;dc2++) for(var dr2=-2;dr2<=2;dr2++){
+      var c=kartCellC+dc2, r=kartCellR+dr2;
+      if(c<0||r<0||c>=isle.cols||r>=isle.rows) continue;
+      if(isle.tiles[r][c]!=='g') continue;
+      var m=LGT.mow(isle,c,r);
+      if(m){ money(1); mowAnim(c,r); if(m.done) islandDone(); }
+    }
+  }
+  function toggleKart(){
+    if(karting){
+      karting=false;
+      kartP={c:kartCellC, r:kartCellR};
+      var near=nearestGrassCell(kartG.position.x, kartG.position.z, 8);
+      if(near){ px=near[0]; py=near[1]; } else { px=Math.max(0,Math.min(isle.cols-1,kartCellC)); py=Math.max(0,Math.min(isle.rows-1,kartCellR)); }
+      refreshPlayerPos();
+      if(player) player.g.visible=true;
+      save(); updateHUD();
+      toast('\ud83d\ude9c Tu sors du kart', player? player.g.position.clone().setY(2):null);
+    } else {
+      if(phase!=='play'||!kartG||boating) return;
+      if(!player || Math.hypot(kartG.position.x-player.g.position.x, kartG.position.z-player.g.position.z)>7){ Audio8.err(); return; }
+      karting=true; moving=false;
+      if(player) player.g.visible=false;
+      Audio8.menu();
+      toast('\ud83d\ude9c Vroum ! Fl\u00e8ches ou joystick pour rouler \u2014 le kart tond large autour de lui', null);
+    }
+  }
+  function tickKart(dt){
+    if(!kartG) return;
+    if(karting && isle){
+      var vx=0, vz=0;
+      if(held==='up'||held==='down'||held==='left'||held==='right'){
+        if(fps){ var sy=Math.sin(yaw), cy=Math.cos(yaw);
+          if(held==='up'){ vx=sy; vz=cy; } else if(held==='down'){ vx=-sy; vz=-cy; }
+          else if(held==='left'){ vx=cy; vz=-sy; } else { vx=-cy; vz=sy; }
+        } else { var s2=Math.sin(camYaw), c2=Math.cos(camYaw);
+          if(held==='up'){ vx=-s2; vz=-c2; } else if(held==='down'){ vx=s2; vz=c2; }
+          else if(held==='right'){ vx=c2; vz=-s2; } else { vx=-c2; vz=s2; }
+        }
+      } else if(joy.on && (Math.abs(joy.x)>.18||Math.abs(joy.y)>.18)){
+        if(fps){ var a3=yaw, fx3=Math.sin(a3), fz3=Math.cos(a3); vx=fx3*(-joy.y)-fz3*joy.x; vz=fz3*(-joy.y)+fx3*joy.x; }
+        else { var s4=Math.sin(camYaw), c4=Math.cos(camYaw); vx=s4*joy.y+c4*joy.x; vz=c4*joy.y-s4*joy.x; }
+        var l3=Math.sqrt(vx*vx+vz*vz)||1; vx/=l3; vz/=l3;
+      }
+      var sp=7.5;
+      if(vx||vz){
+        var ok=function(wx,wz){ var cc=[Math.round(wx/TILE+isle.cols/2-.5), Math.round(wz/TILE+isle.rows/2-.5)];
+          if(cc[0]<0||cc[1]<0||cc[0]>=isle.cols||cc[1]>=isle.rows) return false; return isle.tiles[cc[1]][cc[0]]!=='x'; };
+        var nx=kartG.position.x+vx*sp*dt, nz=kartG.position.z+vz*sp*dt, moved=false;
+        if(ok(nx,kartG.position.z)){ kartG.position.x=nx; moved=true; }
+        if(ok(kartG.position.x,nz)){ kartG.position.z=nz; moved=true; }
+        if(moved){
+          kartG.rotation.y=Math.atan2(vx,vz);
+          kartCellC=Math.max(0,Math.min(isle.cols-1,Math.round(kartG.position.x/TILE+isle.cols/2-.5)));
+          kartCellR=Math.max(0,Math.min(isle.rows-1,Math.round(kartG.position.z/TILE+isle.rows/2-.5)));
+          px=kartCellC; py=kartCellR;
+          kartCut();
+        }
+      }
+      if(kartG.userData.blades) kartG.userData.blades.forEach(function(b){ b.rotation.y+=dt*18; });
+    }
+  }
+  function updateKartBtn(){
+    var b=el('kartBtn'); if(!b) return;
+    var show=false, label='\ud83d\ude9c Conduire';
+    if(kartG && phase==='play' && !boating){
+      if(karting){ show=true; label='\ud83d\ude9c Descendre'; }
+      else if(player && Math.hypot(kartG.position.x-player.g.position.x, kartG.position.z-player.g.position.z)<7){ show=true; }
+    }
+    if(show){ if(b.style.display!=='block') b.style.display='block'; if(b.textContent!==label) b.textContent=label; }
+    else if(b.style.display!=='none') b.style.display='none';
+  }
+  function toggleSprint(){
+    if(phase!=='play') return;
+    sprintOn=!sprintOn;
+    var b=el('sprintBtn');
+    if(b){ b.textContent=sprintOn? '\ud83c\udfc3 Sprint ON':'\ud83c\udfc3 Sprint'; b.style.background=sprintOn? '#2e7d32':''; }
+    Audio8.menu();
+  }
+  function openVoyage(){
+    if(phase!=='play') return;
+    var h='<p style="margin:6px 0">Saute directement o\u00f9 tu veux sur l\u2019\u00eele !</p>'
+      +'<div style="display:flex; flex-direction:column; gap:8px; align-items:stretch">'
+      +'<button class="bigbtn" onclick="Game3D.goTravel(\'shop\')">\ud83d\udded2 La boutique</button>'
+      +'<button class="bigbtn" onclick="Game3D.goTravel(\'marche\')">\ud83c\udfea Le March\u00e9 de Marcel</button>'
+      +'<button class="bigbtn" onclick="Game3D.goTravel(\'base\')">\ud83c\udfe0 Ta base</button>'
+      +'</div>';
+    modal('\ud83e\udded Voyage rapide', h);
+    Audio8.menu();
+  }
+  function goTravel(dest){
+    if(phase!=='play' && phase!=='modal') return;
+    if(!isle || boating || karting) return;
+    var t=null;
+    if(dest==='shop') t=shopPos; else if(dest==='marche') t=marchePos; else if(dest==='base') t=basePos;
+    if(!t){ Audio8.err(); return; }
+    var wx=t.x, wz=t.z;
+    if(dest==='base'){ wx=t.x-3; wz=t.z+3; }
+    var nc=Math.max(0,Math.min(isle.cols-1,Math.round(wx/TILE+isle.cols/2-.5)));
+    var nr=Math.max(0,Math.min(isle.rows-1,Math.round(wz/TILE+isle.rows/2-.5)));
+    if(isle.tiles[nr][nc]==='x'){ var ng=nearestGrassCell(wx,wz,30); if(!ng){ Audio8.err(); return; } nc=ng[0]; nr=ng[1]; }
+    px=nc; py=nr; refreshPlayerPos();
+    camYaw=Math.atan2(-t.x, t.z);
+    if(phase==='modal') afterModal();
+    toast('\ud83e\udded Tu es arriv\u00e9 !', player? player.g.position.clone().setY(2.2):null);
+    Audio8.coin(); save(); updateHUD();
+  }
+  function updateExtraBtns(){
+    var v=el('voyBtn'), s=el('sprintBtn');
+    var d=(phase==='play' && !karting)? 'block':'none';
+    if(v && v.style.display!==d) v.style.display=d;
+    if(s && s.style.display!==d) s.style.display=d;
+    updateKartBtn();
+  }
+  var BIOMETA={
+    royale:{n:'Prairie Royale', d:'le c\u0153ur de l\u2019\u00eele'},
+    fleurie:{n:'Lande Fleurie', m:1.1, d:'+10% de pi\u00e8ces'},
+    doree:{n:'Champ Dor\u00e9', m:1.15, d:'+15% de pi\u00e8ces'},
+    boisee:{n:'Sous-bois', xp:1, d:'+1 \u00e9toile par tonte'},
+    sauvage:{n:'C\u00f4te Sauvage', m:1.1, xp:1, d:'+10% pi\u00e8ces et +1 \u00e9toile'}
+  };
+  function biomeOf(c,r){
+    if(!isle) return 'royale';
+    var dc=(c-isle.cols/2)/(isle.cols/2), dr=(r-isle.rows/2)/(isle.rows/2), d=Math.hypot(dc,dr);
+    if(d<=.48) return 'royale';
+    if(dr<-.5) return 'fleurie';
+    if(dr>.5) return 'doree';
+    if(dc<-.5) return 'boisee';
+    if(dc>.5) return 'sauvage';
+    return 'royale';
+  }
+  function tickBiome(dt){
+    if(phase!=='play'||!isle||!stats) return;
+    bioT-=dt;
+    if(bioT>0) return;
+    bioT=1.2;
+    var b=biomeOf(px,py);
+    if(curBio===null) curBio=b;
+    else if(b!==curBio){
+      curBio=b;
+      var bm=BIOMETA[b]||{n:b, d:''};
+      toast('\ud83c\udf0d '+bm.n+(bm.d? ' \u2014 '+bm.d:''), player? player.g.position.clone().setY(2.6):null);
+      Audio8.menu();
+    }
+  }
+  function buildBiomes(){
+    if(!scene||!isle) return;
+    var cols=[0xf48fb1,0xffd54f,0x388e3c,0x4dd0e1];
+    [['fleurie',-.58,0],['doree',.58,0],['boisee',0,-.58],['sauvage',0,.58]].forEach(function(d,i){
+      var m=new THREE.Mesh(new THREE.CircleGeometry(30,28), new THREE.MeshBasicMaterial({color:cols[i], transparent:true, opacity:.14, depthWrite:false}));
+      m.rotation.x=-Math.PI/2; m.scale.y=.76;
+      m.position.set(d[1]*isle.cols/2*TILE*.76, .07, d[2]*isle.rows/2*TILE*.76);
+      m.renderOrder=1; m.userData.noShadow=true;
+      scene.add(m);
+    });
+    [['fleurie',0,-.46],['doree',0,.46],['boisee',-.46,0],['sauvage',.46,0]].forEach(function(d){
+      var bm=BIOMETA[d[0]]||{n:d[0]};
+      var bx=d[1]*isle.cols/2*TILE*.76, bz=d[2]*isle.rows/2*TILE*.76;
+      var post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,2.2,6), new THREE.MeshStandardMaterial({color:0x6d4c41, roughness:.9}));
+      post.position.set(bx,1.1,bz); post.userData.noShadow=true; scene.add(post);
+      var sign=new THREE.Mesh(new THREE.BoxGeometry(3.2,.62,.08), new THREE.MeshStandardMaterial({map:textBoard(bm.n,256,96,'#f3ede0','#5d4037',34), roughness:.9}));
+      sign.position.set(bx,2.05,bz); sign.userData.noShadow=true; scene.add(sign);
+    });
+  }
+  function buildRainbow(){
+    if(!scene||rainbowG) return;
+    rainbowG=new THREE.Group();
+    var colsRB=[0xe53935,0xfb8c00,0xfdd835,0x43a047,0x1e88e5,0x5e35b1,0x8e24aa];
+    for(var i=0;i<7;i++){
+      var arc=new THREE.Mesh(new THREE.RingGeometry(48+i*1.1, 48+i*1.1+1.05, 40, 1, 0, Math.PI), new THREE.MeshBasicMaterial({color:colsRB[i], transparent:true, opacity:0, side:THREE.DoubleSide, fog:false, depthWrite:false}));
+      arc.userData.noShadow=true; arc.userData.sky=true;
+      rainbowG.add(arc);
+    }
+    rainbowG.visible=false; rainbowG.userData.sky=true;
+    scene.add(rainbowG);
+  }
+  function showRainbow(){
+    if(!rainbowG) return;
+    var t=player? player.g.position:{x:0, z:0};
+    rainbowG.position.set(t.x+30, 0, t.z+40);
+    rainbowG.lookAt(t.x, 0, t.z);
+    rainbowG.visible=true;
+    rainbowG.children.forEach(function(a){ a.material.opacity=.55; });
+    rainbowT=18;
+  }
+  function tickRainbow(dt){
+    if(!rainbowG || !rainbowG.visible) return;
+    rainbowT-=dt;
+    var o=Math.max(0, Math.min(.55, rainbowT*.14));
+    rainbowG.children.forEach(function(a){ a.material.opacity=o; });
+    if(rainbowT<=0) rainbowG.visible=false;
+  }
+  var padG=null;
+  function updateSlotPads(){
+    if(!scene||!basePos||!base) return;
+    if(!padG){
+      padG=new THREE.Group();
+      for(var i=0;i<12;i++){
+        var pad=new THREE.Mesh(new THREE.BoxGeometry(1.9,.08,1.9), new THREE.MeshBasicMaterial({color:0x66bb6a, transparent:true, opacity:.45, depthWrite:false}));
+        pad.userData.noShadow=true; padG.add(pad);
+      }
+      scene.add(padG);
+    }
+    padG.visible=(phase==='base');
+    if(!padG.visible) return;
+    for(var j=0;j<12;j++){
+      var p=padG.children[j], sp=slotPos(j), sel=(j===buildSel||j===moveSel);
+      p.position.set(sp.x,.06,sp.z);
+      var free=baseUnlocked(j)&&!base.slots[j];
+      p.material.color.setHex(free? 0x66bb6a:0xe53935);
+      p.material.opacity=sel? .35+.25*Math.sin(swayT*6) : (free? .45:.28);
+      p.visible=baseUnlocked(j);
     }
   }
   var boatRdt=.016, boatStuck=0, boatTow=null;
@@ -3485,7 +3743,7 @@ window.Game3D = (function(){
       stats=s.stats||{snips:0, islands:0, earned:0, bestCombo:0, bosses:0};
       boosts=s.boosts||{}; stockHerbe=s.stockHerbe||0;
       base=normBase(s.base||{}); lastSaveT=s.t||Date.now();
-      giftD=s.giftD||null; giftS=s.giftS||0; dayM=s.dayM||null;
+      giftD=s.giftD||null; giftS=s.giftS||0; dayM=s.dayM||null; kartP=s.kartP||null;
       if(!s.isle || s.isle.cols<LGT.ISLE_COLS){ isle=LGT.makeIsland(1); bossDone=false; gameEnded=false; }
       else { LGT.fixSaveIsle(isle); }
     }
@@ -3559,6 +3817,15 @@ window.Game3D = (function(){
         var i52=((sy2+a2)*W+(sx2+b2))*4; d[i52]=255; d[i52+1]=150; d[i52+2]=40; d[i52+3]=255;
       }
     }
+    [[basePos,40,190,80],[marchePos,255,80,60]].forEach(function(dd){
+      if(!dd[0]) return;
+      var bx2=Math.round(R+((dd[0].x/TILE+isle.cols/2-.5)-px)*k), by2=Math.round(R+((dd[0].z/TILE+isle.rows/2-.5)-py)*k);
+      if(bx2>3&&bx2<W-3&&by2>3&&by2<W-3) for(var a3=-2;a3<=2;a3++) for(var b3=-2;b3<=2;b3++){ var i62=((by2+a3)*W+(bx2+b3))*4; d[i62]=dd[1]; d[i62+1]=dd[2]; d[i62+2]=dd[3]; d[i62+3]=255; }
+    });
+    if(kartG && !karting){
+      var kx=Math.round(R+(kartG.position.x/TILE+isle.cols/2-.5-px)*k), ky=Math.round(R+(kartG.position.z/TILE+isle.rows/2-.5-py)*k);
+      if(kx>3&&kx<W-3&&ky>3&&ky<W-3) for(var a4=-2;a4<=2;a4++) for(var b4=-2;b4<=2;b4++){ var i72=((ky+a4)*W+(kx+b4))*4; d[i72]=255; d[i72+1]=220; d[i72+2]=40; d[i72+3]=255; }
+    }
     g2.putImageData(img,0,0);
     g2.save(); g2.translate(R,R); g2.rotate(Math.atan2(facing[0],-facing[1]));
     g2.fillStyle='#ffffff'; g2.strokeStyle='#1d1d1d'; g2.lineWidth=1.5;
@@ -3575,7 +3842,7 @@ window.Game3D = (function(){
     return Math.abs(vx)>=Math.abs(vz)? [vx>0?1:-1,0] : [0,vz>0?1:-1];
   }
   function tryStep(intent){
-    if(moving||phase!=='play'||boating) return;
+    if(moving||phase!=='play'||boating||karting) return;
     var d=fps? camDir(intent) : ABDIR[intent]; if(!d) return;
     facing=d;
     var tx=px+d[0], ty=py+d[1];
@@ -3590,7 +3857,7 @@ window.Game3D = (function(){
       bumpDayM(); if(prefs.vib&&navigator.vibrate){ try{ navigator.vibrate(8); }catch(e){} }
       Audio8.snip();
       combo++; comboT=2.5+(upgrades.gants? .7*(toolLvl('gants')-1):0);
-      stats.snips++; addXP(1);
+      stats.snips++;
       if(combo>stats.bestCombo) stats.bestCombo=combo;
       if(combo%8===0){ coins+=5; stats.earned=(stats.earned||0)+5; toast('🔥 SÉRIE ×'+combo+' +5', pw(px,py,2.1)); }
       if(combo>=10) unlock('c5');
@@ -3601,6 +3868,9 @@ window.Game3D = (function(){
       if(dogG){ dogG.userData.jump=.35; if(Math.random()<.3) Audio8.bark(); }
       wildSheep.forEach(function(g){ if(Math.hypot(g.position.x-pq.x, g.position.z-pq.z)<3){ g.userData.hop=.3; g.userData.graze=0; } });
       var gain=bonusGain(res.gain);
+      var bio=biomeOf(px,py), bm2=BIOMETA[bio]||{};
+      if(bm2.m) gain=Math.round(gain*bm2.m);
+      addXP(1+(bm2.xp||0));
       var critC=(upgrades.gants? .25:0)+(upgrades.renforcees? .06*(toolLvl('renforcees')-1):0);
       if(critC && Math.random()<critC){ gain=Math.round(gain*2); Audio8.perfect(); toast('\u2728 CRITIQUE ! +'+gain, pw(px,py,1.9)); }
       toast('+'+gain, pw(px,py,1.6));
@@ -3676,7 +3946,7 @@ window.Game3D = (function(){
     slot.mesh.instanceMatrix.needsUpdate=true;
   }
   var toasts=[];
-  function toast(txt,pos){ toasts.push({txt:txt,pos:pos.clone(),life:1.1}); }
+  function toast(txt,pos){ var p2=null; if(pos) p2=pos.clone(); else if(player&&player.g) p2=player.g.position.clone().setY(2); else p2=new THREE.Vector3(0,2,0); toasts.push({txt:txt,pos:p2,life:1.1}); }
   function pw(c,r,h){ var p=colOf(c,r); return new THREE.Vector3(p.x,h||1.6,p.z); }
   function buildRain(){
     var pts=[];
@@ -3691,6 +3961,7 @@ window.Game3D = (function(){
     weatherT-=dt;
     if(weatherT<=0){
       weatherT=100+Math.random()*60;
+      var prevW=weather;
       weather = weather==='sun' ? (Math.random()<.55? 'rain':'fog') : 'sun';
       if(weather==='rain'){
         Audio8.rainOn();
@@ -3702,6 +3973,7 @@ window.Game3D = (function(){
         setPrompt('🌫 Brouillard matinal sur la prairie...', 4);
       } else {
         Audio8.rainOff();
+        if(prevW==='rain') showRainbow();
         if(mowA){ mowA.material.color.setHex(0xffffff); mowA.material.roughness=.95; }
         if(mowB){ mowB.material.color.setHex(0xdfe8d2); mowB.material.roughness=.95; }
       }
@@ -4097,10 +4369,12 @@ window.Game3D = (function(){
   }
   var PTABS=[
     {id:'outils', n:'🔨 Outils', match:function(id){ return id==='renforcees'||id==='tondeuse'||id==='laser'||id==='souffleur'||id==='faux'; }},
-    {id:'equip', n:'🎒 \u00c9quipement', match:function(id){ return id==='gants'||id==='panier'||id==='bottes'||id==='bateau'; }},
+    {id:'equip', n:'🎒 \u00c9quipement', match:function(id){ return id==='gants'||id==='panier'||id==='bottes'||id==='bateau'||id==='kart'; }},
     {id:'animaux', n:'🐑 Animaux & robots', match:function(id){ return id==='robot'||id.indexOf('mouton')===0||id==='chat'||id==='pouleor'||id==='cheval'; }},
-    {id:'boosts', n:'\u26a1 Boosts', match:function(id){ return BOOSTIDS.indexOf(id)>=0; }},
+    {id:'boosts', n:'\u26a1 Boosts & coffre', match:function(id){ return BOOSTIDS.indexOf(id)>=0||id==='coffre'; }},
     {id:'deco', n:'\ud83c\udf3b D\u00e9cor', match:function(id){ return DECO.indexOf(id)>=0; }},
+    {id:'offre', n:'\ud83d\udd25 Offre du jour', offre:true},
+    {id:'carnet', n:'\ud83d\udcd6 Carnet', carnet:true},
     {id:'vendre', n:'\ud83d\udcb0 Vendre', vendre:true},
     {id:'skins', n:'🎨 Skins', skins:true}
   ];
@@ -4133,6 +4407,7 @@ window.Game3D = (function(){
     Array.prototype.forEach.call(tp.querySelectorAll('[data-tab]'),function(b){ b.onclick=function(){ curTab=b.dataset.tab; renderPTabs(); renderPTab(); }; });
   }
   function pCardBtn(it){
+    if(it.id==='coffre'){ return coins<it.price? '<button class="pbuy" disabled>Pas assez ('+(it.price-coins)+' \ud83e\ude99)</button>' : '<button class="pbuy" data-id="coffre">\ud83c\udf81 Ouvrir</button>'; }
     var owned=!!upgrades[it.id];
     if(BOOSTIDS.indexOf(it.id)>=0){
       var st=boostStock(it.id);
@@ -4162,6 +4437,45 @@ window.Game3D = (function(){
         '<div class="pprice">'+(stockHerbe*gp)+' \ud83e\ude99</div>'+
         (stockHerbe>0? '<button class="pbuy" data-sellgrass="1">Vendre tout ('+(stockHerbe*gp)+' \ud83e\ude99)</button>' : '<button class="pbuy owned" disabled>Panier vide</button>')+
         '</div><div class="pdesc" style="grid-column:1/-1">Chaque case tondue ajoute +1 herbe dans ton panier. Tu peux aussi revendre un objet poss\u00e9d\u00e9 50% de son prix dans sa fiche (sauf le bateau et les skins).</div>';
+    } else if(t.offre){
+      var of=offerItems();
+      html='<div class="pcard r-epi" style="grid-column:1/-1"><span class="rtag r-epi">\ud83d\udd25 Aujourd\u2019hui seulement</span><div class="pname">3 objets \u00e0 -30%</div><div class="pdesc">L\u2019offre change chaque jour \u2014 reviens demain pour de nouvelles affaires !</div></div>';
+      html+=of.map(function(o){ var it=LGT.SHOP.filter(function(x){return x.id===o.id;})[0]; if(!it) return '';
+        var rar=pRarity(it.price);
+        var btn= upgrades[it.id]? '<button class="pbuy owned" disabled>\u2714 Poss\u00e9d\u00e9</button>'
+          : coins<o.pr? '<button class="pbuy" disabled>Pas assez ('+(o.pr-coins)+' \ud83e\ude99)</button>'
+          : '<button class="pbuy" data-offer="'+it.id+'">Acheter -30%</button>';
+        return '<div class="pcard r-'+rar+'"><span class="rtag r-'+rar+'">'+RTXT[rar]+'</span>'+
+          '<div class="pico">'+itemIcon(it.id,'')+'</div><div class="pname">'+it.name+'</div>'+
+          '<div class="pdesc">'+it.desc+'</div><div class="pprice"><s>'+it.price+'</s> '+o.pr+' \ud83e\ude99</div>'+btn+'</div>';
+      }).join('');
+    } else if(t.carnet){
+      function cntC(list){ var n=0; list.forEach(function(id){ if(upgrades[id]) n++; }); return n; }
+      var mN=upgrades.mouton?1:0; for(var mk=2;mk<=20;mk++){ if(upgrades['mouton'+mk]) mN++; }
+      var skN=0; for(var sk2 in skinOwned){ if(skinOwned[sk2]) skN++; }
+      var ltN=0; for(var lk2 in letters){ ltN++; }
+      var acN=0; for(var ak in ach){ if(ach[ak]) acN++; }
+      var silN=0; if(isle&&isle.bonus) isle.bonus.forEach(function(b){ if(b.claim) silN++; });
+      var miN=0; if(isle&&isle.minis) isle.minis.forEach(function(m2){ if(m2.claimed) miN++; });
+      var cats=[
+        ['\ud83d\udd27 Outils', cntC(['renforcees','tondeuse','laser','souffleur','faux']), 5],
+        ['\ud83c\udf92 \u00c9quipement', cntC(['gants','panier','bottes','bateau','kart']), 5],
+        ['\ud83d\udc11 Animaux', mN, 24],
+        ['\ud83e\udd16 Robot', upgrades.robot?1:0, 1],
+        ['\ud83c\udf3b D\u00e9cor', decoCount(), 6],
+        ['\ud83c\udfa8 Skins', skN, LGT.SKINS.length],
+        ['\u2728 Silhouettes', silN, isle? isle.bonus.length:0],
+        ['\ud83c\udfdf Mini-\u00eetles', miN, isle? isle.minis.length:0],
+        ['\ud83d\udcdc Lettres de Maurice', ltN, 5],
+        ['\ud83c\udfc6 Succ\u00e8s', acN, ACH.length]
+      ];
+      var tot=0, tmax=0; cats.forEach(function(ct){ tot+=ct[1]; tmax+=ct[2]; });
+      var pct=tmax>0? Math.round(tot/tmax*100):0;
+      html='<div class="pcard r-leg" style="grid-column:1/-1"><span class="rtag r-leg">Collection</span><div class="pname">\ud83d\udcd6 Carnet de collection</div><div class="pdesc">'+pct+'% de la collection compl\u00e8te</div><div class="bbar"><i style="width:'+pct+'%"></i></div></div>';
+      html+=cats.map(function(ct){
+        var done=ct[2]>0&&ct[1]>=ct[2];
+        return '<div class="pcard r-com" style="grid-column:1/-1; display:flex; justify-content:space-between; align-items:center"><div class="pname" style="margin:0">'+ct[0]+'</div><div class="pdesc" style="margin:0"><b>'+ct[1]+' / '+ct[2]+'</b>'+(done? ' \u2714':'')+'</div></div>';
+      }).join('');
     } else if(t.skins){
       html=LGT.SKINS.map(function(sk){
         var owned=!!skinOwned[sk.id], sel=skin===sk.id, rar=pRarity(sk.price);
@@ -4268,20 +4582,23 @@ window.Game3D = (function(){
   function resume(){ el('pause').style.display='none'; phase='play'; }
   function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
   function vibe(ms2){ if(prefs.vib&&navigator.vibrate){ try{ navigator.vibrate(ms2); }catch(e){} } }
-  function loadPrefs(){ var dft={mus:.6, snd:.8, vib:1, anim:1, txt:100, sens:1}; try{ var p=JSON.parse(localStorage.getItem('lgt3d-prefs')||'{}'); for(var k in dft){ if(p[k]===undefined) p[k]=dft[k]; } return p; }catch(e){ return dft; } }
+  function loadPrefs(){ var dft={mus:.6, snd:.8, vib:1, anim:1, txt:100, sens:1, camH:100, fov:55}; try{ var p=JSON.parse(localStorage.getItem('lgt3d-prefs')||'{}'); for(var k in dft){ if(p[k]===undefined) p[k]=dft[k]; } return p; }catch(e){ return dft; } }
   function savePrefs(){ try{ localStorage.setItem('lgt3d-prefs', JSON.stringify(prefs)); }catch(e){} }
   function applyPrefs(){
     Audio8.setSnd(prefs.snd);
     document.body.classList.toggle('reduced', !prefs.anim);
     document.body.style.fontSize=(prefs.txt||100)+'%';
+    try{ if(camera && camera.isPerspectiveCamera){ camera.fov=prefs.fov||55; camera.updateProjectionMatrix(); } }catch(e){}
   }
   function setLoad(p){ var f=el('loadFill'); if(f) f.style.width=p+'%'; }
   function bindPrefs(){
-    var r1=el('prefSnd'), r2=el('prefMus'), r3=el('prefTxt'), r4=el('prefSens');
+    var r1=el('prefSnd'), r2=el('prefMus'), r3=el('prefTxt'), r4=el('prefSens'), r5=el('prefCamH'), r6=el('prefFov');
     if(r1){ r1.value=Math.round(prefs.snd*100); r1.oninput=function(){ prefs.snd=r1.value/100; Audio8.setSnd(prefs.snd); savePrefs(); }; }
     if(r2){ r2.value=Math.round(prefs.mus*100); r2.oninput=function(){ prefs.mus=r2.value/100; savePrefs(); if(prefs.mus<=0.01){ Audio8.padOff(); } }; }
     if(r3){ r3.value=prefs.txt||100; r3.oninput=function(){ prefs.txt=+r3.value; applyPrefs(); savePrefs(); }; }
     if(r4){ r4.value=Math.round((prefs.sens||1)*100); r4.oninput=function(){ prefs.sens=r4.value/100; savePrefs(); }; }
+    if(r5){ r5.value=prefs.camH||100; r5.oninput=function(){ prefs.camH=+r5.value; savePrefs(); }; }
+    if(r6){ r6.value=prefs.fov||55; r6.oninput=function(){ prefs.fov=+r6.value; applyPrefs(); savePrefs(); }; }
     var bv=el('prefVib'); if(bv){ bv.textContent=prefs.vib? 'Oui':'Non'; bv.onclick=function(){ prefs.vib=prefs.vib?0:1; bv.textContent=prefs.vib? 'Oui':'Non'; savePrefs(); vibe(20); }; }
     var ba=el('prefAnim'); if(ba){ ba.textContent=prefs.anim? 'Non':'Oui'; ba.onclick=function(){ prefs.anim=prefs.anim?0:1; ba.textContent=prefs.anim? 'Non':'Oui'; applyPrefs(); savePrefs(); }; }
     var bw=el('prefWipe'); if(bw){ bw.onclick=function(){ if(bw.dataset.arm){ try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem('lgt3d-lore-v1'); }catch(e){} location.reload(); } else { bw.dataset.arm='1'; bw.textContent='Sûr ?'; setTimeout(function(){ bw.dataset.arm=''; bw.textContent='Effacer'; }, 4000); } }; }
@@ -4343,7 +4660,7 @@ window.Game3D = (function(){
       stats=s.stats||{snips:0, islands:0, earned:0, bestCombo:0, bosses:0, t:0};
       boosts=s.boosts||{}; stockHerbe=s.stockHerbe||0;
       base=normBase(s.base||{}); lastSaveT=s.t||Date.now();
-      giftD=s.giftD||null; giftS=s.giftS||0; dayM=s.dayM||null;
+      giftD=s.giftD||null; giftS=s.giftS||0; dayM=s.dayM||null; kartP=s.kartP||null;
       if(isle.cols<LGT.ISLE_COLS){ isle=LGT.makeIsland(1); bossDone=false; gameEnded=false; }
       else { LGT.fixSaveIsle(isle); }
     }
@@ -4390,7 +4707,7 @@ window.Game3D = (function(){
     var mi=MISSIONS[day%MISSIONS.length];
     var dm=(dayM&&dayM.d===todayStr())? dayM:{n:0, g:mi.g};
     var ms=el('homeMission'); if(ms) ms.innerHTML=mi.t+' — '+Math.min(dm.n,dm.g)+'/'+dm.g+' <small>(+'+mi.r+' 🪙)</small>';
-    var ver=el('homeVer'); if(ver) ver.textContent='v55';
+    var ver=el('homeVer'); if(ver) ver.textContent='v56';
     var hs=el('homeSnd'); if(hs) hs.textContent=prefs.snd>0? '🔊 Sons':'🔇 Muet';
   }
   function toHome(){
@@ -4409,7 +4726,8 @@ window.Game3D = (function(){
       '<div class="strow"><b>Cases tondues</b><span>'+stats.snips+'</span></div>'+
       '<div class="strow"><b>Pièces gagnées</b><span>'+(stats.earned||0)+'</span></div>'+
       '<div class="strow"><b>Meilleure série</b><span>×'+(stats.bestCombo||0)+'</span></div>'+
-      '<div class="strow"><b>Fois le Roi mis en fuite</b><span>'+(stats.bosses||0)+'</span></div>';
+      '<div class="strow"><b>Fois le Roi mis en fuite</b><span>'+(stats.bosses||0)+'</span></div>'+
+      '<div class="strow"><b>Coffres myst\u00e8re ouverts</b><span>'+(stats.coffres||0)+'</span></div>';
     var lf=0; for(var lk in letters) lf++;
     rows+='<div class="sec">📜 Lettres de Maurice — '+lf+'/5</div>';
     LETTERS.forEach(function(tx,i){
@@ -4441,6 +4759,7 @@ window.Game3D = (function(){
     Array.prototype.forEach.call(el('pdetail').querySelectorAll('[data-sell]'),function(b){ b.onclick=function(){ sellItem(b.dataset.sell); }; });
     Array.prototype.forEach.call(el('pdetail').querySelectorAll('[data-up]'),function(b){ b.onclick=function(){ buyUpgrade(b.dataset.up, b.getBoundingClientRect()); }; });
     Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-skin]'),function(b){ b.onclick=function(){ buySkin(b.dataset.skin, b.getBoundingClientRect()); }; });
+    Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-offer]'),function(b){ b.onclick=function(){ buyOffer(b.dataset.offer, b.getBoundingClientRect()); }; });
     Array.prototype.forEach.call(el('shopItems').querySelectorAll('[data-detail]'),function(c){ c.onclick=function(ev){ if(ev.target && ev.target.closest && ev.target.closest('button')) return; openDetail(c.dataset.detail); }; });
     Array.prototype.forEach.call(el('pdetail').querySelectorAll('[data-buy]'),function(b){ b.onclick=function(){ buyFromDetail(b.dataset.buy, b.getBoundingClientRect()); }; });
     Array.prototype.forEach.call(el('pdetail').querySelectorAll('[data-try]'),function(b){ b.onclick=function(){ trySkin(b.dataset.try); }; });
@@ -4451,25 +4770,28 @@ window.Game3D = (function(){
     if(triedSkin!==null){ if(!skinOwned[skin]) skin=triedSkin; triedSkin=null; }
     closeDetail(); el('shop').style.display='none'; phase=(shopFrom==='home')? 'home':'play'; shopFrom=null; hidePrompt();
   }
-  function buyItem(id, rect){
+  function buyItem(id, rect, prc){
     var it=LGT.SHOP.filter(function(x){return x.id===id;})[0];
-    if(!it||coins<it.price){ Audio8.err(); return refreshShop(); }
+    if(id==='coffre') return openCoffre(rect);
+    var pr=it? Math.round(it.price*(prc||1)) : 0;
+    if(!it||coins<pr){ Audio8.err(); return refreshShop(); }
     if(BOOSTIDS.indexOf(id)>=0){
       if(boostStock(id)>=BOOSTMAX){ Audio8.err(); return refreshShop(); }
-      coins-=it.price; boosts[id]=(boosts[id]||0)+1;
+      coins-=pr; boosts[id]=(boosts[id]||0)+1;
       Audio8.cash(); updateHUD(); updateBoostBar(); save(); refreshShop(); bravo(); coinFly(rect);
       toast('\u26a1 En stock : '+boostStock(id)+' \u2014 appuie sur le bouton en haut de l\u2019\u00e9cran pour activer', pw(px,py,3.2));
       return;
     }
     var need=MINLVL[id]||1;
     if(upgrades[id]||lvl<need){ Audio8.err(); if(lvl<need) toast('\ud83d\udd12 D\u00e9bloqu\u00e9 au niveau '+need, pw(px,py,2.5)); return refreshShop(); }
-    coins-=it.price; upgrades[id]=true; unlock('r');
+    coins-=pr; upgrades[id]=true; unlock('r');
     if(id.indexOf('mouton')===0){ syncFlock(); }
     if(id==='robot'){ if(!robotG) buildRobot(); else robotG.visible=true; }
     if(id==='bateau'){ if(boatG) boatG.visible=true; else buildBoat(); }
     if(DECO.indexOf(id)>=0){ buildDeco(id); }
     if(id==='chat'&&!chatG) buildChat();
     if(id==='pouleor'&&!henG) buildHen();
+    if(id==='kart'){ kartP=null; buildKart(); toast('\ud83d\ude9c Kart livr\u00e9 pr\u00e8s de ta base !', null); updateHUD(); save(); refreshShop(); bravo(); coinFly(rect); }
   }
   function buyUpgrade(id, rect){
     var pr=upPrice(id);
@@ -4486,6 +4808,35 @@ window.Game3D = (function(){
     if(skinOwned[id]) { skin=id; Audio8.coin(); }
     else if(coins>=sk.price){ coins-=sk.price; skinOwned[id]=true; skin=id; Audio8.cash(); bravo(); coinFly(rect); triedSkin=null; }
     updateHUD(); save(); refreshShop(); refreshStand();
+  }
+  function offerItems(){
+    var day=Math.floor(Date.now()/864e5);
+    var pool=LGT.SHOP.filter(function(it){ return BOOSTIDS.indexOf(it.id)<0 && it.id!=='coffre' && it.price>=100; });
+    var out=[], used={};
+    for(var i=0;i<3 && pool.length;i++){
+      var it=pool[(day*7+i*5)%pool.length];
+      if(it && !used[it.id] && !upgrades[it.id]){ used[it.id]=1; out.push({id:it.id, pr:Math.round(it.price*.7)}); }
+    }
+    return out;
+  }
+  function buyOffer(id, rect){
+    var ok=false; offerItems().forEach(function(o){ if(o.id===id) ok=true; });
+    if(!ok){ Audio8.err(); return refreshShop(); }
+    buyItem(id, rect, .7);
+  }
+  function openCoffre(rect){
+    var it=LGT.SHOP.filter(function(x){return x.id==='coffre';})[0];
+    if(!it||coins<it.price){ Audio8.err(); return refreshShop(); }
+    coins-=it.price; stats.coffres=(stats.coffres||0)+1;
+    var r=Math.random(), msg='';
+    if(r<.4){ var v=100+10*Math.floor(Math.random()*45); coins+=v; stats.earned=(stats.earned||0)+v; msg='\ud83e\ude99 '+v+' pi\u00e8ces !'; }
+    else if(r<.65){ var bk=BOOSTIDS[Math.floor(Math.random()*BOOSTIDS.length)]; boosts[bk]=Math.min(BOOSTMAX,(boosts[bk]||0)+2); msg='\u26a1 2 boosts ajout\u00e9s au stock !'; updateBoostBar(); }
+    else if(r<.85){ addXP(40); msg='\u2b50 +40 XP !'; }
+    else { coins+=1000; stats.earned=(stats.earned||0)+1000; msg='\ud83d\udc8e JACKPOT ! +1000 pi\u00e8ces !!'; }
+    if(r>=.85){ Audio8.fanfare(); var pq3=colOf(px,py); spawnParts(pq3.x,1.2,pq3.z,'#ffd54f',20,3); }
+    else Audio8.cash();
+    toast('\ud83c\udf81 Coffre myst\u00e8re : '+msg, pw(px,py,3));
+    updateHUD(); save(); refreshShop(); bravo(); coinFly(rect);
   }
   function refreshShop(){
     el('shopCoins').textContent=coins+' pi\u00e8ces';
@@ -4750,7 +5101,7 @@ window.Game3D = (function(){
           dbgTxt='DEBUG PERF<br>FPS : '+dfps+'<br>Image : '+(dfps>0? Math.round(1000/dfps):0)+' ms<br>Dessins : '+ri.render.calls+'<br>Triangles : '+ri.render.triangles+'<br>Textures : '+ri.memory.textures+'<br>Géométries : '+ri.memory.geometries;
           if(db.innerHTML!==dbgTxt) db.innerHTML=dbgTxt; } } } }
     else { dbgFrames=0; dbgT=0; }
-    var wantSprint=(shiftDown||(joy.on&&Math.hypot(joy.x,joy.y)>.9)) && !boating && phase==='play';
+    var wantSprint=(shiftDown||sprintOn||(joy.on&&Math.hypot(joy.x,joy.y)>.9)) && !boating && !karting && phase==='play';
     sprinting=wantSprint && stam>0 && !stamLock;
     if(sprinting && moving) stam=Math.max(0,stam-dt*26);
     else stam=Math.min(100,stam+dt*15);
@@ -4795,7 +5146,7 @@ window.Game3D = (function(){
     if(vm){ vm.visible=fps&&!boating; if(fps&&!boating) vm.rotation.x=-.15-Math.abs(swing)*.9; }
     tickSheep(dt); tickRobot(dt,swayT); tickBoss(dt); tickParts(dt); tickFarm(dt); tickStand(dt,swayT); tickButterflies(dt,swayT); tickBirds(dt,swayT); tickShoots(dt);
     tickRegrow(dt*(activeB.graines>0? 3:1)); tickEvents(dt); tickCoins3d(dt); tickGolden(dt); tickLetters(dt);
-    tickVeg(); tickSkyFx(dt); tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn(); tickChat(dt); tickHen(dt); tickBaseAll(dt); updateBaseBtn();
+    tickVeg(); tickSkyFx(dt); tickWeather(dt); tickMusic(dt); tickDog(dt,swayT); tickWildSheep(dt); tickBoat(dt); tickMinis(dt); updateBoatBtn(); tickChat(dt); tickHen(dt); tickBaseAll(dt); updateBaseBtn(); tickKart(dt); updateExtraBtns();
     chunkT-=dt; if(chunkT<=0){ chunkT=.25; var fw=scene.fog? scene.fog.far+6:44;
       var dN=fw*.5, dF=fw*.95;
       chunks.forEach(function(ck){ if(!ck) return;
@@ -4823,7 +5174,8 @@ window.Game3D = (function(){
       var cp=Math.cos(pitch);
       camera.lookAt(target.x+Math.sin(yaw)*8*cp, 1.28+blift+Math.sin(pitch)*8, target.z+Math.cos(yaw)*8*cp);
     } else {
-      var camT=new THREE.Vector3(target.x+Math.sin(camYaw)*(camH*1.05), target.y+camH, target.z+Math.cos(camYaw)*(camH*1.05));
+      var cH=Math.max(4.5,Math.min(17, camH*Math.max(.5,Math.min(1.6,(prefs.camH||100)/100))));
+      var camT=new THREE.Vector3(target.x+Math.sin(camYaw)*(cH*1.05), target.y+cH, target.z+Math.cos(camYaw)*(cH*1.05));
       camera.position.lerp(camT, .08); camera.position.x+=shX; camera.position.y+=shY; camera.lookAt(target.x,.4,target.z);
     }
     if(phase==='play'){
@@ -4897,7 +5249,7 @@ window.Game3D = (function(){
   function applyFps(){ var fb=el('fpsBox'); if(fb) fb.style.display=fpsOn? 'block':'none'; var b=document.getElementById('fpsBtn'); if(b) b.textContent='\ud83d\udcca Compteur FPS : '+(fpsOn? 'ON':'OFF'); }
   function toggleFps(){ fpsOn=!fpsOn; try{ localStorage.setItem('lgt3d-fps', fpsOn? '1':'0'); }catch(e){} applyFps(); }
   applyFps();
-  return { startNew:startNew, openShop:openShop, openBase:openBase, closeBase:closeBase, openDash:openDash, viewAll:viewAll, baseBuild:baseBuild, baseMenu:baseMenu, baseCancel:baseCancel, baseUpgrade:baseUpgrade, baseSell:baseSell, baseMove:baseMove, baseMoveTo:baseMoveTo, baseExtend:baseExtend, baseState:function(){ return base; }, goBase:goBase, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, useBoost:useBoost, toolLevel:toolLvl, boostState:function(){ return {boosts:boosts, active:activeB, stockHerbe:stockHerbe}; }, replayIntro:replayIntro, toggleFps:toggleFps, goHome:goHome, menuStart:menuStart, menuNew:menuNew, menuShop:menuShop, menuBase:menuBase, openPrefs:openPrefs, closePrefs:closePrefs, openCredits:openCredits, closeCredits:closeCredits, claimGift:claimGift, toggleSnd:toggleSnd, boatInfo:function(){ return boatG? {x:boatG.position.x, y:boatG.position.y, z:boatG.position.z, boating:boating} : null; } };
+  return { startNew:startNew, openShop:openShop, openBase:openBase, closeBase:closeBase, openDash:openDash, viewAll:viewAll, baseBuild:baseBuild, baseMenu:baseMenu, baseCancel:baseCancel, baseUpgrade:baseUpgrade, baseSell:baseSell, baseMove:baseMove, baseMoveTo:baseMoveTo, baseExtend:baseExtend, baseState:function(){ return base; }, goBase:goBase, closeShop:closeShop, afterModal:afterModal, toggleView:function(){ setView(!fps); }, showLore:showLore, openPause:openPause, resume:resume, toHome:toHome, openStats:openStats, closeStats:closeStats, setQuality:setQuality, setViewDist:setViewDist, toggleBoat:toggleBoat, useBoost:useBoost, toolLevel:toolLvl, boostState:function(){ return {boosts:boosts, active:activeB, stockHerbe:stockHerbe}; }, replayIntro:replayIntro, toggleFps:toggleFps, toggleKart:toggleKart, openVoyage:openVoyage, goTravel:goTravel, toggleSprint:toggleSprint, goHome:goHome, menuStart:menuStart, menuNew:menuNew, menuShop:menuShop, menuBase:menuBase, openPrefs:openPrefs, closePrefs:closePrefs, openCredits:openCredits, closeCredits:closeCredits, claimGift:claimGift, toggleSnd:toggleSnd, boatInfo:function(){ return boatG? {x:boatG.position.x, y:boatG.position.y, z:boatG.position.z, boating:boating} : null; } };
 })();
 </script>
 </body>
