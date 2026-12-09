@@ -665,9 +665,13 @@ window.Game3D = (function(){
   var TILE=1;
   var GLB_MODELS=[
     { file:'maison.glb',    x:0, y:0, z:0, scale:1, ry:0, remplace:'boutique' },
-    { file:'grange.glb',    x:0, y:0, z:0, scale:1, ry:0, remplace:'ferme' },
+    { file:'grange.glb',    x:0, y:0, z:0, scale:.85, ry:0, remplace:'ferme' },
     { file:'arbre.glb',     x:0, y:0, z:0, scale:1, ry:0, remplace:null },
-    { file:'mouton.glb',    x:0, y:0, z:0, scale:1, ry:0, remplace:null }
+    { file:'mouton.glb',    x:0, y:0, z:0, scale:1, ry:0, remplace:null },
+    { file:'rochers.glb',   x:-58, y:0, z:-28, scale:3, ry:.4, remplace:null },
+    { file:'rochers.glb',   x:52, y:0, z:22, scale:2.6, ry:2.1, remplace:null },
+    { file:'rochers.glb',   x:-28, y:0, z:42, scale:3.2, ry:4.2, remplace:null },
+    { file:'rochers.glb',   x:38, y:0, z:-38, scale:2.8, ry:1.2, remplace:null }
   ];
   var LORE=[
     "Il était une fois les Prairies-Qui-Dansent, des prairies si bien tondues qu’elles étaient rayées comme des tapis.",
@@ -1218,7 +1222,7 @@ window.Game3D = (function(){
           tgt? tgt.position.y+(m.y||0) : (m.y||0),
           tgt? tgt.position.z+(m.z||0) : (m.z||0));
         mdl.rotation.y=(tgt? tgt.rotation.y:0)+(m.ry||0);
-        var sc=m.scale||1; mdl.scale.set(sc,sc,sc);
+        var sc=m.scale||1; mdl.scale.set(sc,sc,sc); mdl.name='glb_'+m.file;
         mdl.traverse(function(o){ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
         scene.add(mdl);
       }, undefined, function(){});
